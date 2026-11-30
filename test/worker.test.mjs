@@ -93,6 +93,8 @@ ok(r.status === 403 && r.data.error === 'read_only', 'viewer cannot write');
 
 // ---- 스드메 sections and plan photos ----
 ok((await call('/api/doc/sdmCatalog', { method: 'PUT', sid: nathan, plan: P1, body: { value: { studios: [{ id: 's1', ko: '테스트 스튜디오', lo: 100, hi: 120 }] }, baseVersion: 0, action: 'import' } })).status === 200, 'sdmCatalog section saves');
+ok((await call('/api/doc/cars', { method: 'PUT', sid: nathan, plan: P1, body: { value: [{ id: 'c1', ko: '테스트 차', en: 'Test car', notes: '', lines: [{ id: 'x', ko: '차량 가격', en: 'Car price', amount: 100 }] }], baseVersion: 0, action: 'edit' } })).status === 200, 'cars section saves');
+ok((await call('/api/doc/carPlan', { method: 'PUT', sid: nathan, plan: P1, body: { value: { selected: 'c1', on: false }, baseVersion: 0, action: 'edit' } })).status === 200, 'carPlan section saves');
 ok((await call('/api/doc/sdm', { method: 'PUT', sid: nathan, plan: P1, body: { value: { studio: 's1', short: ['s1'] }, baseVersion: 0 } })).status === 200, 'sdm picks section saves');
 const putFile = (sid, plan, name, bytes, type = 'image/jpeg') => worker.fetch(new Request(base + '/api/plan/files/' + name, { method: 'PUT', headers: { cookie: 'sid=' + sid, origin: base, 'content-type': type, 'x-plan-id': String(plan) }, body: bytes }), env);
 const getFile = (sid, plan, name) => worker.fetch(new Request(base + '/api/plan/files/' + name + '?plan=' + plan, { headers: { cookie: 'sid=' + sid } }), env);
