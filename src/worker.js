@@ -18,7 +18,7 @@ import {
 } from './security.js';
 
 const SHARED_KEYS = new Set([
-  'budget', 'selectedVenue', 'selectedLoan', 'venues', 'nonVenue', 'afterCosts', 'honsu', 'categories', 'loans', 'seeded',
+  'budget', 'selectedVenue', 'selectedLoan', 'venues', 'cars', 'carPlan', 'nonVenue', 'afterCosts', 'honsu', 'categories', 'loans', 'seeded',
   'wedding', 'checks', 'tasks', 'expenses', 'split', 'guests', 'guestRate', 'giftLog', 'vendors', 'sdm', 'sdmCatalog', 'documents', 'contribs'
 ]);
 const SESSION_DAYS = 30;

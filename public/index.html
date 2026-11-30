@@ -155,6 +155,9 @@ button.stat:hover { border-color: var(--accent); }
 .bk-row .res { text-align: right; font-family: var(--mono); font-size: 13px; }
 .bk-row .res small { display: block; font-family: var(--body); color: var(--muted); font-size: 11px; }
 .bk-row.off-row { opacity: .45; }
+.card.car-picked { border-color: var(--accent); }
+.stat.off-stat .v { color: var(--muted); }
+.stat .check { margin-top: 6px; font-size: 13px; }
 .tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: 0 6px 18px rgba(43, 30, 42, .14); padding: 6px 10px; font-size: 12.5px; z-index: 20; display: none; max-width: 16rem; }
 .tip b { font-family: var(--mono); font-weight: 500; }
 @media (max-width: 600px) { .bk-row { grid-template-columns: minmax(0, 1fr) auto; } .bk-track { grid-column: 1 / -1; order: 3; } }
@@ -559,6 +562,12 @@ body.gated .wrap { visibility: hidden; }
   <section id="venues" class="app">
     <div class="sec-head"><h2 data-t="secVenues"></h2><button id="add-venue" type="button" class="primary" data-t="addOption"></button></div>
     <div class="cards" id="venue-cards"></div>
+  </section>
+
+  <section id="cars" class="app">
+    <div class="sec-head"><h2 data-t="secCars"></h2><button id="add-car" type="button" class="primary" data-t="addOption"></button></div>
+    <p class="small" data-t="carHelp" style="margin:0 0 10px"></p>
+    <div class="cards" id="car-cards"></div>
   </section>
 
   <section id="shared" class="app">

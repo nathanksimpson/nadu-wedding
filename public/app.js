@@ -34,7 +34,7 @@
       broker: '중개보수 (자동)', addItem: '+ 항목 추가', total: '합계', itemPh: '항목명',
       secLoans: '전세대출 옵션', addLoan: '+ 대출 추가', colUse: '사용', colProduct: '상품', colElig: '자격', colRate: '금리 %', colLimit: '한도', colMonthly: '월 이자', col2y: '2년 이자', colNotes: '비고',
       yes: '가능', no: '불가', loanHelp: '예산 기준의 대출액에 대한 이자만 계산합니다(상품 한도 적용). 한도가 대출액보다 작으면 차액은 자기자금에 더해집니다.',
-      newVenue: '새 예식장', newLoan: '새 대출', newFee: '대관',
+      newVenue: '새 예식장', newLoan: '새 대출', newCar: '새 차량', secCars: '자동차 옵션', carHelp: '결혼 후 살 차를 옵션별로 적고 비교하세요. 고른 차 한 대만 입주 비용과 함께 계산되고, 요약에서 켜고 끌 수 있어요.', carUse: '이 차로 계산', carStat: '자동차', carOn: '예산에 포함', carNone: '자동차 옵션에서 고르세요', carOffNote: '예산에 포함 안 됨', wCar: '자동차', carPrice: '차량 가격', carTax: '취득세', carIns: '보험', newFee: '대관',
       printHelp: '인쇄 버튼이나 Ctrl/⌘+P로 이 보고서만 인쇄하거나 PDF로 저장할 수 있어요.', copyReport: '보고서 복사', closeReport: '편집으로 돌아가기',
       repTitle: '결혼·신혼집 예산 보고서', repAsOf: '작성일', repInputs: '예산 기준', repChart: '옵션별 예산 구성', repCompare: '옵션 비교', repDetail: '옵션별 상세', repLoans: '전세대출', repWalk: '현금 흐름', repShared: '공통 비용',
       dGuests: '청구 인원', dNetBy: '축의금 시나리오별 잔액', dSum: '예식장 합계', dWedding: '결혼 총액',
@@ -68,7 +68,7 @@
       broker: 'Brokerage (auto)', addItem: '+ Add item', total: 'Total', itemPh: 'Item',
       secLoans: 'Jeonse loan options', addLoan: '+ Add loan', colUse: 'Use', colProduct: 'Product', colElig: 'Eligible', colRate: 'Rate %', colLimit: 'Limit', colMonthly: 'Monthly', col2y: '2-yr interest', colNotes: 'Notes',
       yes: 'Yes', no: 'No', loanHelp: 'Interest only, on the loan amount in Budget inputs, capped at each product\'s limit. If the limit is below your loan, the gap is added to your cash down payment.',
-      newVenue: 'New venue', newLoan: 'New loan', newFee: 'Hall',
+      newVenue: 'New venue', newLoan: 'New loan', newCar: 'New car', secCars: 'Car options', carHelp: 'List the cars you might buy after the wedding and compare them. Only the car you pick counts, together with the move-in costs, and you can switch it on or off in the summary.', carUse: 'Use this car', carStat: 'Car', carOn: 'Count in budget', carNone: 'Pick one under Car options', carOffNote: 'Not counted in the budget', wCar: 'Car', carPrice: 'Car price', carTax: 'Acquisition tax', carIns: 'Insurance', newFee: 'Hall',
       printHelp: 'Press Print or Ctrl/⌘+P to print just this report or save it as a PDF.', copyReport: 'Copy report', closeReport: 'Back to editing',
       repTitle: 'Wedding & home budget report', repAsOf: 'Prepared', repInputs: 'Budget inputs', repChart: 'Budget breakdown by option', repCompare: 'Option comparison', repDetail: 'Option details', repLoans: 'Jeonse loans', repWalk: 'Cash flow', repShared: 'Shared costs',
       dGuests: 'Billed guests', dNetBy: 'Left after wedding by gift scenario', dSum: 'Venue total', dWedding: 'Wedding total',
@@ -122,6 +122,7 @@
       { id: 'v1', ko: '예식장 1', en: 'Venue 1', food: 0, minGuests: 0, capMin: 0, capMax: 0, include: true, notes: '',
         lines: [line('대관', 'Hall', 0), line('꽃장식', 'Flowers', 0)] }
     ],
+    cars: [], carPlan: { selected: '', on: true },
     nonVenue: [line('스드메', 'Studio, dress, makeup', 0), line('본식 스냅·영상', 'Day-of photo & video', 0), line('예복·반지', 'Attire & rings', 0), line('혼주 한복·도우미·부케', 'Family hanbok, helpers, bouquet', 0), line('신혼여행', 'Honeymoon', 0)],
     honsu: DEFAULT_HONSU(),
     afterCosts: [line('이사비', 'Moving', 0), line('대출 부대비용', 'Loan & guarantee fees', 0), line('비상금', 'Emergency buffer', 0)],
@@ -260,7 +261,11 @@
     const nvTotal = nvBase + catWed;
     const broker = n(B.deposit) * n(B.brokerRate) / 100 * (B.brokerVat ? 1.1 : 1);
     const acBase = S.afterCosts.reduce((a, x) => a + n(x.amount), 0) + broker;
-    const acTotal = acBase + catMove;
+    const cars = (S.cars || []).map((c) => ({ c, total: (c.lines || []).reduce((a, x) => a + n(x.amount), 0) }));
+    const carSel = cars.find((x) => x.c.id === (S.carPlan || {}).selected) || null;
+    const carOn = !S.carPlan || S.carPlan.on !== false;
+    const carTotal = carOn && carSel ? carSel.total : 0;
+    const acTotal = acBase + catMove + carTotal;
     const hsTotal = (S.honsu || []).filter((x) => !x.provided).reduce((a, x) => a + n(x.amount), 0);
     const hsSaved = (S.honsu || []).filter((x) => x.provided).reduce((a, x) => a + n(x.amount), 0);
     const loan = S.loans.find((l) => l.id === S.selectedLoan);
@@ -289,7 +294,7 @@
     const inc = venues.filter((x) => x.v.include !== false);
     const best = inc.filter((x) => x.status !== 'bad' && x.v.lines.length).sort((a, b) => b.surplus - a.surplus)[0];
     const sel = venues.find((x) => x.v.id === S.selectedVenue) || best || venues[0];
-    return { extras, cashTotal, cats, nvBase, acBase, nvTotal, broker, acTotal, hsTotal, hsSaved, down, avail, loan, loanAmt, loanGap, venues, inc, best, sel };
+    return { extras, cashTotal, cats, cars, carSel, carOn, carTotal, nvBase, acBase, nvTotal, broker, acTotal, hsTotal, hsSaved, down, avail, loan, loanAmt, loanGap, venues, inc, best, sel };
   }
 
   // ---------- collapsible sections ----------
@@ -332,7 +337,8 @@
     set('sec:venues', T('nOptions')(S.venues.length));
     set('sec:shared', `${T('total')} ${kr(M.nvTotal + M.acTotal + M.hsTotal)}`);
     set('sec:loans', M.loan ? `${nm(M.loan)} · ${kr(M.loanAmt * n(M.loan.rate) / 1200)} ${T('monthlyShort')}` : '');
-    set('card:nv', kr(M.nvBase)); set('card:ac', kr(M.acBase)); M.cats.forEach((x) => { set('cat:' + x.c.id, kr(x.total)); const f = $('cat-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('card:hs', kr(M.hsTotal));
+    set('card:nv', kr(M.nvBase)); set('card:ac', kr(M.acBase)); M.cats.forEach((x) => { set('cat:' + x.c.id, kr(x.total)); const f = $('cat-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('card:hs', kr(M.hsTotal)); M.cars.forEach((x) => { set('car:' + x.c.id, kr(x.total)); const f = $('car-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('sec:cars', M.carSel ? `${nm(M.carSel.c)} · ${kr(M.carSel.total)}${M.carOn ? '' : ' · ' + T('carOffNote')}` : T('nOptions')(M.cars.length));
+    document.querySelectorAll('#car-cards .card').forEach((c) => c.classList.toggle('car-picked', !!M.carSel && c.dataset.carid === M.carSel.c.id));
     M.venues.forEach((x) => set('v:' + x.v.id, kr(x.venueTotal)));
   }
 
@@ -429,6 +435,42 @@
     });
   }
 
+  // Car options: like venues, several can be listed; the picked one counts with the move-in costs.
+  function carTile(M) {
+    const tog = el('input', { type: 'checkbox', id: 'car-on' }); tog.checked = M.carOn; tog.disabled = !M.carSel;
+    tog.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { on: tog.checked }); save(); compute(); });
+    return el('div', { class: 'stat' + (M.carSel && !M.carOn ? ' off-stat' : '') },
+      el('div', { class: 'k', text: T('carStat') }),
+      el('div', { class: 'v', text: M.carSel ? kr(M.carSel.total) : '—' }),
+      el('div', { class: 's', text: M.carSel ? nm(M.carSel.c) + (M.carOn ? '' : ' · ' + T('carOffNote')) : T('carNone') }),
+      el('label', { class: 'check', for: 'car-on' }, tog, T('carOn')));
+  }
+  function renderCars() {
+    const wrap = $('car-cards'); wrap.innerHTML = '';
+    S.cars.forEach((c, idx) => {
+      c.lines = c.lines || [];
+      const lines = el('div', { class: 'lines' });
+      c.lines.forEach((ln) => lines.append(el('div', { class: 'line' },
+        langInput(`car-${c.id}-l-${ln.id}-t`, ln, { 'aria-label': T('itemPh') }),
+        moneyInput(`car-${c.id}-l-${ln.id}-a`, () => ln.amount, (x) => ln.amount = x, { 'aria-label': 'Amount' }),
+        delBtn('Remove', () => { c.lines = c.lines.filter((y) => y !== ln); save(); renderCars(); compute(); }))));
+      const addLine = el('button', { type: 'button', text: T('addFee') });
+      addLine.addEventListener('click', () => { c.lines.push(line('', '', 0)); save(); renderCars(); compute(); const ins = wrap.querySelectorAll(`.card[data-carid="${c.id}"] .line input[type=text]`); ins[ins.length - 1]?.focus(); });
+      const dup = el('button', { type: 'button', text: T('duplicate') });
+      dup.addEventListener('click', () => { const d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ko = (c.ko || c.en) + T('copySuffix'); d.en = (c.en || c.ko) + T('copySuffix'); d.lines.forEach((l) => l.id = uid()); S.cars.splice(idx + 1, 0, d); save(); renderCars(); compute(); });
+      const use = el('input', { type: 'radio', name: 'car-pick', id: `car-${c.id}-use` }); use.checked = S.carPlan.selected === c.id;
+      use.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { selected: c.id }); save(); compute(); });
+      const card = el('article', { class: 'card', 'data-carid': c.id });
+      wrap.append(card);
+      card.append(
+        el('div', { class: 'card-head' }, foldBtn('car:' + c.id, card), langInput(`car-${c.id}-name`, c, { class: 'title', 'aria-label': T('carStat') }), el('span', { class: 'fold-sum', 'data-sum': 'car:' + c.id }),
+          delBtn('Delete option', () => { S.cars = S.cars.filter((y) => y !== c); if (S.carPlan.selected === c.id) S.carPlan = Object.assign({}, S.carPlan, { selected: '' }); save(); renderCars(); compute(); })),
+        lines,
+        el('label', { class: 'f', for: `car-${c.id}-notes` }, T('notes'), textInput(`car-${c.id}-notes`, () => c.notes, (x) => c.notes = x)),
+        el('div', { class: 'row-btns' }, addLine, dup, el('label', { class: 'check', for: use.id }, use, T('carUse'))),
+        el('div', { class: 'card-foot' }, el('span'), el('span', {}, T('total') + ' ', el('b', { id: `car-${c.id}-total` }))));
+    });
+  }
   function renderLineList(boxId, arr, prefix) {
     const box = $(boxId); box.innerHTML = '';
     if (prefix === 'ac') box.append(el('div', { class: 'line' }, el('div', { class: 'derived', style: 'text-align:left', text: T('broker') }), el('div', { class: 'derived', id: 'ac-broker' }), el('span')));
@@ -554,6 +596,7 @@
       { k: T('wBroker'), amt: -M.broker },
       ...S.afterCosts.map((a) => ({ k: nm(a), amt: -n(a.amount) })),
       ...M.cats.filter((x) => x.c.type === 'movein').map((x) => ({ k: nm(x.c), amt: -x.total })),
+      ...(M.carTotal ? [{ k: `${T('wCar')}: ${nm(M.carSel.c)}`, amt: -M.carTotal }] : []),
       { k: T('wHonsu'), amt: x.honsu, kind: 'total' },
       { k: T('wHonsuBuy'), amt: -M.hsTotal },
       { k: T('wFinal'), amt: x.final, kind: 'total' }
@@ -591,6 +634,7 @@
       stat('availStat', kr(M.avail), won(M.avail), M.avail < 0 ? 'bad' : ''),
       stat('bestStat', M.best ? nm(M.best.v) : '—', M.best ? `${T('colSurplus')} ${kr(M.best.surplus)}` : T('noFit'), M.best ? 'good' : 'bad'),
       stat('honsuStat', M.best ? kr(M.best.final) : '—', M.best ? `${T('hsBuy')} ${kr(M.hsTotal)}` : '', M.best && M.best.final < 0 ? 'bad' : ''),
+      carTile(M),
       stat('loanStat', M.loan ? kr(monthly) : '—', M.loan ? `${nm(M.loan)} · ${n(M.loan.rate)}%${M.loan.eligible ? '' : ' · ' + T('notElig')}` : '', M.loan && !M.loan.eligible ? 'bad' : ''));
     $('compare-note').textContent = `${T('tiers')[t]} · ${comma(B.gifts[t])} × ${n(B.guests)}`;
 
@@ -683,7 +727,7 @@
     });
     if (repHas('detail')) R.append(el('section', {}, el('h3', { text: T('repDetail') }), opts));
     const shared = (title, arr, extra) => el('div', { class: 'opt' }, el('h4', { text: title }), el('table', {}, el('tbody', {}, (extra || []).concat(arr.map((a) => [nm(a), n(a.amount)])).map(([k, v]) => el('tr', {}, el('td', { class: 'l', text: k }), el('td', { class: 'n', text: won(v) }))))));
-    if (repHas('shared')) R.append(el('section', {}, el('h3', { text: T('repShared') }), el('div', { class: 'opt-grid' }, shared(T('nvTitle'), S.nonVenue), shared(T('acTitle'), S.afterCosts, [[T('broker'), M.broker]]), shared(T('hsTitle'), S.honsu.filter((h) => !h.provided)), ...M.cats.map((x) => shared(`${nm(x.c)} · ${x.c.type === 'movein' ? T('typeMove') : T('typeWedding')}`, x.c.lines)))));
+    if (repHas('shared')) R.append(el('section', {}, el('h3', { text: T('repShared') }), el('div', { class: 'opt-grid' }, shared(T('nvTitle'), S.nonVenue), shared(T('acTitle'), S.afterCosts, [[T('broker'), M.broker]]), shared(T('hsTitle'), S.honsu.filter((h) => !h.provided)), ...M.cats.map((x) => shared(`${nm(x.c)} · ${x.c.type === 'movein' ? T('typeMove') : T('typeWedding')}`, x.c.lines)), ...(M.carSel ? [shared(`${T('carStat')}: ${nm(M.carSel.c)}${M.carOn ? '' : ' · ' + T('carOffNote')}`, M.carSel.c.lines)] : []))));
     const lt = el('table', {}, el('thead', {}, el('tr', {}, ['colProduct', 'colElig', 'colRate', 'colMonthly', 'col2y', 'colNotes'].map((k, i) => el('th', { class: (i < 2 || i === 5) ? 'l' : '', text: T(k) })))),
       el('tbody', {}, S.loans.map((l) => { const amt = Math.min(n(B.loan), n(l.limit) || n(B.loan)), m = amt * n(l.rate) / 1200; return el('tr', {}, el('td', { class: 'l', text: nm(l) + (S.selectedLoan === l.id ? ' ✓' : '') }), el('td', { class: 'l', text: l.eligible ? T('yes') : T('no') }), el('td', { class: 'n', text: n(l.rate) + '%' }), el('td', { class: 'n', text: kr(m) }), el('td', { class: 'n', text: kr(m * 24) }), el('td', { class: 'l', text: l.note || '' })); })));
     if (repHas('loans')) R.append(el('section', {}, el('h3', { text: T('repLoans') }), el('div', { class: 'scroll' }, lt)));
@@ -718,6 +762,12 @@
     S.venues[S.venues.length - 1][isKo() ? 'ko' : 'en'] = T('newVenue');
     save(); renderVenues(); compute();
     const i = document.getElementById(`v-${id}-name-${S.lang}`); i?.scrollIntoView({ behavior: 'smooth', block: 'center' }); i?.select();
+  });
+  $('add-car').addEventListener('click', () => {
+    const c = { id: uid(), ko: L.ko.newCar, en: L.en.newCar, notes: '', lines: [line(L.ko.carPrice, L.en.carPrice, 0), line(L.ko.carTax, L.en.carTax, 0), line(L.ko.carIns, L.en.carIns, 0)] };
+    S.cars.push(c); if (!S.carPlan.selected) S.carPlan = Object.assign({}, S.carPlan, { selected: c.id });
+    save(); renderCars(); compute();
+    const i = document.getElementById(`car-${c.id}-name-${S.lang}`); i?.scrollIntoView({ behavior: 'smooth', block: 'center' }); i?.select();
   });
   $('add-nv').addEventListener('click', () => { S.nonVenue.push(line('', '', 0)); save(); renderShared(); compute(); });
   $('add-eb').addEventListener('click', () => { S.budget.extras = S.budget.extras || []; const e = { ...line('', '', 0), kind: 'add' }; S.budget.extras.push(e); save(); renderExtras(); compute(); document.getElementById(`eb-${e.id}-t-${S.lang}`)?.focus(); });
@@ -1799,7 +1849,7 @@
   // Each plan section is its own document with a version number. A save only lands if it was made
   // against the latest version; otherwise the server returns the newer copy, we merge both people's
   // edits (record by record, field by field) and try again. Every saved version is kept as history.
-  const SHARED = ['budget', 'selectedVenue', 'selectedLoan', 'venues', 'nonVenue', 'afterCosts', 'honsu', 'categories', 'loans', 'seeded',
+  const SHARED = ['budget', 'selectedVenue', 'selectedLoan', 'venues', 'cars', 'carPlan', 'nonVenue', 'afterCosts', 'honsu', 'categories', 'loans', 'seeded',
     'wedding', 'checks', 'tasks', 'expenses', 'split', 'guests', 'guestRate', 'giftLog', 'vendors', 'sdm', 'sdmCatalog', 'documents', 'contribs'];
   const PREFS = ['lang', 'skin', 'tab', 'collapsed', 'report', 'planId'];
   const PREF_KEY = 'nadu-wedding-prefs-v1';
@@ -1818,7 +1868,7 @@
     histHelp: '모든 저장은 항목별 버전으로 남아요. 이전 버전으로 되돌려도 지금 버전은 기록에 그대로 남습니다.', hWhen: '시각', hWho: '수정한 사람', hWhat: '항목', hVer: '버전', hAct: '종류',
     aEdit: '수정', aRestore: '되돌림', aImport: '가져오기', restoreL: '이 버전으로 되돌리기', restoreQ: '정말 되돌릴까요?', restored: '이전 버전으로 되돌렸어요', more: '더 보기', histEmpty: '아직 기록이 없어요',
     filesLoaded: (a, b) => `사진 ${a}/${b}장을 올렸어요`, exportTitle: '내보내기', exBackup: '전체 백업 (.sql)', exJson: '전체 데이터 (JSON)', exExp: '지출 CSV', exGuests: '하객 CSV', exGifts: '축의금 CSV', exVendors: '업체 CSV', exHist: '변경 기록 CSV',
-    keyLabels: { budget: '예산 기준', selectedVenue: '선택한 예식장', selectedLoan: '선택한 대출', venues: '예식장 옵션', nonVenue: '예식장 외 비용', afterCosts: '입주 비용', honsu: '혼수', categories: '추가 카테고리', loans: '대출 옵션', seeded: '기본 옵션', wedding: '예식 날짜', checks: '체크리스트 완료', tasks: '직접 추가한 할 일', expenses: '지출 내역', split: '분담 비율', guests: '하객 명단', guestRate: '미정 참석률', giftLog: '받은 축의금', vendors: '업체 비교', sdm: '스드메 조합', sdmCatalog: '스드메 업체 목록', documents: '서류함', contribs: '주고받은 돈' }
+    keyLabels: { cars: '자동차 옵션', carPlan: '선택한 자동차', budget: '예산 기준', selectedVenue: '선택한 예식장', selectedLoan: '선택한 대출', venues: '예식장 옵션', nonVenue: '예식장 외 비용', afterCosts: '입주 비용', honsu: '혼수', categories: '추가 카테고리', loans: '대출 옵션', seeded: '기본 옵션', wedding: '예식 날짜', checks: '체크리스트 완료', tasks: '직접 추가한 할 일', expenses: '지출 내역', split: '분담 비율', guests: '하객 명단', guestRate: '미정 참석률', giftLog: '받은 축의금', vendors: '업체 비교', sdm: '스드메 조합', sdmCatalog: '스드메 업체 목록', documents: '서류함', contribs: '주고받은 돈' }
   });
   Object.assign(L.en, {
     tHistory: 'History', printNow: 'Print · Save as PDF', gUser: 'Username', gPass: 'Password', gDisplay: 'Display name', gInvite: 'Invite code', gLogin: 'Sign in', gSignup: 'Create account',
@@ -1829,7 +1879,7 @@
     histHelp: 'Every save is kept as a version of that section. Restoring an old version adds a new version, so nothing is lost.', hWhen: 'When', hWho: 'Who', hWhat: 'Section', hVer: 'Version', hAct: 'Type',
     aEdit: 'Edit', aRestore: 'Restore', aImport: 'Import', restoreL: 'Restore this version', restoreQ: 'Restore it?', restored: 'Restored the earlier version', more: 'Load more', histEmpty: 'No history yet',
     filesLoaded: (a, b) => `Uploaded ${a} of ${b} photos`, exportTitle: 'Export', exBackup: 'Full backup (.sql)', exJson: 'All data (JSON)', exExp: 'Expenses CSV', exGuests: 'Guests CSV', exGifts: 'Gift money CSV', exVendors: 'Vendors CSV', exHist: 'History CSV',
-    keyLabels: { budget: 'Budget inputs', selectedVenue: 'Selected venue', selectedLoan: 'Selected loan', venues: 'Venue options', nonVenue: 'Non-venue costs', afterCosts: 'Move-in costs', honsu: '혼수', categories: 'Extra categories', loans: 'Loan options', seeded: 'Default options', wedding: 'Wedding date', checks: 'Checklist ticks', tasks: 'Our own tasks', expenses: 'Expenses', split: 'Split ratio', guests: 'Guest list', guestRate: 'Maybe attendance rate', giftLog: 'Gift money', vendors: 'Vendors', sdm: 'Studio/dress combo', sdmCatalog: 'Studio/dress listings', documents: 'Documents', contribs: 'Money given' }
+    keyLabels: { cars: 'Car options', carPlan: 'Selected car', budget: 'Budget inputs', selectedVenue: 'Selected venue', selectedLoan: 'Selected loan', venues: 'Venue options', nonVenue: 'Non-venue costs', afterCosts: 'Move-in costs', honsu: '혼수', categories: 'Extra categories', loans: 'Loan options', seeded: 'Default options', wedding: 'Wedding date', checks: 'Checklist ticks', tasks: 'Our own tasks', expenses: 'Expenses', split: 'Split ratio', guests: 'Guest list', guestRate: 'Maybe attendance rate', giftLog: 'Gift money', vendors: 'Vendors', sdm: 'Studio/dress combo', sdmCatalog: 'Studio/dress listings', documents: 'Documents', contribs: 'Money given' }
   });
 
   // ---------- three-way merge ----------
@@ -1977,6 +2027,8 @@
     S.seeded = S.seeded || [];
     if (!Array.isArray(S.honsu)) S.honsu = DEFAULT_HONSU();
     if (!Array.isArray(S.categories)) S.categories = [];
+    if (!Array.isArray(S.cars)) S.cars = [];
+    if (!isObj(S.carPlan)) S.carPlan = { selected: '', on: true };
     SEED_VENUES().forEach((v) => { if (!S.seeded.includes(v.id)) { if (!S.venues.some((x) => x.id === v.id)) S.venues.push(v); S.seeded.push(v.id); } });
     ensurePrep();
   }
@@ -2643,6 +2695,6 @@
     box.append(el('div', { class: 'panel' }, el('h3', { text: T('ntTitle') }), el('p', { class: 'small', text: T('ntHelp') }), el('div', { class: 'row-btns' }, nb)));
   }
 
-  function renderAll() { ensurePrep(); applyLang(); renderTabs(); renderIoLock(); setupFolds(); renderBudget(); renderExtras(); renderVenues(); renderShared(); renderLoans(); if (forms.lang !== S.lang) renderPrepForms(); renderSearchRows(); renderRatio(); renderExportButtons(); compute(); renderHeader(); renderPresence(); renderPlanBar(); applyTab(); applyReadonly(); }
+  function renderAll() { ensurePrep(); applyLang(); renderTabs(); renderIoLock(); setupFolds(); renderBudget(); renderExtras(); renderVenues(); renderCars(); renderShared(); renderLoans(); if (forms.lang !== S.lang) renderPrepForms(); renderSearchRows(); renderRatio(); renderExportButtons(); compute(); renderHeader(); renderPresence(); renderPlanBar(); applyTab(); applyReadonly(); }
   boot();
 })();
