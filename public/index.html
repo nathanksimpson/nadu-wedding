@@ -487,6 +487,7 @@ body.gated .wrap { visibility: hidden; }
   <section id="cars" class="app">
     <div class="sec-head"><h2 data-t="secCars"></h2><button id="add-car" type="button" class="primary" data-t="addOption"></button></div>
     <p class="small" data-t="carHelp" style="margin:0 0 10px"></p>
+    <div class="row-btns" id="car-none-row" style="margin:0 0 10px"></div>
     <div class="cards" id="car-cards"></div>
   </section>
 
@@ -703,7 +704,7 @@ body.gated .wrap { visibility: hidden; }
       broker: '중개보수 (자동)', addItem: '+ 항목 추가', total: '합계', itemPh: '항목명',
       secLoans: '전세대출 옵션', addLoan: '+ 대출 추가', colUse: '사용', colProduct: '상품', colElig: '자격', colRate: '금리 %', colLimit: '한도', colMonthly: '월 이자', col2y: '2년 이자', colNotes: '비고',
       yes: '가능', no: '불가', loanHelp: '예산 기준의 대출액에 대한 이자만 계산합니다(상품 한도 적용). 한도가 대출액보다 작으면 차액은 자기자금에 더해집니다.',
-      newVenue: '새 예식장', newLoan: '새 대출', newCar: '새 차량', secCars: '자동차 옵션', carHelp: '결혼 후 살 차를 옵션별로 적고 비교하세요. 고른 차 한 대만 입주 비용과 함께 계산되고, 요약에서 켜고 끌 수 있어요.', carUse: '이 차로 계산', carPicked: '계산에 쓰는 차', carStat: '자동차', carOn: '예산에 포함', carNone: '자동차 옵션에서 고르세요', carOffNote: '예산에 포함 안 됨', wCar: '자동차', carPrice: '차량 가격', carTax: '취득세', carIns: '보험', newFee: '대관',
+      newVenue: '새 예식장', newLoan: '새 대출', newCar: '새 차량', secCars: '자동차 옵션', carHelp: '결혼 후 살 차를 옵션별로 적고 비교하세요. 고른 차 한 대만 입주 비용과 함께 계산되고, 요약에서 켜고 끌 수 있어요.', carUse: '이 차로 계산', carPicked: '계산에 쓰는 차', carStat: '자동차', carOn: '예산에 포함', carNone: '차 없음', carNoneOpt: '차 없음 (차를 사지 않아요)', carOffNote: '예산에 포함 안 됨', wCar: '자동차', carPrice: '차량 가격', carTax: '취득세', carIns: '보험', newFee: '대관',
       printHelp: '인쇄 버튼이나 Ctrl/⌘+P로 이 보고서만 인쇄하거나 PDF로 저장할 수 있어요.', copyReport: '보고서 복사', closeReport: '편집으로 돌아가기',
       repTitle: '결혼·신혼집 예산 보고서', repAsOf: '작성일', repInputs: '예산 기준', repChart: '옵션별 예산 구성', repCompare: '옵션 비교', repDetail: '옵션별 상세', repLoans: '전세대출', repWalk: '현금 흐름', repShared: '공통 비용',
       dGuests: '청구 인원', dNetBy: '축의금 시나리오별 잔액', dSum: '예식장 합계', dWedding: '결혼 총액',
@@ -737,7 +738,7 @@ body.gated .wrap { visibility: hidden; }
       broker: 'Brokerage (auto)', addItem: '+ Add item', total: 'Total', itemPh: 'Item',
       secLoans: 'Jeonse loan options', addLoan: '+ Add loan', colUse: 'Use', colProduct: 'Product', colElig: 'Eligible', colRate: 'Rate %', colLimit: 'Limit', colMonthly: 'Monthly', col2y: '2-yr interest', colNotes: 'Notes',
       yes: 'Yes', no: 'No', loanHelp: 'Interest only, on the loan amount in Budget inputs, capped at each product\'s limit. If the limit is below your loan, the gap is added to your cash down payment.',
-      newVenue: 'New venue', newLoan: 'New loan', newCar: 'New car', secCars: 'Car options', carHelp: 'List the cars you might buy after the wedding and compare them. Only the car you pick counts, together with the move-in costs, and you can switch it on or off in the summary.', carUse: 'Use this car', carPicked: 'Car in the budget', carStat: 'Car', carOn: 'Count in budget', carNone: 'Pick one under Car options', carOffNote: 'Not counted in the budget', wCar: 'Car', carPrice: 'Car price', carTax: 'Acquisition tax', carIns: 'Insurance', newFee: 'Hall',
+      newVenue: 'New venue', newLoan: 'New loan', newCar: 'New car', secCars: 'Car options', carHelp: 'List the cars you might buy after the wedding and compare them. Only the car you pick counts, together with the move-in costs, and you can switch it on or off in the summary.', carUse: 'Use this car', carPicked: 'Car in the budget', carStat: 'Car', carOn: 'Count in budget', carNone: 'No car', carNoneOpt: 'No car (we won\'t buy one)', carOffNote: 'Not counted in the budget', wCar: 'Car', carPrice: 'Car price', carTax: 'Acquisition tax', carIns: 'Insurance', newFee: 'Hall',
       printHelp: 'Press Print or Ctrl/⌘+P to print just this report or save it as a PDF.', copyReport: 'Copy report', closeReport: 'Back to editing',
       repTitle: 'Wedding & home budget report', repAsOf: 'Prepared', repInputs: 'Budget inputs', repChart: 'Budget breakdown by option', repCompare: 'Option comparison', repDetail: 'Option details', repLoans: 'Jeonse loans', repWalk: 'Cash flow', repShared: 'Shared costs',
       dGuests: 'Billed guests', dNetBy: 'Left after wedding by gift scenario', dSum: 'Venue total', dWedding: 'Wedding total',
@@ -1029,6 +1030,9 @@ body.gated .wrap { visibility: hidden; }
   }
   function renderCars() {
     const wrap = $('car-cards'); wrap.innerHTML = '';
+    const none = el('input', { type: 'radio', name: 'car-pick', id: 'car-none' }); none.checked = !S.cars.some((c) => c.id === S.carPlan.selected);
+    none.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { selected: '' }); save(); compute(); });
+    $('car-none-row').replaceChildren(el('label', { class: 'check', for: 'car-none' }, none, T('carNoneOpt')));
     S.cars.forEach((c, idx) => {
       c.lines = c.lines || [];
       const lines = el('div', { class: 'lines' });
@@ -1346,7 +1350,7 @@ body.gated .wrap { visibility: hidden; }
   });
   $('add-car').addEventListener('click', () => {
     const c = { id: uid(), ko: L.ko.newCar, en: L.en.newCar, notes: '', lines: [line(L.ko.carPrice, L.en.carPrice, 0), line(L.ko.carTax, L.en.carTax, 0), line(L.ko.carIns, L.en.carIns, 0)] };
-    S.cars.push(c); if (!S.carPlan.selected) S.carPlan = Object.assign({}, S.carPlan, { selected: c.id });
+    const first = !S.cars.length; S.cars.push(c); if (first) S.carPlan = Object.assign({}, S.carPlan, { selected: c.id });
     save(); renderCars(); compute();
     const i = document.getElementById(`car-${c.id}-name-${S.lang}`); i?.scrollIntoView({ behavior: 'smooth', block: 'center' }); i?.select();
   });
