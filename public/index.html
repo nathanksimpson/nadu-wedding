@@ -1202,8 +1202,9 @@ body.gated .wrap { visibility: hidden; }
         const ck = el('input', { type: 'checkbox', class: 'ck', id: base + '-on', disabled: !ln.opt, title: ln.opt ? null : T('required'), 'aria-label': ln.opt ? nm(ln) || T('itemPh') : `${nm(ln)} · ${T('required')}` });
         ck.checked = lineOn(ln);
         ck.addEventListener('click', (e) => {
-          const from = opts.findIndex((x) => x.id === costLines.last), to = opts.indexOf(ln);
-          if (e.shiftKey && from >= 0) opts.slice(Math.min(from, to), Math.max(from, to) + 1).forEach((x) => { x.on = ck.checked; });
+          // The range follows the saved order: the first item has already risen to the top, so the order on screen would pick up extras.
+          const all = v.lines.filter((x) => x.opt), from = all.findIndex((x) => x.id === costLines.last), to = all.indexOf(ln);
+          if (e.shiftKey && from >= 0) all.slice(Math.min(from, to), Math.max(from, to) + 1).forEach((x) => { x.on = ck.checked; });
           ln.on = ck.checked; costLines.last = ln.id; changed();
         });
         row.append(ck);
