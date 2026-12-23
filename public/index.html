@@ -220,6 +220,11 @@ input.ck:indeterminate { border-color: var(--accent); } input.ck:indeterminate::
   .line.vl > input.money { grid-area: 2 / 2 / auto / -1; justify-self: end; width: 7.5rem; }
   .vl-opt .line.vl > .sub { grid-area: 2 / 2 / auto / -1; justify-self: start; align-self: center; max-width: calc(100% - 8rem); padding-left: 0; }
 }
+.arch { margin-top: 12px; } .arch > .chipbtn { min-height: 40px; }
+.arch-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.arch-item { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
+.arch-item details { flex: 1 1 14rem; min-width: 0; } .arch-item summary { cursor: pointer; min-height: 32px; overflow-wrap: anywhere; } .arch-item table { width: 100%; font-size: 13px; margin-top: 6px; }
+.arch-item td { padding: 3px 0; border: 0; } .arch-item td.n { padding-left: 12px; white-space: nowrap; } .arch-item b { font-family: var(--mono); font-weight: 500; }
 .pk { display: flex; flex-direction: column; gap: 8px; }
 .pk-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pk-row .chipbtn { min-height: 40px; text-align: left; border-radius: 12px; } .pk-row .chipbtn .n { color: var(--muted); font-weight: 400; }
@@ -508,6 +513,7 @@ body.gated .wrap { visibility: hidden; }
   <section id="venues" class="app">
     <div class="sec-head"><h2 data-t="secVenues"></h2><button id="add-venue" type="button" class="primary" data-t="addOption"></button></div>
     <div class="cards" id="venue-cards"></div>
+    <div class="arch" id="venue-arch"></div>
   </section>
 
   <section id="cars" class="app">
@@ -515,6 +521,7 @@ body.gated .wrap { visibility: hidden; }
     <p class="small" data-t="carHelp" style="margin:0 0 10px"></p>
     <div class="row-btns" id="car-none-row" style="margin:0 0 10px"></div>
     <div class="cards" id="car-cards"></div>
+    <div class="arch" id="car-arch"></div>
   </section>
 
   <section id="shared" class="app">
@@ -604,6 +611,7 @@ body.gated .wrap { visibility: hidden; }
       <p class="small" data-t="vHint" style="margin:0"></p>
       <div id="vendor-form-host"></div>
       <div class="panel scroll"><table id="vendor-table"></table></div>
+      <div class="arch" id="vendor-arch"></div>
     </section>
   </div>
 
@@ -772,12 +780,12 @@ body.gated .wrap { visibility: hidden; }
     }
   };
   Object.assign(L.ko, {
-    fixedFees: '비용 항목', fFixed: '항목', pkgs: '패키지', pkgEditBtn: '패키지 편집', pkgDone: '편집 닫기', pkgSave: '+ 지금 선택을 패키지로 저장', pkgNew: '새 패키지', pkgEdited: '수정됨', pkgUpdate: '지금 선택으로 업데이트',
+    fixedFees: '비용 항목', fFixed: '항목', archive: '보관', archived: '보관함', restoreCard: '꺼내기', archOn: (d) => `${d} 보관`, archDone: '보관함으로 옮겼어요', archBack: '다시 꺼냈어요', pkgs: '패키지', pkgEditBtn: '패키지 편집', pkgDone: '편집 닫기', pkgSave: '+ 지금 선택을 패키지로 저장', pkgNew: '새 패키지', pkgEdited: '수정됨', pkgUpdate: '지금 선택으로 업데이트',
     pkgName: '패키지 이름', pkgDisc: '할인 금액', pkgHelp: '선택 항목을 고른 뒤 패키지로 저장하세요.', pickAll: '선택 항목 전체 선택', required: '필수 항목', optional: '선택 항목 (켜고 끌 수 있음)', lineSet: '항목 설정', priceBy: '계산 방식',
     perFixed: '고정 금액', perGuest: '하객 1인당', perQty: '단가 × 수량', perRatio: '하객 N명당 1개', qty: '수량', each: 'N명당 1개', venuesAdded: (a, u) => `예식장 ${a}곳 추가, ${u}곳 업데이트`
   });
   Object.assign(L.en, {
-    fixedFees: 'Cost items', fFixed: 'Items', pkgs: 'Packages', pkgEditBtn: 'Edit packages', pkgDone: 'Close editing', pkgSave: '+ Save current picks as a package', pkgNew: 'New package', pkgEdited: 'edited', pkgUpdate: 'Update to current picks',
+    fixedFees: 'Cost items', fFixed: 'Items', archive: 'Archive', archived: 'Archived', restoreCard: 'Bring back', archOn: (d) => `Archived ${d}`, archDone: 'Moved to the archive', archBack: 'Brought back', pkgs: 'Packages', pkgEditBtn: 'Edit packages', pkgDone: 'Close editing', pkgSave: '+ Save current picks as a package', pkgNew: 'New package', pkgEdited: 'edited', pkgUpdate: 'Update to current picks',
     pkgName: 'Package name', pkgDisc: 'Discount', pkgHelp: 'Tick the optional items you want, then save them as a package.', pickAll: 'Select all optional items', required: 'Required item', optional: 'Optional (can be switched off)', lineSet: 'Item settings', priceBy: 'Priced',
     perFixed: 'Fixed amount', perGuest: 'Per guest', perQty: 'Price × quantity', perRatio: '1 per N guests', qty: 'Quantity', each: 'Guests per unit', venuesAdded: (a, u) => `${a} venue(s) added, ${u} updated`
   });
@@ -909,6 +917,32 @@ body.gated .wrap { visibility: hidden; }
   const setLines = (v, test) => v.lines.forEach((ln) => { if (ln.opt) ln.on = test(ln); });
   const openSet = new Set(); // which settings are open on this screen; never saved
 
+  // ---------- archive: old quotes are kept, but leave the lists, comparisons and totals ----------
+  // archived holds the time it was put away; a card without it is active, so older data needs no change.
+  const active = (list) => (list || []).filter((x) => !x.archived);
+  function archiveBtn(x, id, redraw) {
+    const b = el('button', { type: 'button', id, text: T('archive') });
+    b.addEventListener('click', () => { x.archived = new Date().toISOString(); save(); redraw(); compute(); toast(T('archDone')); });
+    return b;
+  }
+  // The "Archived (n)" button and list under a section. rows(x): [label, amount] pairs, total(x): the figure to show.
+  function archiveBox(hostId, key, list, { name, rows, total, redraw, remove }) {
+    const host = $(hostId); host.innerHTML = '';
+    const put = (list || []).filter((x) => x.archived).sort((a, b) => (a.archived < b.archived ? 1 : -1)); if (!put.length) return;
+    const open = openSet.has(key), btn = el('button', { type: 'button', class: 'chipbtn', id: hostId + '-btn', 'aria-expanded': String(open) }, T('archived'), el('span', { class: 'n', text: String(put.length) }));
+    btn.addEventListener('click', () => { if (open) openSet.delete(key); else openSet.add(key); redraw(); compute(); $(hostId + '-btn')?.focus({ preventScroll: true }); });
+    host.append(btn); if (!open) return;
+    host.append(el('div', { class: 'arch-list' }, put.map((x) => {
+      const back = el('button', { type: 'button', text: T('restoreCard') });
+      back.addEventListener('click', () => { delete x.archived; save(); redraw(); compute(); toast(T('archBack')); });
+      return el('div', { class: 'arch-item', 'data-arch': x.id },
+        el('details', {}, el('summary', {}, name(x), ' ', el('b', { text: kr(total(x)) })),
+          el('table', {}, el('tbody', {}, rows(x).map(([k, v]) => el('tr', {}, el('td', { class: 'l', text: k }), el('td', { class: 'n', text: won(v) }))))),
+          (x.notes || x.memo) ? el('p', { class: 'small', text: x.notes || x.memo }) : null),
+        el('span', { class: 'small', text: T('archOn')(new Date(x.archived).toLocaleDateString(S.lang === 'en' ? 'en-CA' : 'ko-KR')) }), back, delBtn('Delete', () => remove(x)));
+    })));
+  }
+
   // ---------- model ----------
   function model() {
     const B = S.budget;
@@ -919,7 +953,7 @@ body.gated .wrap { visibility: hidden; }
     const nvTotal = nvBase + catWed;
     const broker = n(B.deposit) * n(B.brokerRate) / 100 * (B.brokerVat ? 1.1 : 1);
     const acBase = itemsTotal({ lines: S.afterCosts }) + broker;
-    const cars = (S.cars || []).map((c) => ({ c, total: itemsTotal(c) }));
+    const cars = active(S.cars).map((c) => ({ c, total: itemsTotal(c) }));
     const carSel = cars.find((x) => x.c.id === (S.carPlan || {}).selected) || null;
     const carOn = !S.carPlan || S.carPlan.on !== false;
     const carTotal = carOn && carSel ? carSel.total : 0;
@@ -934,7 +968,7 @@ body.gated .wrap { visibility: hidden; }
     const cashTotal = n(B.cash) + extras.reduce((a, x) => a + x.signed, 0);
     const avail = cashTotal - down;
     const t = B.tier, g = n(B.guests);
-    const venues = S.venues.map((v) => {
+    const venues = active(S.venues).map((v) => {
       const fixed = itemsTotal(v), billed = billedOf(v);
       const food = billed * n(v.food);
       const venueTotal = fixed + food, total = venueTotal + nvTotal;
@@ -991,7 +1025,7 @@ body.gated .wrap { visibility: hidden; }
     set('sec:inputs', `${T('cashTotal')} ${kr(M.cashTotal)}`);
     set('sec:overview', M.best ? `${T('best')}: ${nm(M.best.v)} · ${kr(M.best.final)}` : T('noFit'));
     set('sec:walk-sec', M.sel ? `${T('wFinal')} ${kr(M.sel.final)}` : '');
-    set('sec:venues', T('nOptions')(S.venues.length));
+    set('sec:venues', T('nOptions')(active(S.venues).length));
     set('sec:shared', `${T('total')} ${kr(M.nvTotal + M.acTotal + M.hsTotal)}`);
     set('sec:loans', M.loan ? `${nm(M.loan)} · ${kr(M.loanAmt * n(M.loan.rate) / 1200)} ${T('monthlyShort')}` : '');
     set('card:nv', kr(M.nvBase)); set('card:ac', kr(M.acBase)); M.cats.forEach((x) => { set('cat:' + x.c.id, kr(x.total)); const f = $('cat-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('card:hs', kr(M.hsTotal)); M.cars.forEach((x) => { set('car:' + x.c.id, kr(x.total)); const f = $('car-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('sec:cars', M.carSel ? `${nm(M.carSel.c)} · ${kr(M.carSel.total)}${M.carOn ? '' : ' · ' + T('carOffNote')}` : T('nOptions')(M.cars.length));
@@ -1151,7 +1185,12 @@ body.gated .wrap { visibility: hidden; }
   }
   function renderVenues() {
     const wrap = $('venue-cards'); wrap.innerHTML = '';
+    const food = (v) => billedOf(v) * n(v.food);
+    archiveBox('venue-arch', 'a:venues', S.venues, { name: nm, redraw: renderVenues, total: (v) => itemsTotal(v) + food(v),
+      rows: (v) => [...costRows(v), [`${T('fMeals')} (${billedOf(v)} × ${comma(n(v.food))})`, food(v)]],
+      remove: (v) => { S.venues = S.venues.filter((y) => y !== v); save(); renderVenues(); compute(); } });
     S.venues.forEach((v, idx) => {
+      if (v.archived) return;
       const lines = costLines(v, `v-${v.id}-l`, renderVenues);
       const addLine = el('button', { type: 'button', text: T('addFee') });
       addLine.addEventListener('click', () => { v.lines.push(line('', '', 0)); save(); renderVenues(); compute(); const ins = wrap.querySelectorAll(`.card[data-vid="${v.id}"] .line input[type=text]`); ins[ins.length - 1]?.focus(); });
@@ -1174,7 +1213,7 @@ body.gated .wrap { visibility: hidden; }
           el('label', { class: 'f', for: `v-${v.id}-cmax` }, T('capMax'), numInput(`v-${v.id}-cmax`, () => v.capMax, (x) => v.capMax = x, { min: 0, placeholder: T('noLimit') }))),
         el('div', { class: 'small' }, T('fixedFees')), lines,
         el('label', { class: 'f', for: `v-${v.id}-notes` }, T('notes'), textInput(`v-${v.id}-notes`, () => v.notes, (x) => v.notes = x)),
-        el('div', { class: 'row-btns' }, addLine, dup, pick, el('label', { class: 'check', for: inc.id }, inc, T('include'))),
+        el('div', { class: 'row-btns' }, addLine, dup, pick, archiveBtn(v, `v-${v.id}-arch`, renderVenues), el('label', { class: 'check', for: inc.id }, inc, T('include'))),
         el('div', { class: 'card-foot', id: `v-${v.id}-foot` }));
     });
   }
@@ -1191,10 +1230,13 @@ body.gated .wrap { visibility: hidden; }
   }
   function renderCars() {
     const wrap = $('car-cards'); wrap.innerHTML = '';
-    const none = el('input', { type: 'radio', name: 'car-pick', id: 'car-none' }); none.checked = !S.cars.some((c) => c.id === S.carPlan.selected);
+    archiveBox('car-arch', 'a:cars', S.cars, { name: nm, redraw: renderCars, total: (c) => itemsTotal(c), rows: costRows,
+      remove: (c) => { S.cars = S.cars.filter((y) => y !== c); save(); renderCars(); compute(); } });
+    const none = el('input', { type: 'radio', name: 'car-pick', id: 'car-none' }); none.checked = !active(S.cars).some((c) => c.id === S.carPlan.selected);
     none.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { selected: '' }); save(); compute(); });
     $('car-none-row').replaceChildren(el('label', { class: 'check', for: 'car-none' }, none, T('carNoneOpt')));
     S.cars.forEach((c, idx) => {
+      if (c.archived) return;
       c.lines = c.lines || [];
       const lines = costLines(c, `car-${c.id}-l`, renderCars);
       const addLine = el('button', { type: 'button', text: T('addFee') });
@@ -1211,7 +1253,7 @@ body.gated .wrap { visibility: hidden; }
         packageBar(c, `car-${c.id}-l`, renderCars),
         lines,
         el('label', { class: 'f', for: `car-${c.id}-notes` }, T('notes'), textInput(`car-${c.id}-notes`, () => c.notes, (x) => c.notes = x)),
-        el('div', { class: 'row-btns' }, addLine, dup, el('label', { class: 'check', for: use.id }, use, T('carUse'))),
+        el('div', { class: 'row-btns' }, addLine, dup, archiveBtn(c, `car-${c.id}-arch`, renderCars), el('label', { class: 'check', for: use.id }, use, T('carUse'))),
         el('div', { class: 'card-foot' }, el('span'), el('span', {}, T('total') + ' ', el('b', { id: `car-${c.id}-total` }))));
     });
   }
@@ -1435,7 +1477,7 @@ body.gated .wrap { visibility: hidden; }
     const box = $('rep-opts'); box.innerHTML = '';
     const grp = (label, items) => el('div', { class: 'grp' }, el('span', { text: label }), items);
     const cb = (id, label, on, fn) => { const i = el('input', { type: 'checkbox', id }); i.checked = on; i.addEventListener('change', () => { fn(i.checked); save(); buildReport(); }); return el('label', { class: 'check', for: id }, i, label); };
-    box.append(grp(T('repOptVenues'), S.venues.map((v) => cb('rv-' + v.id, nm(v), repVenue(v), (on) => { repState().venues[v.id] = on; }))));
+    box.append(grp(T('repOptVenues'), active(S.venues).map((v) => cb('rv-' + v.id, nm(v), repVenue(v), (on) => { repState().venues[v.id] = on; }))));
     box.append(grp(T('repOptSections'), REP_SECTIONS.map(([k, lab]) => cb('rs-' + k, T(lab), repHas(k), (on) => { repState().sections[k] = on; }))));
   }
   function buildReport() {
@@ -1795,7 +1837,7 @@ body.gated .wrap { visibility: hidden; }
     const items = allItems(), d = items.filter((i) => isDone(i.id)).length, et = expTotals(), gs = guestStats();
     set('sec:dash', ddText()[0]); set('sec:list', `${d} / ${items.length}`);
     set('sec:spend', `${T('kPaid')} ${kr(et.paid)}`); set('sec:settle', T('nTransfers')(settle().tr.length));
-    set('sec:guests', `${T('kMeal')} ${gs.meal}`); set('sec:gifts', kr(giftTotals().total)); set('sec:vendors', T('nVendors')(S.vendors.length));
+    set('sec:guests', `${T('kMeal')} ${gs.meal}`); set('sec:gifts', kr(giftTotals().total)); set('sec:vendors', T('nVendors')(active(S.vendors).length));
   }
 
   // ---------- dashboard ----------
@@ -2124,16 +2166,20 @@ body.gated .wrap { visibility: hidden; }
     const tbl = $('vendor-table'); tbl.innerHTML = '';
     thead(tbl, [[T('fVendor'), 'l'], [T('fQuote')], [T('fFinal')], [T('savedL')], [T('fMemo'), 'l'], [T('pickL'), 'l'], ['']]);
     const tb = el('tbody');
-    if (!S.vendors.length) emptyRow(tb, 7, T('vendorEmpty'));
+    const redraw = () => { renderVendors(); prepSums(); };
+    archiveBox('vendor-arch', 'a:vendors', S.vendors, { name: (v) => `${v.name} · ${cname(v.cat)}`, redraw, total: (v) => n(v.final) || n(v.quote),
+      rows: (v) => [[T('fQuote'), n(v.quote)], [T('fFinal'), n(v.final)]].filter((x) => x[1]),
+      remove: (v) => { S.vendors = S.vendors.filter((y) => y !== v); save(); redraw(); } });
+    if (!active(S.vendors).length) emptyRow(tb, 7, T('vendorEmpty'));
     BCATS.forEach(([k]) => {
-      const rows = S.vendors.filter((v) => v.cat === k); if (!rows.length) return;
+      const rows = active(S.vendors).filter((v) => v.cat === k); if (!rows.length) return;
       const finals = rows.map((v) => n(v.final) || n(v.quote)).filter((x) => x > 0), low = finals.length ? Math.min(...finals) : null;
       tb.append(el('tr', { class: 'tot' }, el('td', { class: 'l', colspan: 7, text: cname(k) })));
       rows.forEach((v) => {
         const fin = n(v.final) || n(v.quote), inExp = S.expenses.some((e) => e.vendorId === v.id);
         const pickB = el('button', { type: 'button', class: v.picked ? 'chipbtn' : 'chipbtn', 'aria-pressed': String(!!v.picked), text: v.picked ? T('pickedL') : T('pickL') });
         pickB.addEventListener('click', () => { v.picked = !v.picked; save(); renderVendors(); });
-        const cell = el('td', { class: 'l' }, el('div', { class: 'row-btns' }, pickB));
+        const cell = el('td', { class: 'l' }, el('div', { class: 'row-btns' }, pickB, archiveBtn(v, `vd-${v.id}-arch`, redraw)));
         if (v.picked) {
           if (inExp) cell.firstChild.append(el('span', { class: 'chip good', text: T('inExp') }));
           else { const add = el('button', { type: 'button', text: T('toExp') }); add.addEventListener('click', () => { S.expenses.push({ id: uid(), cat: v.cat, name: v.name, amount: fin, status: 'planned', paidBy: 'g', memo: v.memo || '', vendorId: v.id }); save(); renderVendors(); prepSums(); toast(T('addedExp')); }); cell.firstChild.append(add); }
