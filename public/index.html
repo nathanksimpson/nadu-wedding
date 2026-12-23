@@ -57,6 +57,9 @@
 :root[data-skin="bright"] input[type=checkbox], :root[data-skin="bright"] input[type=radio] { accent-color: var(--accent); }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* Label borrowed from the other language: grey but readable. Plain hints stay fainter. */
+::placeholder { color: var(--faint); opacity: 1; }
+.alt-lang::placeholder { color: var(--muted); opacity: .8; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; }
 [hidden] { display: none !important; }
@@ -813,7 +816,10 @@ body.gated .wrap { visibility: hidden; }
   // edits the current-language field of a bilingual object
   function langInput(id, obj, extra = {}, koKey = 'ko', enKey = 'en') {
     const k = S.lang === 'en' ? enKey : koKey, other = S.lang === 'en' ? koKey : enKey;
-    const i = el('input', { id: id + '-' + S.lang, type: 'text', placeholder: obj[other] || T('itemPh'), ...extra });
+    // Blank in this language: show the other language's label in grey. A generic hint appears only if both are blank.
+    const alt = String(obj[other] || '').trim();
+    const i = el('input', { id: id + '-' + S.lang, type: 'text', ...extra, placeholder: alt || extra.placeholder || T('itemPh') });
+    i.classList.toggle('alt-lang', !!alt);
     i.value = obj[k] || '';
     i.addEventListener('input', () => { obj[k] = i.value; save(); compute(); });
     return i;
