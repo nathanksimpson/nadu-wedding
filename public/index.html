@@ -220,6 +220,15 @@ input.ck:indeterminate { border-color: var(--accent); } input.ck:indeterminate::
   .line.vl > input.money { grid-area: 2 / 2 / auto / -1; justify-self: end; width: 7.5rem; }
   .vl-opt .line.vl > .sub { grid-area: 2 / 2 / auto / -1; justify-self: start; align-self: center; max-width: calc(100% - 8rem); padding-left: 0; }
 }
+/* Drag to reorder: the held item floats under the pointer, the rest slide out of its way */
+.lines > .line[data-sort] { position: relative; padding-left: 20px; }
+.grip { flex: none; border: 0; background: none; padding: 0; min-height: 0; width: 24px; height: 38px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: 6px; }
+.grip::before { content: ""; display: block; width: 8px; height: 14px; margin: auto; background: radial-gradient(circle, var(--muted) 1.3px, transparent 1.6px) 0 0 / 4px 5px; opacity: .75; }
+.grip:hover::before, .grip:focus-visible::before { opacity: 1; } .line > .grip { position: absolute; left: -6px; top: 0; }
+@media (pointer: coarse) { .grip { width: 30px; height: 42px; } .lines > .line[data-sort] { padding-left: 24px; } .line > .grip { left: -10px; } }
+.held { position: relative; z-index: 5; cursor: grabbing; box-shadow: 0 10px 28px rgba(43, 30, 42, .22); border-radius: var(--r-sm); background: var(--surface); }
+.card.held { border-radius: var(--r); } body.dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.cards.sorting > .card[data-sort] > :not(.card-head) { display: none !important; }
 .arch { margin-top: 12px; } .arch > .chipbtn { min-height: 40px; }
 .arch-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .arch-item { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--sunk); }
@@ -780,12 +789,12 @@ body.gated .wrap { visibility: hidden; }
     }
   };
   Object.assign(L.ko, {
-    fixedFees: '비용 항목', fFixed: '항목', archive: '보관', archived: '보관함', restoreCard: '꺼내기', archOn: (d) => `${d} 보관`, archDone: '보관함으로 옮겼어요', archBack: '다시 꺼냈어요', pkgs: '패키지', pkgEditBtn: '패키지 편집', pkgDone: '편집 닫기', pkgSave: '+ 지금 선택을 패키지로 저장', pkgNew: '새 패키지', pkgEdited: '수정됨', pkgUpdate: '지금 선택으로 업데이트',
+    dragL: '끌어서 순서 바꾸기', fixedFees: '비용 항목', fFixed: '항목', archive: '보관', archived: '보관함', restoreCard: '꺼내기', archOn: (d) => `${d} 보관`, archDone: '보관함으로 옮겼어요', archBack: '다시 꺼냈어요', pkgs: '패키지', pkgEditBtn: '패키지 편집', pkgDone: '편집 닫기', pkgSave: '+ 지금 선택을 패키지로 저장', pkgNew: '새 패키지', pkgEdited: '수정됨', pkgUpdate: '지금 선택으로 업데이트',
     pkgName: '패키지 이름', pkgDisc: '할인 금액', pkgHelp: '선택 항목을 고른 뒤 패키지로 저장하세요.', pickAll: '선택 항목 전체 선택', required: '필수 항목', optional: '선택 항목 (켜고 끌 수 있음)', lineSet: '항목 설정', priceBy: '계산 방식',
     perFixed: '고정 금액', perGuest: '하객 1인당', perQty: '단가 × 수량', perRatio: '하객 N명당 1개', qty: '수량', each: 'N명당 1개', venuesAdded: (a, u) => `예식장 ${a}곳 추가, ${u}곳 업데이트`
   });
   Object.assign(L.en, {
-    fixedFees: 'Cost items', fFixed: 'Items', archive: 'Archive', archived: 'Archived', restoreCard: 'Bring back', archOn: (d) => `Archived ${d}`, archDone: 'Moved to the archive', archBack: 'Brought back', pkgs: 'Packages', pkgEditBtn: 'Edit packages', pkgDone: 'Close editing', pkgSave: '+ Save current picks as a package', pkgNew: 'New package', pkgEdited: 'edited', pkgUpdate: 'Update to current picks',
+    dragL: 'Drag to reorder', fixedFees: 'Cost items', fFixed: 'Items', archive: 'Archive', archived: 'Archived', restoreCard: 'Bring back', archOn: (d) => `Archived ${d}`, archDone: 'Moved to the archive', archBack: 'Brought back', pkgs: 'Packages', pkgEditBtn: 'Edit packages', pkgDone: 'Close editing', pkgSave: '+ Save current picks as a package', pkgNew: 'New package', pkgEdited: 'edited', pkgUpdate: 'Update to current picks',
     pkgName: 'Package name', pkgDisc: 'Discount', pkgHelp: 'Tick the optional items you want, then save them as a package.', pickAll: 'Select all optional items', required: 'Required item', optional: 'Optional (can be switched off)', lineSet: 'Item settings', priceBy: 'Priced',
     perFixed: 'Fixed amount', perGuest: 'Per guest', perQty: 'Price × quantity', perRatio: '1 per N guests', qty: 'Quantity', each: 'Guests per unit', venuesAdded: (a, u) => `${a} venue(s) added, ${u} updated`
   });
@@ -916,6 +925,78 @@ body.gated .wrap { visibility: hidden; }
   }
   const setLines = (v, test) => v.lines.forEach((ln) => { if (ln.opt) ln.on = test(ln); });
   const openSet = new Set(); // which settings are open on this screen; never saved
+
+  // ---------- drag to reorder ----------
+  // Items carry data-sort (their id) and, where a list is split, data-grp: an item only moves within its own group.
+  // The held item keeps its place in the page and is only shifted visually; its neighbours are moved around it, so the
+  // touch is never interrupted. drop(ids) gets the ids in their new order.
+  let dragging = false;
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slide = (node, x, y, ms = 180) => { if ((x || y) && !calm()) node.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2, .7, .3, 1)' }); };
+  function grip(item, drop, { cards = false } = {}) {
+    const g = el('button', { type: 'button', class: 'grip', id: 'grip-' + item.dataset.sort, 'aria-label': T('dragL'), title: T('dragL') });
+    const peers = () => [...item.parentNode.children].filter((x) => x.dataset.sort && x.dataset.grp === item.dataset.grp);
+    const finish = () => drop([...item.parentNode.children].filter((x) => x.dataset.sort).map((x) => x.dataset.sort));
+    // Put the item before or after another one by moving everything between them; the others glide to their new spots.
+    function moveTo(target) {
+      const all = peers(), from = all.indexOf(item), to = all.indexOf(target), was = all.map((x) => [x, x.offsetLeft, x.offsetTop]);
+      if (to > from) all.slice(from + 1, to + 1).forEach((x) => item.before(x)); else all.slice(to, from).reverse().forEach((x) => item.after(x));
+      was.forEach(([x, l, t]) => { if (x !== item) slide(x, l - x.offsetLeft, t - x.offsetTop); });
+    }
+    g.addEventListener('keydown', (e) => {
+      const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key]; if (!step) return;
+      e.preventDefault(); const all = peers(), t = all[all.indexOf(item) + step]; if (!t) return;
+      moveTo(t); finish(); document.getElementById(g.id)?.focus();
+    });
+    g.addEventListener('pointerdown', (e) => {
+      if (e.button || dragging) return; e.preventDefault();
+      const sx = e.clientX, sy = e.clientY, pid = e.pointerId; let px = sx, py = sy, on = false, gx = 0, gy = 0, last = null, raf = 0;
+      const slot = () => { const o = item.offsetParent.getBoundingClientRect(); return [o.left + item.offsetParent.clientLeft + item.offsetLeft, o.top + item.offsetParent.clientTop + item.offsetTop]; };
+      const place = () => { const [l, t] = slot(); item.style.transform = `translate(${px - gx - l}px, ${py - gy - t}px)`; };
+      function start() {
+        on = dragging = true; document.body.classList.add('dragging');
+        const b = item.getBoundingClientRect(); gx = sx - b.left; gy = sy - b.top;
+        if (cards) { item.parentNode.classList.add('sorting'); window.scrollBy(0, slot()[1] - b.top); } // long cards shrink to their titles while one is carried
+        item.classList.add('held'); tick();
+      }
+      function hit() {
+        const o = item.offsetParent.getBoundingClientRect(), x = px - o.left, y = py - o.top, all = peers();
+        let t = all.find((q) => q !== item && x >= q.offsetLeft && x <= q.offsetLeft + q.offsetWidth && y >= q.offsetTop && y <= q.offsetTop + q.offsetHeight);
+        if (!cards && !t) { // above or below the list still counts as its first or last place
+          const f = all[0], z = all[all.length - 1]; if (y < f.offsetTop && f !== item) t = f; else if (y > z.offsetTop + z.offsetHeight && z !== item) t = z;
+        }
+        if (!t) { last = null; return; } if (t === last) return;
+        if (t.offsetLeft === item.offsetLeft) { // same column: wait until the held item would really fit there, so tall and short ones don't flicker
+          if (t.offsetTop > item.offsetTop ? y < t.offsetTop + t.offsetHeight - item.offsetHeight : y > t.offsetTop + item.offsetHeight) return;
+        }
+        last = t; moveTo(t);
+      }
+      function tick() { // follows the pointer and scrolls when it nears the top or bottom of the screen
+        const edge = 90, up = Math.max(0, edge - py), down = Math.max(0, py - (window.innerHeight - edge));
+        if (up || down) window.scrollBy(0, (down - up) / 6);
+        hit(); place(); raf = requestAnimationFrame(tick);
+      }
+      const move = (m) => { if (m.pointerId !== pid) return; px = m.clientX; py = m.clientY; if (!on && Math.hypot(px - sx, py - sy) > 4) start(); };
+      const end = (u) => {
+        if (u.pointerId !== undefined && u.pointerId !== pid) return;
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end);
+        if (!on) return; cancelAnimationFrame(raf);
+        const from = item.style.transform; item.style.transform = '';
+        const done = () => {
+          const y = item.getBoundingClientRect().top; item.classList.remove('held'); item.parentNode.classList.remove('sorting'); document.body.classList.remove('dragging'); dragging = false;
+          finish(); const now = document.querySelector(`[data-sort="${item.dataset.sort}"]`); if (cards && now) window.scrollBy(0, now.getBoundingClientRect().top - Math.max(70, y));
+        };
+        if (calm()) done(); else item.animate([{ transform: from }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }).onfinish = done;
+      };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    });
+    return g;
+  }
+  // Rewrites a list in the dropped order. Anything not on screen (archived cards) keeps its place.
+  function reorder(list, ids) {
+    const by = new Map(list.map((x) => [x.id, x])), next = ids.map((i) => by.get(i)).filter(Boolean), shown = new Set(next); let k = 0;
+    list.forEach((x, i) => { if (shown.has(x)) list[i] = next[k++]; });
+  }
 
   // ---------- archive: old quotes are kept, but leave the lists, comparisons and totals ----------
   // archived holds the time it was put away; a card without it is active, so older data needs no change.
@@ -1082,11 +1163,13 @@ body.gated .wrap { visibility: hidden; }
       const sel = el('select', { id: `eb-${e.id}-kind`, 'aria-label': T('ebTitle') }, el('option', { value: 'add', text: T('ebAdd') }), el('option', { value: 'sub', text: T('ebSub') }));
       sel.value = e.kind === 'sub' ? 'sub' : 'add';
       sel.addEventListener('change', () => { e.kind = sel.value; save(); compute(); });
-      box.append(el('div', { class: 'line eb' },
+      const row = el('div', { class: 'line eb', 'data-sort': e.id },
         langInput(`eb-${e.id}-t`, e, { 'aria-label': T('itemPh'), placeholder: T('ebPh') }),
         sel,
         moneyInput(`eb-${e.id}-a`, () => e.amount, (x) => e.amount = x, { 'aria-label': 'Amount' }),
-        delBtn('Remove', () => { B.extras.splice(B.extras.indexOf(e), 1); save(); renderExtras(); compute(); })));
+        delBtn('Remove', () => { B.extras.splice(B.extras.indexOf(e), 1); save(); renderExtras(); compute(); }));
+      row.prepend(grip(row, (ids) => { reorder(B.extras, ids); save(); renderExtras(); compute(); }));
+      box.append(row);
     });
   }
   // Shared by venues, cars, extra categories and the plain cost lists.
@@ -1094,12 +1177,16 @@ body.gated .wrap { visibility: hidden; }
   // Redraw after a change, keeping the keyboard focus where it was.
   function costChanged(redraw) {
     const id = document.activeElement && document.activeElement.id;
+    const was = new Map([...document.querySelectorAll('.line[data-sort]')].map((x) => [x.dataset.sort, x.getBoundingClientRect().top]));
     save(); redraw(); compute();
     if (id) document.getElementById(id)?.focus({ preventScroll: true });
+    // Ticked items rise and unticked ones sink: let the rows glide so it is clear where they went.
+    document.querySelectorAll('.line[data-sort]').forEach((x) => { const t = was.get(x.dataset.sort); if (t !== undefined) slide(x, 0, t - x.getBoundingClientRect().top, 240); });
   }
   function costLines(v, px, redraw) {
     const changed = () => costChanged(redraw);
-    const opts = v.lines.filter((ln) => ln.opt);
+    // What counts (required and ticked) is listed first, the rest below; each part keeps the order you dragged it into.
+    const shown = [...v.lines.filter(lineOn), ...v.lines.filter((ln) => !lineOn(ln))], opts = shown.filter((ln) => ln.opt);
     const box = el('div', { class: 'lines' + (opts.length ? ' vl-opt' : '') });
     if (opts.length) {
       const all = el('input', { type: 'checkbox', class: 'ck', id: `${px}-all` });
@@ -1107,9 +1194,10 @@ body.gated .wrap { visibility: hidden; }
       all.addEventListener('change', () => { setLines(v, () => all.checked); changed(); });
       box.append(el('label', { class: 'check', for: all.id, style: 'padding-left:4px' }, all, T('pickAll')));
     }
-    v.lines.forEach((ln) => {
+    shown.forEach((ln) => {
       const base = `${px}-${ln.id}`, key = 'l:' + ln.id, open = openSet.has(key);
-      const row = el('div', { class: 'line vl' + (lineOn(ln) ? '' : ' unticked') });
+      const row = el('div', { class: 'line vl' + (lineOn(ln) ? '' : ' unticked'), 'data-sort': ln.id, 'data-grp': lineOn(ln) ? 'on' : 'off' });
+      row.append(grip(row, (ids) => { reorder(v.lines, ids); save(); redraw(); compute(); }));
       if (opts.length) {
         const ck = el('input', { type: 'checkbox', class: 'ck', id: base + '-on', disabled: !ln.opt, title: ln.opt ? null : T('required'), 'aria-label': ln.opt ? nm(ln) || T('itemPh') : `${nm(ln)} · ${T('required')}` });
         ck.checked = lineOn(ln);
@@ -1193,17 +1281,17 @@ body.gated .wrap { visibility: hidden; }
       if (v.archived) return;
       const lines = costLines(v, `v-${v.id}-l`, renderVenues);
       const addLine = el('button', { type: 'button', text: T('addFee') });
-      addLine.addEventListener('click', () => { v.lines.push(line('', '', 0)); save(); renderVenues(); compute(); const ins = wrap.querySelectorAll(`.card[data-vid="${v.id}"] .line input[type=text]`); ins[ins.length - 1]?.focus(); });
+      addLine.addEventListener('click', () => { const nl = line('', '', 0); v.lines.push(nl); save(); renderVenues(); compute(); document.getElementById(`v-${v.id}-l-${nl.id}-t-${S.lang}`)?.focus(); });
       const dup = el('button', { type: 'button', text: T('duplicate') });
       dup.addEventListener('click', () => { const c = JSON.parse(JSON.stringify(v)); c.id = uid(); c.ko = (v.ko || v.en) + T('copySuffix'); c.en = (v.en || v.ko) + T('copySuffix'); freshIds(c); S.venues.splice(idx + 1, 0, c); save(); renderVenues(); compute(); });
       const pick = el('button', { type: 'button', text: T('showFlow') });
       pick.addEventListener('click', () => { S.selectedVenue = v.id; save(); compute(); $('walk-sec').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       const inc = el('input', { id: `v-${v.id}-inc`, type: 'checkbox' }); inc.checked = v.include !== false;
       inc.addEventListener('change', () => { v.include = inc.checked; save(); compute(); });
-      const card = el('article', { class: 'card', 'data-vid': v.id });
+      const card = el('article', { class: 'card', 'data-vid': v.id, 'data-sort': v.id });
       wrap.append(card);
       card.append(
-        el('div', { class: 'card-head' }, foldBtn('v:' + v.id, card), langInput(`v-${v.id}-name`, v, { class: 'title', 'aria-label': T('colVenue') }), el('span', { class: 'fold-sum', 'data-sum': 'v:' + v.id }),
+        el('div', { class: 'card-head' }, grip(card, (ids) => { reorder(S.venues, ids); save(); renderVenues(); compute(); }, { cards: true }), foldBtn('v:' + v.id, card), langInput(`v-${v.id}-name`, v, { class: 'title', 'aria-label': T('colVenue') }), el('span', { class: 'fold-sum', 'data-sum': 'v:' + v.id }),
           delBtn('Delete option', () => { S.venues = S.venues.filter((y) => y !== v); save(); renderVenues(); compute(); })),
         packageBar(v, `v-${v.id}-l`, renderVenues),
         el('div', { class: 'grid3' },
@@ -1240,15 +1328,15 @@ body.gated .wrap { visibility: hidden; }
       c.lines = c.lines || [];
       const lines = costLines(c, `car-${c.id}-l`, renderCars);
       const addLine = el('button', { type: 'button', text: T('addFee') });
-      addLine.addEventListener('click', () => { c.lines.push(line('', '', 0)); save(); renderCars(); compute(); const ins = wrap.querySelectorAll(`.card[data-carid="${c.id}"] .line input[type=text]`); ins[ins.length - 1]?.focus(); });
+      addLine.addEventListener('click', () => { const nl = line('', '', 0); c.lines.push(nl); save(); renderCars(); compute(); document.getElementById(`car-${c.id}-l-${nl.id}-t-${S.lang}`)?.focus(); });
       const dup = el('button', { type: 'button', text: T('duplicate') });
       dup.addEventListener('click', () => { const d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ko = (c.ko || c.en) + T('copySuffix'); d.en = (c.en || c.ko) + T('copySuffix'); freshIds(d); S.cars.splice(idx + 1, 0, d); save(); renderCars(); compute(); });
       const use = el('input', { type: 'radio', name: 'car-pick', id: `car-${c.id}-use` }); use.checked = S.carPlan.selected === c.id;
       use.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { selected: c.id }); save(); compute(); });
-      const card = el('article', { class: 'card', 'data-carid': c.id });
+      const card = el('article', { class: 'card', 'data-carid': c.id, 'data-sort': c.id });
       wrap.append(card);
       card.append(
-        el('div', { class: 'card-head' }, foldBtn('car:' + c.id, card), langInput(`car-${c.id}-name`, c, { class: 'title', 'aria-label': T('carStat') }), el('span', { class: 'fold-sum', 'data-sum': 'car:' + c.id }),
+        el('div', { class: 'card-head' }, grip(card, (ids) => { reorder(S.cars, ids); save(); renderCars(); compute(); }, { cards: true }), foldBtn('car:' + c.id, card), langInput(`car-${c.id}-name`, c, { class: 'title', 'aria-label': T('carStat') }), el('span', { class: 'fold-sum', 'data-sum': 'car:' + c.id }),
           delBtn('Delete option', () => { S.cars = S.cars.filter((y) => y !== c); if (S.carPlan.selected === c.id) S.carPlan = Object.assign({}, S.carPlan, { selected: '' }); save(); renderCars(); compute(); })),
         packageBar(c, `car-${c.id}-l`, renderCars),
         lines,
@@ -1266,12 +1354,13 @@ body.gated .wrap { visibility: hidden; }
     const box = $('hs-lines'); box.innerHTML = '';
     S.honsu.forEach((it) => {
       const cb = el('input', { type: 'checkbox', id: `hs-${it.id}-p` }); cb.checked = !!it.provided;
-      const row = el('div', { class: 'line hs' + (it.provided ? ' prov' : '') },
+      const row = el('div', { class: 'line hs' + (it.provided ? ' prov' : ''), 'data-sort': it.id },
         langInput(`hs-${it.id}-t`, it, { 'aria-label': T('itemPh') }),
         moneyInput(`hs-${it.id}-a`, () => it.amount, (x) => it.amount = x, { 'aria-label': 'Amount' }),
         el('label', { class: 'check', for: cb.id }, cb, T('provided')),
         delBtn('Remove', () => { S.honsu.splice(S.honsu.indexOf(it), 1); save(); renderHonsu(); compute(); }));
       cb.addEventListener('change', () => { it.provided = cb.checked; row.classList.toggle('prov', cb.checked); save(); compute(); });
+      row.prepend(grip(row, (ids) => { reorder(S.honsu, ids); save(); renderHonsu(); compute(); }));
       box.append(row);
     });
   }
@@ -1279,16 +1368,16 @@ body.gated .wrap { visibility: hidden; }
     const wrap = $('shared-cards');
     wrap.querySelectorAll('.card[data-cat]').forEach((c) => c.remove());
     (S.categories || []).forEach((c) => {
-      const card = el('div', { class: 'card', 'data-cat': c.id });
+      const card = el('div', { class: 'card', 'data-cat': c.id, 'data-sort': c.id });
       const lines = costLines(c, `cat-${c.id}-l`, renderCategories);
       const sel = el('select', { id: `cat-${c.id}-type` },
         el('option', { value: 'wedding', text: T('typeWedding') }), el('option', { value: 'movein', text: T('typeMove') }));
       sel.value = c.type === 'movein' ? 'movein' : 'wedding';
       sel.addEventListener('change', () => { c.type = sel.value; save(); compute(); });
       const add = el('button', { type: 'button', text: T('addItem') });
-      add.addEventListener('click', () => { c.lines.push(line('', '', 0)); save(); renderCategories(); compute(); const ins = card.isConnected ? document.querySelectorAll(`.card[data-cat="${c.id}"] .line input[type=text]`) : []; ins[ins.length - 1]?.focus(); });
+      add.addEventListener('click', () => { const nl = line('', '', 0); c.lines.push(nl); save(); renderCategories(); compute(); document.getElementById(`cat-${c.id}-l-${nl.id}-t-${S.lang}`)?.focus(); });
       card.append(
-        el('div', { class: 'card-head' }, foldBtn('cat:' + c.id, card), langInput(`cat-${c.id}-name`, c, { class: 'title', 'aria-label': T('newCategory') }), el('span', { class: 'fold-sum', 'data-sum': 'cat:' + c.id }),
+        el('div', { class: 'card-head' }, grip(card, (ids) => { reorder(S.categories, ids); save(); renderCategories(); compute(); }, { cards: true }), foldBtn('cat:' + c.id, card), langInput(`cat-${c.id}-name`, c, { class: 'title', 'aria-label': T('newCategory') }), el('span', { class: 'fold-sum', 'data-sum': 'cat:' + c.id }),
           delBtn(T('delCategory'), () => { S.categories = S.categories.filter((y) => y !== c); save(); renderCategories(); compute(); })),
         el('label', { class: 'cat-type', for: sel.id }, T('catType'), sel),
         packageBar(c, `cat-${c.id}-l`, renderCategories), lines,
@@ -2363,7 +2452,7 @@ body.gated .wrap { visibility: hidden; }
 
   // ---------- receiving ----------
   async function poll() {
-    if (!Sync.me || !Sync.planId || Sync.inflight || document.hidden) return;
+    if (!Sync.me || !Sync.planId || Sync.inflight || document.hidden || dragging) return;
     const r = await api('/changes?since=' + Sync.seq);
     if (r.status === 401) { Sync.me = null; showGate('login'); return; }
     if (!r.ok) { setStatus('offline'); return; }
@@ -2385,6 +2474,7 @@ body.gated .wrap { visibility: hidden; }
 
   // Re-render without losing the field someone is typing in.
   function rerender() {
+    if (dragging) { setTimeout(rerender, 300); return; } // wait until the item is put down
     const a = document.activeElement, id = a && a.id, s0 = a && a.selectionStart, s1 = a && a.selectionEnd;
     ensureShape(); renderAll();
     if (id) { const n2 = document.getElementById(id); if (n2 && n2 !== document.activeElement) { n2.focus({ preventScroll: true }); try { n2.setSelectionRange(s0, s1); } catch (e) {} } }
