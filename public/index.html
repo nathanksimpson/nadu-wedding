@@ -202,6 +202,29 @@ tr.picked td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: 8px; }
 .lines { display: flex; flex-direction: column; gap: 6px; }
 .line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9rem) auto; gap: 6px; align-items: center; }
+.line.vl { grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem) auto auto; }
+.vl-opt .line.vl { grid-template-columns: 26px minmax(0, 1fr) minmax(0, 7.5rem) auto auto; }
+.line.vl input.ck { margin: 0 4px; } .line.vl input.ck:disabled { opacity: .4; cursor: default; }
+input.ck:indeterminate { border-color: var(--accent); } input.ck:indeterminate::after { content: ""; width: 9px; height: 2px; background: var(--accent); }
+.line.vl.unticked :is(input[type=text], input.money) { opacity: .5; }
+.line.vl .sub { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vl-opt .line.vl .sub { padding-left: 34px; }
+.line.vl .set { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px; border-radius: var(--r-sm); background: var(--sunk); font-size: 13px; color: var(--muted); }
+.line.vl .set select { width: auto; max-width: 100%; } .line.vl .set input[type=number] { width: 5.5rem; }
+@media (pointer: coarse) { .vl-opt .line.vl { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 7.5rem) auto auto; } .vl-opt input.ck { width: 26px; height: 26px; } .vl-opt .line.vl .sub { padding-left: 40px; } .vl-opt > .check { min-height: 40px; } .pk-row .chipbtn { min-height: 44px; } }
+/* Narrow cards (iPad portrait, phone): the name gets a full row, the working and the price sit under it */
+.vl-opt { container-type: inline-size; }
+@container (max-width: 430px) {
+  .vl-opt .line.vl { grid-template-columns: 34px minmax(0, 1fr) auto auto; row-gap: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .line.vl > input.ck { grid-area: 1 / 1; } .line.vl > input[type=text] { grid-area: 1 / 2; } .line.vl > .gear { grid-area: 1 / 3; } .line.vl > .gear + .ghost { grid-area: 1 / 4; }
+  .line.vl > input.money { grid-area: 2 / 2 / auto / -1; justify-self: end; width: 7.5rem; }
+  .vl-opt .line.vl > .sub { grid-area: 2 / 2 / auto / -1; justify-self: start; align-self: center; max-width: calc(100% - 8rem); padding-left: 0; }
+}
+.pk { display: flex; flex-direction: column; gap: 8px; }
+.pk-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pk-row .chipbtn { min-height: 40px; text-align: left; border-radius: 12px; } .pk-row .chipbtn .n { color: var(--muted); font-weight: 400; }
+.pk-edit { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--r-sm); background: var(--sunk); }
+.pk-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem) auto; gap: 6px; align-items: end; }
 .line.hs { grid-template-columns: minmax(0, 1fr) minmax(0, 8rem) auto auto; }
 .line.hs.prov input.money { opacity: .45; text-decoration: line-through; }
 .line.eb { grid-template-columns: minmax(0, 1fr) minmax(0, 11rem) minmax(0, 9rem) auto; }
@@ -716,7 +739,7 @@ body.gated .wrap { visibility: hidden; }
     en: {
       title: 'Wedding & home budget planner', lede: 'Edit any figure and every option re-scores against your cash. Changes save in this browser only. Starting figures are your current quotes and estimates.',
       report: 'Printable report', skinStd: 'Standard', skinBright: 'Bright', repOptVenues: 'Options to include', repOptSections: 'Sections to include', io: 'Import / export', reset: 'Reset', resetConfirm: 'Confirm reset',
-      ioTitle: 'Import / export', ioHelp: 'Copy this JSON to back up your plan or move it to another browser. Paste a saved plan and press Load to replace the current one. A 스드메 listings file is different: it only adds listings.', listingsLoaded: (a, u) => `Added ${a} listing${a === 1 ? '' : 's'}` + (u ? `, updated ${u}` : ''), listingsNone: 'That listings file has no listings in it.',
+      ioTitle: 'Import / export', ioHelp: 'Copy this JSON to back up your plan or move it to another browser. Paste a saved plan and press Load to replace the current one. A 스드메 listings or venue file is different: it only adds to your plan.', listingsLoaded: (a, u) => `Added ${a} listing${a === 1 ? '' : 's'}` + (u ? `, updated ${u}` : ''), listingsNone: 'That listings file has no listings in it.',
       copy: 'Copy', load: 'Load pasted plan', openFile: 'or open a .json file:', dzJson: 'Drop a .json file here, or click to choose one', dzJsonHint: 'An exported plan (replaces) or a listings file (adds)',
       secInputs: 'Budget inputs', krw: 'All amounts in KRW (원)', tierLabel: 'Gift scenario used for comparison',
       cash: 'Total cash budget', deposit: 'Jeonse deposit', loan: 'Loan amount', down: 'Cash down payment', guests: 'Expected guests',
@@ -748,6 +771,16 @@ body.gated .wrap { visibility: hidden; }
       copied: 'Copied', selected: 'Selected. Press Ctrl/⌘+C to copy', badJson: 'This JSON is not a saved plan.', readFail: 'Could not read the JSON. Check it was copied whole.', loaded: 'Plan loaded', resetDone: 'Reset to starting figures', fileFail: 'Could not read that file.'
     }
   };
+  Object.assign(L.ko, {
+    fixedFees: '비용 항목', fFixed: '항목', pkgs: '패키지', pkgEditBtn: '패키지 편집', pkgDone: '편집 닫기', pkgSave: '+ 지금 선택을 패키지로 저장', pkgNew: '새 패키지', pkgEdited: '수정됨', pkgUpdate: '지금 선택으로 업데이트',
+    pkgName: '패키지 이름', pkgDisc: '할인 금액', pkgHelp: '선택 항목을 고른 뒤 패키지로 저장하세요.', pickAll: '선택 항목 전체 선택', required: '필수 항목', optional: '선택 항목 (켜고 끌 수 있음)', lineSet: '항목 설정', priceBy: '계산 방식',
+    perFixed: '고정 금액', perGuest: '하객 1인당', perQty: '단가 × 수량', perRatio: '하객 N명당 1개', qty: '수량', each: 'N명당 1개', venuesAdded: (a, u) => `예식장 ${a}곳 추가, ${u}곳 업데이트`
+  });
+  Object.assign(L.en, {
+    fixedFees: 'Cost items', fFixed: 'Items', pkgs: 'Packages', pkgEditBtn: 'Edit packages', pkgDone: 'Close editing', pkgSave: '+ Save current picks as a package', pkgNew: 'New package', pkgEdited: 'edited', pkgUpdate: 'Update to current picks',
+    pkgName: 'Package name', pkgDisc: 'Discount', pkgHelp: 'Tick the optional items you want, then save them as a package.', pickAll: 'Select all optional items', required: 'Required item', optional: 'Optional (can be switched off)', lineSet: 'Item settings', priceBy: 'Priced',
+    perFixed: 'Fixed amount', perGuest: 'Per guest', perQty: 'Price × quantity', perRatio: '1 per N guests', qty: 'Quantity', each: 'Guests per unit', venuesAdded: (a, u) => `${a} venue(s) added, ${u} updated`
+  });
   const T = (k) => (L[S.lang] || L.ko)[k] ?? L.en[k] ?? k;
   const nm = (o, ko = 'ko', en = 'en') => S.lang === 'en' ? (o[en] || o[ko] || '') : (o[ko] || o[en] || '');
 
@@ -844,17 +877,49 @@ body.gated .wrap { visibility: hidden; }
     node.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   }
 
+  // ---------- venue costs: optional items, pricing types, packages ----------
+  // Every new field is optional, so venues saved before this feature add up exactly as they did.
+  //   cost line: opt (can be switched off), on (switched on), per ('guest' | 'qty' | 'ratio'), qty, each
+  //   venue:     packages [{ id, ko, en, on: [line ids], discount }], pkg (id of the chosen package)
+  const billedOf = (v) => Math.max(n(S.budget.guests), n(v.minGuests));
+  const lineOn = (ln) => !ln.opt || ln.on !== false;
+  function lineCount(ln, billed) {
+    if (ln.per === 'guest') return billed;
+    if (ln.per === 'qty') return Math.max(0, n(ln.qty));
+    if (ln.per === 'ratio') return Math.ceil(billed / Math.max(1, n(ln.each)));
+    return 1;
+  }
+  const lineCost = (ln, billed) => n(ln.amount) * lineCount(ln, billed);
+  const pkgOf = (v) => (v.packages || []).find((p) => p.id === v.pkg);
+  const pkgHas = (p, ln) => (p.on || []).includes(ln.id);
+  const pkgEdited = (v, p) => v.lines.some((ln) => ln.opt && lineOn(ln) !== pkgHas(p, ln));
+  const ticked = (v) => v.lines.filter((ln) => ln.opt && lineOn(ln)).map((ln) => ln.id);
+  function itemsTotal(v, isOn = lineOn, p = pkgOf(v)) {
+    const billed = billedOf(v);
+    return (v.lines || []).filter(isOn).reduce((a, ln) => a + lineCost(ln, billed), 0) - (p ? n(p.discount) : 0);
+  }
+  const pkgTotal = (v, p) => itemsTotal(v, (ln) => !ln.opt || pkgHas(p, ln), p) + billedOf(v) * n(v.food);
+  // [label, cost] rows of what is switched on, for the cash flow and the report
+  function costRows(v) {
+    const billed = billedOf(v), p = pkgOf(v);
+    const rows = (v.lines || []).filter(lineOn).map((l) => [nm(l) + (l.per ? ` (${comma(lineCount(l, billed))} × ${comma(n(l.amount))})` : ''), lineCost(l, billed)]);
+    if (p && n(p.discount)) rows.push([`${nm(p)} · ${T('pkgDisc')}`, -n(p.discount)]);
+    return rows;
+  }
+  const setLines = (v, test) => v.lines.forEach((ln) => { if (ln.opt) ln.on = test(ln); });
+  const openSet = new Set(); // which settings are open on this screen; never saved
+
   // ---------- model ----------
   function model() {
     const B = S.budget;
-    const cats = (S.categories || []).map((c) => ({ c, total: c.lines.reduce((a, x) => a + n(x.amount), 0) }));
+    const cats = (S.categories || []).map((c) => ({ c, total: itemsTotal(c) }));
     const catWed = cats.filter((x) => x.c.type !== 'movein').reduce((a, x) => a + x.total, 0);
     const catMove = cats.filter((x) => x.c.type === 'movein').reduce((a, x) => a + x.total, 0);
-    const nvBase = S.nonVenue.reduce((a, x) => a + n(x.amount), 0);
+    const nvBase = itemsTotal({ lines: S.nonVenue });
     const nvTotal = nvBase + catWed;
     const broker = n(B.deposit) * n(B.brokerRate) / 100 * (B.brokerVat ? 1.1 : 1);
-    const acBase = S.afterCosts.reduce((a, x) => a + n(x.amount), 0) + broker;
-    const cars = (S.cars || []).map((c) => ({ c, total: (c.lines || []).reduce((a, x) => a + n(x.amount), 0) }));
+    const acBase = itemsTotal({ lines: S.afterCosts }) + broker;
+    const cars = (S.cars || []).map((c) => ({ c, total: itemsTotal(c) }));
     const carSel = cars.find((x) => x.c.id === (S.carPlan || {}).selected) || null;
     const carOn = !S.carPlan || S.carPlan.on !== false;
     const carTotal = carOn && carSel ? carSel.total : 0;
@@ -870,8 +935,7 @@ body.gated .wrap { visibility: hidden; }
     const avail = cashTotal - down;
     const t = B.tier, g = n(B.guests);
     const venues = S.venues.map((v) => {
-      const fixed = v.lines.reduce((a, x) => a + n(x.amount), 0);
-      const billed = Math.max(g, n(v.minGuests));
+      const fixed = itemsTotal(v), billed = billedOf(v);
       const food = billed * n(v.food);
       const venueTotal = fixed + food, total = venueTotal + nvTotal;
       const gifts = B.gifts.map((p) => g * n(p));
@@ -991,18 +1055,108 @@ body.gated .wrap { visibility: hidden; }
         delBtn('Remove', () => { B.extras.splice(B.extras.indexOf(e), 1); save(); renderExtras(); compute(); })));
     });
   }
+  // Shared by venues, cars, extra categories and the plain cost lists.
+  //   v: whatever holds the lines · px: id prefix on the page · redraw: the function that draws that section
+  // Redraw after a change, keeping the keyboard focus where it was.
+  function costChanged(redraw) {
+    const id = document.activeElement && document.activeElement.id;
+    save(); redraw(); compute();
+    if (id) document.getElementById(id)?.focus({ preventScroll: true });
+  }
+  function costLines(v, px, redraw) {
+    const changed = () => costChanged(redraw);
+    const opts = v.lines.filter((ln) => ln.opt);
+    const box = el('div', { class: 'lines' + (opts.length ? ' vl-opt' : '') });
+    if (opts.length) {
+      const all = el('input', { type: 'checkbox', class: 'ck', id: `${px}-all` });
+      const on = opts.filter(lineOn).length; all.checked = on === opts.length; all.indeterminate = on > 0 && on < opts.length;
+      all.addEventListener('change', () => { setLines(v, () => all.checked); changed(); });
+      box.append(el('label', { class: 'check', for: all.id, style: 'padding-left:4px' }, all, T('pickAll')));
+    }
+    v.lines.forEach((ln) => {
+      const base = `${px}-${ln.id}`, key = 'l:' + ln.id, open = openSet.has(key);
+      const row = el('div', { class: 'line vl' + (lineOn(ln) ? '' : ' unticked') });
+      if (opts.length) {
+        const ck = el('input', { type: 'checkbox', class: 'ck', id: base + '-on', disabled: !ln.opt, title: ln.opt ? null : T('required'), 'aria-label': ln.opt ? nm(ln) || T('itemPh') : `${nm(ln)} · ${T('required')}` });
+        ck.checked = lineOn(ln);
+        ck.addEventListener('click', (e) => {
+          const from = opts.findIndex((x) => x.id === costLines.last), to = opts.indexOf(ln);
+          if (e.shiftKey && from >= 0) opts.slice(Math.min(from, to), Math.max(from, to) + 1).forEach((x) => { x.on = ck.checked; });
+          ln.on = ck.checked; costLines.last = ln.id; changed();
+        });
+        row.append(ck);
+      }
+      const gear = el('button', { type: 'button', class: 'ghost gear', id: base + '-set', 'aria-label': T('lineSet'), 'aria-expanded': String(open), text: '⋯' });
+      gear.addEventListener('click', () => { if (open) openSet.delete(key); else openSet.add(key); redraw(); compute(); document.getElementById(base + '-set')?.focus({ preventScroll: true }); });
+      row.append(langInput(base + '-t', ln, { 'aria-label': T('itemPh') }),
+        moneyInput(base + '-a', () => ln.amount, (x) => ln.amount = x, { 'aria-label': 'Amount' }), gear,
+        delBtn('Remove', () => { v.lines.splice(v.lines.indexOf(ln), 1); (v.packages || []).forEach((p) => { p.on = (p.on || []).filter((x) => x !== ln.id); }); save(); redraw(); compute(); }));
+      if (ln.per) row.append(el('div', { class: 'sub', id: base + '-calc' }));
+      if (open) {
+        const opt = el('input', { type: 'checkbox', class: 'ck', id: base + '-opt' }); opt.checked = !!ln.opt;
+        opt.addEventListener('change', () => { if (opt.checked) { ln.opt = true; ln.on = true; (v.packages || []).forEach((p) => { p.on = [...(p.on || []), ln.id]; }); } else { delete ln.opt; delete ln.on; } changed(); });
+        const per = el('select', { id: base + '-per' }, [['', 'perFixed'], ['guest', 'perGuest'], ['qty', 'perQty'], ['ratio', 'perRatio']].map(([k, lab]) => el('option', { value: k, text: T(lab) })));
+        per.value = ln.per || '';
+        per.addEventListener('change', () => { if (per.value) ln.per = per.value; else delete ln.per; if (ln.per === 'qty' && !n(ln.qty)) ln.qty = 1; if (ln.per === 'ratio' && !n(ln.each)) ln.each = 5; changed(); });
+        row.append(el('div', { class: 'set' }, el('label', { class: 'check', for: opt.id }, opt, T('optional')), el('label', { class: 'check', for: per.id }, T('priceBy'), per),
+          ln.per === 'qty' ? el('label', { class: 'check', for: base + '-qty' }, T('qty'), numInput(base + '-qty', () => ln.qty, (x) => ln.qty = x, { min: 0 })) : null,
+          ln.per === 'ratio' ? el('label', { class: 'check', for: base + '-each' }, T('each'), numInput(base + '-each', () => ln.each, (x) => ln.each = x, { min: 1 })) : null));
+      }
+      box.append(row);
+    });
+    return box;
+  }
+  function packageBar(v, px, redraw) {
+    const changed = () => costChanged(redraw);
+    const list = v.packages || [], key = 'p:' + v.id, open = openSet.has(key), cur = pkgOf(v);
+    if (!list.length && !v.lines.some((ln) => ln.opt)) return ''; // nothing optional: the card looks as it always did
+    const row = el('div', { class: 'pk-row', role: 'group', 'aria-label': T('pkgs') });
+    list.forEach((p) => {
+      const b = el('button', { type: 'button', class: 'chipbtn', id: `${px}-p-${p.id}`, 'aria-pressed': String(p === cur) }, el('span', { 'data-pn': p.id }), el('span', { class: 'n', 'data-pt': p.id }));
+      b.addEventListener('click', () => { v.pkg = p.id; setLines(v, (ln) => pkgHas(p, ln)); changed(); });
+      row.append(b);
+    });
+    const edit = el('button', { type: 'button', class: 'link', id: `${px}-pedit`, 'aria-expanded': String(open), text: T(open ? 'pkgDone' : 'pkgEditBtn') });
+    edit.addEventListener('click', () => { if (open) openSet.delete(key); else openSet.add(key); redraw(); compute(); document.getElementById(edit.id)?.focus({ preventScroll: true }); });
+    const box = el('div', { class: 'pk' }, el('div', { class: 'small', text: T('pkgs') }), row, el('div', {}, edit));
+    if (open) {
+      const ed = el('div', { class: 'pk-edit' }, el('div', { class: 'small', text: T('pkgHelp') }));
+      list.forEach((p) => ed.append(el('div', { class: 'pk-item' },
+        el('label', { class: 'f' }, T('pkgName'), langInput(`${px}-pk-${p.id}-n`, p)),
+        el('label', { class: 'f' }, T('pkgDisc'), moneyInput(`${px}-pk-${p.id}-d`, () => n(p.discount), (x) => p.discount = Math.abs(x))),
+        delBtn('Delete package', () => { v.packages = list.filter((y) => y !== p); if (v.pkg === p.id) delete v.pkg; changed(); }))));
+      const add = el('button', { type: 'button', text: T('pkgSave') });
+      add.addEventListener('click', () => { const p = { id: uid(), ko: L.ko.pkgNew, en: L.en.pkgNew, on: ticked(v), discount: 0 }; v.packages = [...list, p]; v.pkg = p.id; changed(); document.getElementById(`${px}-pk-${p.id}-n-${S.lang}`)?.select(); });
+      const upd = el('button', { type: 'button', text: T('pkgUpdate') }); upd.hidden = !(cur && pkgEdited(v, cur));
+      upd.addEventListener('click', () => { cur.on = ticked(v); changed(); });
+      ed.append(el('div', { class: 'row-btns' }, add, upd)); box.append(ed);
+    }
+    return box;
+  }
+  // Live figures: package totals and "30 × ₩77,000" workings.
+  function updateCostParts(v, px) {
+    (v.packages || []).forEach((p) => {
+      const b = $(`${px}-p-${p.id}`); if (!b) return;
+      b.querySelector('[data-pn]').textContent = nm(p) + (v.pkg === p.id && pkgEdited(v, p) ? ` · ${T('pkgEdited')}` : '');
+      b.querySelector('[data-pt]').textContent = kr(pkgTotal(v, p));
+    });
+    const billed = billedOf(v);
+    v.lines.forEach((ln) => { const c = $(`${px}-${ln.id}-calc`); if (c) c.textContent = `${comma(lineCount(ln, billed))} × ${won(n(ln.amount))} = ${won(lineCost(ln, billed))}`; });
+  }
+  // A copied card gets new ids everywhere, so its packages point at its own lines.
+  function freshIds(c) {
+    const ids = {}; c.lines.forEach((l) => { ids[l.id] = uid(); l.id = ids[l.id]; });
+    (c.packages || []).forEach((p) => { const old = p.id; p.id = uid(); if (c.pkg === old) c.pkg = p.id; p.on = (p.on || []).map((x) => ids[x]).filter(Boolean); });
+    return c;
+  }
   function renderVenues() {
     const wrap = $('venue-cards'); wrap.innerHTML = '';
     S.venues.forEach((v, idx) => {
-      const lines = el('div', { class: 'lines' });
-      v.lines.forEach((ln) => lines.append(el('div', { class: 'line' },
-        langInput(`v-${v.id}-l-${ln.id}-t`, ln, { 'aria-label': T('itemPh') }),
-        moneyInput(`v-${v.id}-l-${ln.id}-a`, () => ln.amount, (x) => ln.amount = x, { 'aria-label': 'Amount' }),
-        delBtn('Remove', () => { v.lines = v.lines.filter((y) => y !== ln); save(); renderVenues(); compute(); }))));
+      const lines = costLines(v, `v-${v.id}-l`, renderVenues);
       const addLine = el('button', { type: 'button', text: T('addFee') });
       addLine.addEventListener('click', () => { v.lines.push(line('', '', 0)); save(); renderVenues(); compute(); const ins = wrap.querySelectorAll(`.card[data-vid="${v.id}"] .line input[type=text]`); ins[ins.length - 1]?.focus(); });
       const dup = el('button', { type: 'button', text: T('duplicate') });
-      dup.addEventListener('click', () => { const c = JSON.parse(JSON.stringify(v)); c.id = uid(); c.ko = (v.ko || v.en) + T('copySuffix'); c.en = (v.en || v.ko) + T('copySuffix'); c.lines.forEach((l) => l.id = uid()); S.venues.splice(idx + 1, 0, c); save(); renderVenues(); compute(); });
+      dup.addEventListener('click', () => { const c = JSON.parse(JSON.stringify(v)); c.id = uid(); c.ko = (v.ko || v.en) + T('copySuffix'); c.en = (v.en || v.ko) + T('copySuffix'); freshIds(c); S.venues.splice(idx + 1, 0, c); save(); renderVenues(); compute(); });
       const pick = el('button', { type: 'button', text: T('showFlow') });
       pick.addEventListener('click', () => { S.selectedVenue = v.id; save(); compute(); $('walk-sec').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       const inc = el('input', { id: `v-${v.id}-inc`, type: 'checkbox' }); inc.checked = v.include !== false;
@@ -1012,6 +1166,7 @@ body.gated .wrap { visibility: hidden; }
       card.append(
         el('div', { class: 'card-head' }, foldBtn('v:' + v.id, card), langInput(`v-${v.id}-name`, v, { class: 'title', 'aria-label': T('colVenue') }), el('span', { class: 'fold-sum', 'data-sum': 'v:' + v.id }),
           delBtn('Delete option', () => { S.venues = S.venues.filter((y) => y !== v); save(); renderVenues(); compute(); })),
+        packageBar(v, `v-${v.id}-l`, renderVenues),
         el('div', { class: 'grid3' },
           el('label', { class: 'f', for: `v-${v.id}-food` }, T('mealPer'), moneyInput(`v-${v.id}-food`, () => v.food, (x) => v.food = x)),
           el('label', { class: 'f', for: `v-${v.id}-min` }, T('minG'), numInput(`v-${v.id}-min`, () => v.minGuests, (x) => v.minGuests = x, { min: 0 })),
@@ -1041,15 +1196,11 @@ body.gated .wrap { visibility: hidden; }
     $('car-none-row').replaceChildren(el('label', { class: 'check', for: 'car-none' }, none, T('carNoneOpt')));
     S.cars.forEach((c, idx) => {
       c.lines = c.lines || [];
-      const lines = el('div', { class: 'lines' });
-      c.lines.forEach((ln) => lines.append(el('div', { class: 'line' },
-        langInput(`car-${c.id}-l-${ln.id}-t`, ln, { 'aria-label': T('itemPh') }),
-        moneyInput(`car-${c.id}-l-${ln.id}-a`, () => ln.amount, (x) => ln.amount = x, { 'aria-label': 'Amount' }),
-        delBtn('Remove', () => { c.lines = c.lines.filter((y) => y !== ln); save(); renderCars(); compute(); }))));
+      const lines = costLines(c, `car-${c.id}-l`, renderCars);
       const addLine = el('button', { type: 'button', text: T('addFee') });
       addLine.addEventListener('click', () => { c.lines.push(line('', '', 0)); save(); renderCars(); compute(); const ins = wrap.querySelectorAll(`.card[data-carid="${c.id}"] .line input[type=text]`); ins[ins.length - 1]?.focus(); });
       const dup = el('button', { type: 'button', text: T('duplicate') });
-      dup.addEventListener('click', () => { const d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ko = (c.ko || c.en) + T('copySuffix'); d.en = (c.en || c.ko) + T('copySuffix'); d.lines.forEach((l) => l.id = uid()); S.cars.splice(idx + 1, 0, d); save(); renderCars(); compute(); });
+      dup.addEventListener('click', () => { const d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ko = (c.ko || c.en) + T('copySuffix'); d.en = (c.en || c.ko) + T('copySuffix'); freshIds(d); S.cars.splice(idx + 1, 0, d); save(); renderCars(); compute(); });
       const use = el('input', { type: 'radio', name: 'car-pick', id: `car-${c.id}-use` }); use.checked = S.carPlan.selected === c.id;
       use.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { selected: c.id }); save(); compute(); });
       const card = el('article', { class: 'card', 'data-carid': c.id });
@@ -1057,6 +1208,7 @@ body.gated .wrap { visibility: hidden; }
       card.append(
         el('div', { class: 'card-head' }, foldBtn('car:' + c.id, card), langInput(`car-${c.id}-name`, c, { class: 'title', 'aria-label': T('carStat') }), el('span', { class: 'fold-sum', 'data-sum': 'car:' + c.id }),
           delBtn('Delete option', () => { S.cars = S.cars.filter((y) => y !== c); if (S.carPlan.selected === c.id) S.carPlan = Object.assign({}, S.carPlan, { selected: '' }); save(); renderCars(); compute(); })),
+        packageBar(c, `car-${c.id}-l`, renderCars),
         lines,
         el('label', { class: 'f', for: `car-${c.id}-notes` }, T('notes'), textInput(`car-${c.id}-notes`, () => c.notes, (x) => c.notes = x)),
         el('div', { class: 'row-btns' }, addLine, dup, el('label', { class: 'check', for: use.id }, use, T('carUse'))),
@@ -1066,10 +1218,7 @@ body.gated .wrap { visibility: hidden; }
   function renderLineList(boxId, arr, prefix) {
     const box = $(boxId); box.innerHTML = '';
     if (prefix === 'ac') box.append(el('div', { class: 'line' }, el('div', { class: 'derived', style: 'text-align:left', text: T('broker') }), el('div', { class: 'derived', id: 'ac-broker' }), el('span')));
-    arr.forEach((it) => box.append(el('div', { class: 'line' },
-      langInput(`${prefix}-${it.id}-t`, it, { 'aria-label': T('itemPh') }),
-      moneyInput(`${prefix}-${it.id}-a`, () => it.amount, (x) => it.amount = x, { 'aria-label': 'Amount' }),
-      delBtn('Remove', () => { arr.splice(arr.indexOf(it), 1); save(); renderShared(); compute(); }))));
+    box.append(costLines({ lines: arr }, prefix, renderShared));
   }
   function renderHonsu() {
     const box = $('hs-lines'); box.innerHTML = '';
@@ -1089,11 +1238,7 @@ body.gated .wrap { visibility: hidden; }
     wrap.querySelectorAll('.card[data-cat]').forEach((c) => c.remove());
     (S.categories || []).forEach((c) => {
       const card = el('div', { class: 'card', 'data-cat': c.id });
-      const lines = el('div', { class: 'lines' });
-      c.lines.forEach((ln) => lines.append(el('div', { class: 'line' },
-        langInput(`cat-${c.id}-l-${ln.id}-t`, ln, { 'aria-label': T('itemPh') }),
-        moneyInput(`cat-${c.id}-l-${ln.id}-a`, () => ln.amount, (x) => ln.amount = x, { 'aria-label': 'Amount' }),
-        delBtn('Remove', () => { c.lines.splice(c.lines.indexOf(ln), 1); save(); renderCategories(); compute(); }))));
+      const lines = costLines(c, `cat-${c.id}-l`, renderCategories);
       const sel = el('select', { id: `cat-${c.id}-type` },
         el('option', { value: 'wedding', text: T('typeWedding') }), el('option', { value: 'movein', text: T('typeMove') }));
       sel.value = c.type === 'movein' ? 'movein' : 'wedding';
@@ -1104,7 +1249,7 @@ body.gated .wrap { visibility: hidden; }
         el('div', { class: 'card-head' }, foldBtn('cat:' + c.id, card), langInput(`cat-${c.id}-name`, c, { class: 'title', 'aria-label': T('newCategory') }), el('span', { class: 'fold-sum', 'data-sum': 'cat:' + c.id }),
           delBtn(T('delCategory'), () => { S.categories = S.categories.filter((y) => y !== c); save(); renderCategories(); compute(); })),
         el('label', { class: 'cat-type', for: sel.id }, T('catType'), sel),
-        lines,
+        packageBar(c, `cat-${c.id}-l`, renderCategories), lines,
         el('div', { class: 'card-foot' }, add, el('span', {}, T('total') + ' ', el('b', { id: `cat-${c.id}-total` }))));
       wrap.append(card);
     });
@@ -1186,7 +1331,7 @@ body.gated .wrap { visibility: hidden; }
       { k: T('wGifts'), amt: x.gift, kind: 'plus' },
       { k: T('wAfter'), amt: x.surplus, kind: 'total' },
       { k: T('wBroker'), amt: -M.broker },
-      ...S.afterCosts.map((a) => ({ k: nm(a), amt: -n(a.amount) })),
+      ...costRows({ lines: S.afterCosts }).map(([k, v]) => ({ k, amt: -v })),
       ...M.cats.filter((x) => x.c.type === 'movein').map((x) => ({ k: nm(x.c), amt: -x.total })),
       ...(M.carTotal ? [{ k: `${T('wCar')}: ${nm(M.carSel.c)}`, amt: -M.carTotal }] : []),
       { k: T('wHonsu'), amt: x.honsu, kind: 'total' },
@@ -1249,6 +1394,8 @@ body.gated .wrap { visibility: hidden; }
         td(x.venueTotal), td(x.total), td(x.gift), td(x.net), td(x.surplus), td(x.honsu), td(x.final)));
     });
 
+    S.venues.forEach((v) => updateCostParts(v, `v-${v.id}-l`)); S.cars.forEach((c) => updateCostParts(c, `car-${c.id}-l`)); (S.categories || []).forEach((c) => updateCostParts(c, `cat-${c.id}-l`));
+    updateCostParts({ lines: S.nonVenue }, 'nv'); updateCostParts({ lines: S.afterCosts }, 'ac');
     M.venues.forEach((x) => {
       const f = $(`v-${x.v.id}-foot`); if (!f) return; f.innerHTML = '';
       f.append(el('span', {}, T('fFixed') + ' ', el('b', { text: kr(x.fixed) })), el('span', {}, `${T('fMeals')} (${x.billed}${T('people')}) `, el('b', { text: kr(x.food) })),
@@ -1308,7 +1455,7 @@ body.gated .wrap { visibility: hidden; }
     if (repHas('compare')) R.append(el('section', {}, el('h3', { text: T('repCompare') }), el('div', { class: 'scroll' }, tbl)));
     const opts = el('div', { class: 'opt-grid' });
     M.inc.forEach((x) => {
-      const rows = [...x.v.lines.map((l) => [nm(l), n(l.amount)]), [`${T('fMeals')} (${x.billed} × ${comma(x.v.food)})`, x.food]];
+      const rows = [...costRows(x.v), [`${T('fMeals')} (${x.billed} × ${comma(x.v.food)})`, x.food]];
       opts.append(el('div', { class: 'opt' }, el('h4', { text: nm(x.v) }), x.v.notes ? el('div', { class: 'small', text: x.v.notes }) : null,
         el('table', {}, el('tbody', {}, rows.map(([k, v]) => el('tr', {}, el('td', { class: 'l', text: k }), el('td', { class: 'n', text: won(v) }))),
           el('tr', { class: 'tot' }, el('td', { class: 'l', text: T('dSum') }), el('td', { class: 'n', text: won(x.venueTotal) })),
@@ -1318,8 +1465,8 @@ body.gated .wrap { visibility: hidden; }
         el('table', {}, el('tbody', {}, T('tiers').map((tn, i) => el('tr', {}, el('td', { class: 'l', text: `${tn} (${comma(B.gifts[i])})` }), el('td', { class: 'n' + (x.surpl[i] < 0 ? ' neg' : ''), text: won(x.surpl[i]) })))))));
     });
     if (repHas('detail')) R.append(el('section', {}, el('h3', { text: T('repDetail') }), opts));
-    const shared = (title, arr, extra) => el('div', { class: 'opt' }, el('h4', { text: title }), el('table', {}, el('tbody', {}, (extra || []).concat(arr.map((a) => [nm(a), n(a.amount)])).map(([k, v]) => el('tr', {}, el('td', { class: 'l', text: k }), el('td', { class: 'n', text: won(v) }))))));
-    if (repHas('shared')) R.append(el('section', {}, el('h3', { text: T('repShared') }), el('div', { class: 'opt-grid' }, shared(T('nvTitle'), S.nonVenue), shared(T('acTitle'), S.afterCosts, [[T('broker'), M.broker]]), shared(T('hsTitle'), S.honsu.filter((h) => !h.provided)), ...M.cats.map((x) => shared(`${nm(x.c)} · ${x.c.type === 'movein' ? T('typeMove') : T('typeWedding')}`, x.c.lines)), ...(M.carSel ? [shared(`${T('carStat')}: ${nm(M.carSel.c)}${M.carOn ? '' : ' · ' + T('carOffNote')}`, M.carSel.c.lines)] : []))));
+    const shared = (title, v, extra) => el('div', { class: 'opt' }, el('h4', { text: title }), el('table', {}, el('tbody', {}, (extra || []).concat(costRows(v)).map(([k, v]) => el('tr', {}, el('td', { class: 'l', text: k }), el('td', { class: 'n', text: won(v) }))))));
+    if (repHas('shared')) R.append(el('section', {}, el('h3', { text: T('repShared') }), el('div', { class: 'opt-grid' }, shared(T('nvTitle'), { lines: S.nonVenue }), shared(T('acTitle'), { lines: S.afterCosts }, [[T('broker'), M.broker]]), shared(T('hsTitle'), { lines: S.honsu.filter((h) => !h.provided) }), ...M.cats.map((x) => shared(`${nm(x.c)} · ${x.c.type === 'movein' ? T('typeMove') : T('typeWedding')}`, x.c)), ...(M.carSel ? [shared(`${T('carStat')}: ${nm(M.carSel.c)}${M.carOn ? '' : ' · ' + T('carOffNote')}`, M.carSel.c)] : []))));
     const lt = el('table', {}, el('thead', {}, el('tr', {}, ['colProduct', 'colElig', 'colRate', 'colMonthly', 'col2y', 'colNotes'].map((k, i) => el('th', { class: (i < 2 || i === 5) ? 'l' : '', text: T(k) })))),
       el('tbody', {}, S.loans.map((l) => { const amt = Math.min(n(B.loan), n(l.limit) || n(B.loan)), m = amt * n(l.rate) / 1200; return el('tr', {}, el('td', { class: 'l', text: nm(l) + (S.selectedLoan === l.id ? ' ✓' : '') }), el('td', { class: 'l', text: l.eligible ? T('yes') : T('no') }), el('td', { class: 'n', text: n(l.rate) + '%' }), el('td', { class: 'n', text: kr(m) }), el('td', { class: 'n', text: kr(m * 24) }), el('td', { class: 'l', text: l.note || '' })); })));
     if (repHas('loans')) R.append(el('section', {}, el('h3', { text: T('repLoans') }), el('div', { class: 'scroll' }, lt)));
@@ -1395,7 +1542,17 @@ body.gated .wrap { visibility: hidden; }
     if (!r.added && !r.updated) { toast(T('listingsNone')); return; }
     S.sdmCatalog = r.catalog; Sync.importing = true; save(); renderAll(); toast(T('listingsLoaded')(r.added, r.updated));
   }
-  function load(obj) { const cat = window.NaduSdm.listingsOf(obj); if (cat) { loadListings(cat, obj.files || (obj.data && obj.data.files)); return; } const files = obj && obj.files; if (obj && obj.app === 'nadu-wedding' && obj.data) obj = Object.assign({}, S, obj.data); if (files && Sync.plan && Sync.plan.writable) loadFiles(files); if (!valid(obj)) { toast(T('badJson')); return; } const keepPrefs = {}; PREFS.forEach((k) => { keepPrefs[k] = S[k]; }); S = Object.assign(obj, keepPrefs); Sync.importing = true; ensureShape(); save(); renderAll(); toast(T('loaded')); }
+  // A file holding only venues adds to the plan: a venue with the same id is replaced, the rest stay as they are.
+  function venuesOnly(obj) {
+    const d = obj && obj.app === 'nadu-wedding' && obj.data;
+    return d && Object.keys(d).length === 1 && Array.isArray(d.venues) && d.venues.every((v) => v && v.id && Array.isArray(v.lines)) ? d.venues : null;
+  }
+  function loadVenues(list) {
+    let added = 0, updated = 0;
+    list.forEach((v) => { const i = S.venues.findIndex((x) => x.id === v.id); if (i < 0) { S.venues.push(v); added++; } else { S.venues[i] = v; updated++; } });
+    Sync.importing = true; save(); renderAll(); toast(T('venuesAdded')(added, updated));
+  }
+  function load(obj) { const vs = venuesOnly(obj); if (vs) { loadVenues(vs); return; } const cat = window.NaduSdm.listingsOf(obj); if (cat) { loadListings(cat, obj.files || (obj.data && obj.data.files)); return; } const files = obj && obj.files; if (obj && obj.app === 'nadu-wedding' && obj.data) obj = Object.assign({}, S, obj.data); if (files && Sync.plan && Sync.plan.writable) loadFiles(files); if (!valid(obj)) { toast(T('badJson')); return; } const keepPrefs = {}; PREFS.forEach((k) => { keepPrefs[k] = S[k]; }); S = Object.assign(obj, keepPrefs); Sync.importing = true; ensureShape(); save(); renderAll(); toast(T('loaded')); }
   $('io-load').addEventListener('click', () => { try { load(JSON.parse($('io-text').value)); } catch (e) { toast(T('readFail')); } });
   window.NaduDrop($('io-file'), { textKey: 'dzJson', hintKey: 'dzJsonHint', icon: '⇪' });
   $('io-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { load(JSON.parse(r.result)); } catch (er) { toast(T('fileFail')); } }; r.readAsText(f); e.target.value = ''; });
