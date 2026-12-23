@@ -12,6 +12,7 @@
 // login and idle timeout, ID-number refusal, read rate limits, bot blocking, security headers, retention job.
 
 import { buildSqlBackup, backupResponse } from './backup.js';
+import { quoteTest } from './quote-test.js';
 import {
   sealText, openText, keyStatus, isEncrypted, keyIdOf, currentKey, sealBackup, newTotpSecret, totpOk, otpauthUri, weakPassword,
   findRrn, findCard, audit, verifyAudit, botVerdict, ROBOTS_TXT, withSecurityHeaders
@@ -841,6 +842,14 @@ async function api(req, env, url) {
   if (p === '/api/account' && m === 'DELETE') return deleteAccount(req, env, user);
   const tm = p.match(/^\/api\/account\/2fa\/(setup|enable|disable)$/);
   if (tm && m === 'POST') return twoStep(req, env, user, tm[1]);
+  // Trial of photo-reading models: staging only, site admin only (see src/quote-test.js).
+  if (p === '/api/quote-test' && m === 'POST') {
+    if (env.APP_ENV !== 'staging' || !isAdmin) return err(404, 'not_found');
+    if (await overLimit(env, 'quote-test', 60, DAY)) return err(429, 'daily_limit');
+    await hit(env, 'quote-test');
+    const t = await quoteTest(env, await readBody(req));
+    return json(t.body, t.status);
+  }
   if (p === '/api/plans' && m === 'POST') return createPlan(req, env, user);
   if (p === '/api/plans/join' && m === 'POST') return joinPlan(req, env, user);
 
@@ -951,6 +960,7 @@ export default {
       try { return withSecurityHeaders(await api(req, env, url)); }
       catch (e) { console.error(e); return withSecurityHeaders(err(500, 'server_error')); }
     }
+    if (/^\/quote-test/.test(url.pathname) && env.APP_ENV !== 'staging') return withSecurityHeaders(new Response('Not found', { status: 404 }));
     return withSecurityHeaders(await env.ASSETS.fetch(req));
   },
   async scheduled(event, env, ctx) {

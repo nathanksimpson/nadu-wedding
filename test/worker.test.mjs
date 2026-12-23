@@ -372,5 +372,24 @@ ok(envR.data.env === 'staging' && envR.data.trialDays === 14, 'environment info 
 await call('/api/logout', { method: 'POST', sid: nathan3 });
 ok((await call('/api/me', { sid: nathan3 })).status === 401, 'logout ends session');
 
+// ---- photo-reading trial (staging, site admin only) ----
+{
+  const qt = await signup('quote@x.com', 'Q'), img = { mime: 'image/jpeg', data: 'AAAA' }, post = (model, image = img) => call('/api/quote-test', { method: 'POST', sid: qt.sid, body: { model, image } });
+  ok((await post('clairic')).status === 404, 'photo test is hidden from ordinary accounts');
+  db.prepare("UPDATE users SET is_admin = 1 WHERE email = 'quote@x.com'").run();
+  ok((await post('clairic')).status === 503, 'photo test says when AI is not connected');
+  let sent; env.AI = { run: async (m, body) => { sent = [m, body]; return m.includes('clairic') ? { answers: { hall_fee: { type: 'number', value: 4000000, confidence: 0.98 }, tent: { type: 'number', value: null, confidence: 0.9 } } } : { choices: [{ message: { content: 'Here: {"hall_fee":"4,000,000","tent":null}' } }] }; } };
+  const a = await post('clairic'), g = await post('gemma');
+  ok(a.data.values.hall_fee.value === 4000000 && a.data.values.hall_fee.confidence === 0.98 && a.data.values.tent.value === null, 'photo test reads Clairic answers');
+  ok(g.data.values.hall_fee.value === 4000000 && g.data.values.tent.value === null && sent[0].includes('gemma'), 'photo test reads Gemma answers');
+  ok((await post('other')).status === 400 && (await post('clairic', { mime: 'text/html', data: 'AAAA' })).status === 400, 'photo test refuses other models and files');
+  env.AI.run = async () => { throw new Error('4006: daily free allocation'); };
+  const e = await post('flash'); ok(e.status === 200 && e.data.values === null && /4006/.test(e.data.error), 'photo test shows the model error');
+  env.APP_ENV = 'production';
+  ok((await post('clairic')).status === 404, 'photo test does not exist on live');
+  ok((await worker.fetch(new Request(base + '/quote-test'), env)).status === 404, 'photo test page does not exist on live');
+  env.APP_ENV = 'staging'; delete env.AI;
+}
+
 if (failed) { console.error(`${failed} test(s) failed`); process.exit(1); }
 console.log('all worker tests pass');

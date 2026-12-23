@@ -33,6 +33,8 @@
       "d1_databases": [
         { "binding": "DB", "database_name": "nadu-wedding-staging-db", "database_id": "d7b83cb3-f838-4281-abbc-d01651bee1f7" }
       ],
+      // Workers AI, for the staging-only photo test at /quote-test
+      "ai": { "binding": "AI" },
       "vars": { "APP_ENV": "staging", "TRIAL_DAYS": "14", "SIGNUP_OPEN": "false" },
       "ratelimits": [
         { "name": "READ_LIMITER", "namespace_id": "4201", "simple": { "limit": 180, "period": 60 } },
