@@ -1104,7 +1104,8 @@ body.gated .wrap { visibility: hidden; }
   // ---------- 스드메 in the budget ----------
   // The 스드메 tab is the only place that holds the picks; the budget asks for them every time it adds up.
   // Each part counts once: the pick if there is one, otherwise the typed cost lines for that part.
-  const SB_SLOTS = ['studio', 'dress', 'tux', 'makeup', 'hair', 'helper'];
+  const SB_SLOTS = ['studio', 'dress', 'tux', 'makeup', 'hair', 'helper', 'extra'];
+  const SB_ADDED = new Set(['helper', 'extra']); // paid on top of a shop's price: never replaced by a pick
   // Which part a typed line belongs to, from its name. The line's own setting (ln.sdm) wins.
   function sdmPart(ln) {
     if (ln.sdm) return ln.sdm === 'none' ? '' : ln.sdm;
@@ -1112,6 +1113,9 @@ body.gated .wrap { visibility: hidden; }
     if (/혼주|부모|어머|아버|family|parent|\b(mom|dad|mother|father)\b|스냅|snap|영상|video|dvd|반지|밴드|\brings?\b/.test(t)) return '';
     if (/헬퍼|helper/.test(t)) return 'helper';
     const hit = { studio: /스튜디오|studio/.test(t), dress: /드레스|\bdress(es)?\b/.test(t), makeup: /메이크업|헤메|make-?up|\bhmu\b/.test(t) };
+    const any = Object.values(hit).some(Boolean) || /헤어|hair|턱시도|예복|tuxedo/.test(t);
+    if (any && /추가 ?(금|비|요금)|지정 ?(비|료)|extra fee|surcharge/.test(t)) return 'extra';
+    if (hit.studio && !hit.dress && !hit.makeup && /렌탈|대여|대관|장소|세트|rental|\bsets?\b|location/.test(t)) return 'extra'; // a set or place fee, not the studio itself
     if (/스드메/.test(t) || Object.values(hit).filter(Boolean).length > 1) return 'all';
     if (/헤어 ?변형|hair ?(change|styl)/.test(t)) return 'hair';
     if (hit.makeup) return 'makeup';
@@ -1128,12 +1132,12 @@ body.gated .wrap { visibility: hidden; }
       return { k, pick: false, price: typed, typed, lines };
     });
     // One lump "스드메" line is an estimate for the whole package: only what the parts don't cover yet still counts.
-    const parts = rows.filter((r) => r.k !== 'helper').reduce((a, r) => a + r.price, 0), lump = sum(by.all);
+    const parts = rows.filter((r) => !SB_ADDED.has(r.k)).reduce((a, r) => a + r.price, 0), lump = sum(by.all);
     const done = ['studio', 'dress', 'makeup'].every((k) => { const r = rows.find((x) => x.k === k); return r.pick || r.price > 0; });
     const rest = done ? 0 : Math.max(0, lump - parts);
     const total = rows.reduce((a, r) => a + r.price, 0) + rest;
     // What the plan expects for the combo itself, to compare the picks with.
-    const plan = lump || (rows.some((r) => r.typed) ? rows.filter((r) => r.k !== 'helper').reduce((a, r) => a + (r.typed || r.price), 0) : 0);
+    const plan = lump || (rows.some((r) => r.typed && !SB_ADDED.has(r.k)) ? rows.filter((r) => !SB_ADDED.has(r.k)).reduce((a, r) => a + (r.typed || r.price), 0) : 0);
     return { rows, rest, lump, total, plan, used };
   }
   const otherLines = () => (S.nonVenue || []).filter((ln) => !sdmPart(ln));
@@ -1143,7 +1147,7 @@ body.gated .wrap { visibility: hidden; }
     const ro = !(Sync.plan && Sync.plan.writable);
     $('sdmb-rows').replaceChildren(...b.rows.filter((r) => r.pick).map((r) => el('div', { class: 'sb-row', 'data-sb': r.k },
       el('span', { class: 'small', text: T('sbSlots')[r.k] }), el('span', { class: 'nm', text: (r.name || T('sbNoName')) + (r.incl ? ` · ${T('sbIncl')}` : '') }), el('span', { class: 'n', text: won(r.price) }),
-      r.lines.length ? el('div', { class: 'old' }, el('span', { text: T('sbInstead')(won(r.typed)) }), ro ? null : delBtn('Remove', () => { const ids = new Set(r.lines.map((x) => x.id)); S.nonVenue = S.nonVenue.filter((x) => !ids.has(x.id)); save(); renderShared(); compute(); })) : null)),
+      r.typed ? el('div', { class: 'old' }, el('span', { text: T('sbInstead')(won(r.typed)) }), ro ? null : delBtn('Remove', () => { const ids = new Set(r.lines.map((x) => x.id)); S.nonVenue = S.nonVenue.filter((x) => !ids.has(x.id)); save(); renderShared(); compute(); })) : null)),
       ...(b.rest && b.rest !== b.lump ? [el('div', { class: 'sb-row' }, el('span', { class: 'small', text: T('sbSlots').all }), el('span', { class: 'nm', text: T('sbRest') }), el('span', { class: 'n', text: won(b.rest) }))] : []));
     $('sdmb-total').textContent = kr(b.total);
     $('sdmb-typed').hidden = !$('sdmb-lines').querySelector('.line');
@@ -1343,7 +1347,9 @@ body.gated .wrap { visibility: hidden; }
       }
       const gear = el('button', { type: 'button', class: 'ghost gear', id: base + '-set', 'aria-label': T('lineSet'), 'aria-expanded': String(open), text: '⋯' });
       gear.addEventListener('click', () => { if (open) openSet.delete(key); else openSet.add(key); redraw(); compute(); document.getElementById(base + '-set')?.focus({ preventScroll: true }); });
-      row.append(langInput(base + '-t', ln, { 'aria-label': T('itemPh') }),
+      const label = langInput(base + '-t', ln, { 'aria-label': T('itemPh') });
+      if (v.show) { const was = sdmPart(ln); label.addEventListener('change', () => { if (sdmPart(ln) !== was) setTimeout(() => { if (!dragging) { const id = document.activeElement && document.activeElement.id; redraw(); compute(); if (id) document.getElementById(id)?.focus({ preventScroll: true }); } }, 0); }); }
+      row.append(label,
         moneyInput(base + '-a', () => ln.amount, (x) => ln.amount = x, { 'aria-label': 'Amount' }), gear,
         delBtn('Remove', () => { v.lines.splice(v.lines.indexOf(ln), 1); (v.packages || []).forEach((p) => { p.on = (p.on || []).filter((x) => x !== ln.id); }); save(); redraw(); compute(); }));
       if (ln.per) row.append(el('div', { class: 'sub', id: base + '-calc' }));
@@ -1779,7 +1785,7 @@ body.gated .wrap { visibility: hidden; }
   });
   $('add-car').addEventListener('click', () => {
     const c = { id: uid(), ko: L.ko.newCar, en: L.en.newCar, notes: '', lines: [line(L.ko.carPrice, L.en.carPrice, 0), line(L.ko.carTax, L.en.carTax, 0), line(L.ko.carIns, L.en.carIns, 0)] };
-    const first = !S.cars.length; S.cars.push(c); if (first) S.carPlan = Object.assign({}, S.carPlan, { selected: c.id });
+    const first = !active(S.cars).length; S.cars.push(c); if (first) S.carPlan = Object.assign({}, S.carPlan, { selected: c.id });
     save(); renderCars(); compute();
     const i = document.getElementById(`car-${c.id}-name-${S.lang}`); i?.scrollIntoView({ behavior: 'smooth', block: 'center' }); i?.select();
   });
@@ -1826,7 +1832,7 @@ body.gated .wrap { visibility: hidden; }
   }
   function loadVenues(list) {
     let added = 0, updated = 0;
-    list.forEach((v) => { const i = S.venues.findIndex((x) => x.id === v.id); if (i < 0) { S.venues.push(v); added++; } else { const { contact, contract } = S.venues[i]; S.venues[i] = { ...(contact && { contact }), ...(contract && { contract }), ...v }; updated++; } });
+    list.forEach((v) => { const i = S.venues.findIndex((x) => x.id === v.id); if (i < 0) { S.venues.push(v); added++; } else { const { contact, contract, archived } = S.venues[i]; S.venues[i] = { ...(archived && { archived }), ...(contact && { contact }), ...(contract && { contract }), ...v }; updated++; } });
     Sync.importing = true; save(); renderAll(); toast(T('venuesAdded')(added, updated));
   }
   function load(obj) { const vs = venuesOnly(obj); if (vs) { loadVenues(vs); return; } const cat = window.NaduSdm.listingsOf(obj); if (cat) { loadListings(cat, obj.files || (obj.data && obj.data.files)); return; } const files = obj && obj.files; if (obj && obj.app === 'nadu-wedding' && obj.data) obj = Object.assign({}, S, obj.data); if (files && Sync.plan && Sync.plan.writable) loadFiles(files); if (!valid(obj)) { toast(T('badJson')); return; } if (!Array.isArray(obj.documents)) obj.documents = S.documents; const keepPrefs = {}; PREFS.forEach((k) => { keepPrefs[k] = S[k]; }); S = Object.assign(obj, keepPrefs); Sync.importing = true; ensureShape(); save(); renderAll(); toast(T('loaded')); }
@@ -1998,25 +2004,25 @@ body.gated .wrap { visibility: hidden; }
   });
 
   Object.assign(L.ko, {
-    stTap: '눌러서 결제 완료/예정 바꾸기', sbTitle: '스드메', sbHelp: '스드메 탭에서 고른 업체와 금액이 자동으로 들어와요. 아직 안 고른 항목은 직접 적은 금액으로 계산해요.', sbTyped: '직접 적은 금액 (아직 안 고른 항목, 헬퍼비)', sbOpen: '스드메 탭 열기',
-    sbSlots: { studio: '스튜디오', dress: '드레스', tux: '턱시도·예복', makeup: '메이크업', hair: '헤어변형', helper: '드레스 헬퍼', all: '스드메 전체' }, sbRest: '아직 안 고른 나머지 예상', sbIncl: '스튜디오 토탈에 포함', sbNoName: '직접 입력',
+    stTap: '눌러서 결제 완료/예정 바꾸기', sbTitle: '스드메', sbHelp: '스드메 탭에서 고른 업체와 금액이 자동으로 들어와요. 아직 안 고른 항목은 직접 적은 금액으로 계산해요.', sbTyped: '직접 적은 금액 (아직 안 고른 항목, 헬퍼비·추가 비용)', sbOpen: '스드메 탭 열기',
+    sbSlots: { studio: '스튜디오', dress: '드레스', tux: '턱시도·예복', makeup: '메이크업', hair: '헤어변형', helper: '드레스 헬퍼', extra: '추가 비용 (세트·장소 등)', all: '스드메 전체' }, sbRest: '아직 안 고른 나머지 예상', sbIncl: '스튜디오 토탈에 포함', sbNoName: '직접 입력',
     sbInstead: (a) => `직접 적은 ${a} 대신 이 금액을 써요`, sbCount: (a, b) => `고름 ${a} · 예상 ${b}`, sbPart: '스드메 항목', sbAuto: '자동', sbNone: '스드메 아님', segSdm: '스드메', wWedRest: '예식장·기타 결혼 비용'
   });
   Object.assign(L.en, {
-    stTap: 'Tap to switch between paid and to pay', sbTitle: 'Studio, dress & makeup', sbHelp: 'Shops and prices you pick on the Studio & dress tab appear here by themselves. Parts you haven’t picked yet use the amount you typed.', sbTyped: 'Amounts you typed (not picked yet, and helpers)', sbOpen: 'Open Studio & dress tab',
-    sbSlots: { studio: 'Studio', dress: 'Dress', tux: 'Tuxedo', makeup: 'Makeup', hair: 'Hair changes', helper: 'Dress helpers', all: 'Whole package' }, sbRest: 'Estimate for the parts not picked yet', sbIncl: 'Included in the studio package', sbNoName: 'Typed in',
+    stTap: 'Tap to switch between paid and to pay', sbTitle: 'Studio, dress & makeup', sbHelp: 'Shops and prices you pick on the Studio & dress tab appear here by themselves. Parts you haven’t picked yet use the amount you typed.', sbTyped: 'Amounts you typed (not picked yet, helpers and extra fees)', sbOpen: 'Open Studio & dress tab',
+    sbSlots: { studio: 'Studio', dress: 'Dress', tux: 'Tuxedo', makeup: 'Makeup', hair: 'Hair changes', helper: 'Dress helpers', extra: 'Extra fees (sets, place …)', all: 'Whole package' }, sbRest: 'Estimate for the parts not picked yet', sbIncl: 'Included in the studio package', sbNoName: 'Typed in',
     sbInstead: (a) => `Used instead of the ${a} you typed`, sbCount: (a, b) => `${a} picked · ${b} estimated`, sbPart: 'Studio & dress part', sbAuto: 'Automatic', sbNone: 'Not part of it', segSdm: 'Studio, dress & makeup', wWedRest: 'Venue and other wedding costs'
   });
 
   Object.assign(L.ko, {
     fFor: '업체·예식장 연결', forNone: '연결 안 함', details: '연락처·계약', dtContact: '연락처', dtContract: '계약', dtFiles: '계약서·견적서·파일', dtDone: '완료',
     cPerson: '담당자', cPhone: '전화번호', cEmail: '이메일', cKakao: '카카오톡 ID·채널', cSite: '웹사이트·인스타그램', cAddr: '주소', cCall: '전화', cMail: '메일', cOpenSite: '사이트 열기',
-    ctStatus: '계약 상태', ctStates: { '': '계약 전', review: '계약서 검토 중', signed: '계약 완료', cancelled: '취소됨' }, ctSigned: '계약일', ctTotal: '계약 총액', ctDeposit: '낸 계약금', ctBalance: '잔금', ctDue: '잔금 납부일', ctTerms: '중요 조건 (취소·환불, 포함 사항, 추가금 등)', ctDueOn: (d) => `잔금 ${d}`
+    ctStatus: '계약 상태', ctStates: { '': '계약 전', review: '계약서 검토 중', signed: '계약 완료', cancelled: '취소됨' }, ctSigned: '계약일', ctTotal: '계약 총액', ctDeposit: '낸 계약금', ctBalance: '잔금', ctDue: '다음 납부일', ctTerms: '중요 조건 (취소·환불, 포함 사항, 추가금 등)', ctDueOn: (d) => `다음 납부 ${d}`
   });
   Object.assign(L.en, {
     fFor: 'For vendor or venue', forNone: 'Not linked', details: 'Contact & contract', dtContact: 'Contact', dtContract: 'Contract', dtFiles: 'Contracts, quotes & files', dtDone: 'Done',
     cPerson: 'Contact person', cPhone: 'Phone', cEmail: 'Email', cKakao: 'KakaoTalk ID or channel', cSite: 'Website or Instagram', cAddr: 'Address', cCall: 'Call', cMail: 'Email', cOpenSite: 'Open site',
-    ctStatus: 'Contract status', ctStates: { '': 'No contract yet', review: 'Reviewing contract', signed: 'Signed', cancelled: 'Cancelled' }, ctSigned: 'Date signed', ctTotal: 'Contract total', ctDeposit: 'Deposit paid', ctBalance: 'Balance left', ctDue: 'Balance due', ctTerms: 'Key terms (cancellation, refunds, what’s included, extra fees …)', ctDueOn: (d) => `Balance due ${d}`
+    ctStatus: 'Contract status', ctStates: { '': 'No contract yet', review: 'Reviewing contract', signed: 'Signed', cancelled: 'Cancelled' }, ctSigned: 'Date signed', ctTotal: 'Contract total', ctDeposit: 'Deposit paid', ctBalance: 'Balance left', ctDue: 'Next payment due', ctTerms: 'Key terms (cancellation, refunds, what’s included, extra fees …)', ctDueOn: (d) => `Next payment ${d}`
   });
 
   function ensurePrep() {
