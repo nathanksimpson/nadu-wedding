@@ -1314,7 +1314,7 @@ body.gated .wrap { visibility: hidden; }
   }
   // Which 스드메 part a typed line stands for, when the name doesn't say it.
   function partPicker(ln, base, changed) {
-    const p = el('select', { id: base + '-part' }, [['', T('sbAuto')], ['none', T('sbNone')], ...Object.entries(T('sbSlots'))].map(([k, t]) => el('option', { value: k, text: t }))); p.value = ln.sdm || '';
+    const p = el('select', { id: base + '-part' }, [['', T('sbAuto')], ['none', T('sbNone')], ...Object.entries(T('sbSlots'))].map(([k, t]) => el('option', { value: k, text: k === 'all' ? T('sbLump') : t }))); p.value = ln.sdm || '';
     p.addEventListener('change', () => { if (p.value) ln.sdm = p.value; else delete ln.sdm; changed(); });
     return el('label', { class: 'check', for: p.id }, T('sbPart'), p);
   }
@@ -2006,12 +2006,12 @@ body.gated .wrap { visibility: hidden; }
   Object.assign(L.ko, {
     stTap: '눌러서 결제 완료/예정 바꾸기', sbTitle: '스드메', sbHelp: '스드메 탭에서 고른 업체와 금액이 자동으로 들어와요. 아직 안 고른 항목은 직접 적은 금액으로 계산해요.', sbTyped: '직접 적은 금액 (아직 안 고른 항목, 헬퍼비·추가 비용)', sbOpen: '스드메 탭 열기',
     sbSlots: { studio: '스튜디오', dress: '드레스', tux: '턱시도·예복', makeup: '메이크업', hair: '헤어변형', helper: '드레스 헬퍼', extra: '추가 비용 (세트·장소 등)', all: '스드메 전체' }, sbRest: '아직 안 고른 나머지 예상', sbIncl: '스튜디오 토탈에 포함', sbNoName: '직접 입력',
-    sbInstead: (a) => `직접 적은 ${a} 대신 이 금액을 써요`, sbCount: (a, b) => `고름 ${a} · 예상 ${b}`, sbPart: '스드메 항목', sbAuto: '자동', sbNone: '스드메 아님', segSdm: '스드메', wWedRest: '예식장·기타 결혼 비용'
+    sbInstead: (a) => `직접 적은 ${a} 대신 이 금액을 써요`, sbCount: (a, b) => `고름 ${a} · 예상 ${b}`, sbPart: '스드메 항목', sbAuto: '자동', sbLump: '스드메 전체를 한 줄로 적은 예상 금액 (고르면 대체됨)', sbNone: '스드메 아님', segSdm: '스드메', wWedRest: '예식장·기타 결혼 비용'
   });
   Object.assign(L.en, {
     stTap: 'Tap to switch between paid and to pay', sbTitle: 'Studio, dress & makeup', sbHelp: 'Shops and prices you pick on the Studio & dress tab appear here by themselves. Parts you haven’t picked yet use the amount you typed.', sbTyped: 'Amounts you typed (not picked yet, helpers and extra fees)', sbOpen: 'Open Studio & dress tab',
     sbSlots: { studio: 'Studio', dress: 'Dress', tux: 'Tuxedo', makeup: 'Makeup', hair: 'Hair changes', helper: 'Dress helpers', extra: 'Extra fees (sets, place …)', all: 'Whole package' }, sbRest: 'Estimate for the parts not picked yet', sbIncl: 'Included in the studio package', sbNoName: 'Typed in',
-    sbInstead: (a) => `Used instead of the ${a} you typed`, sbCount: (a, b) => `${a} picked · ${b} estimated`, sbPart: 'Studio & dress part', sbAuto: 'Automatic', sbNone: 'Not part of it', segSdm: 'Studio, dress & makeup', wWedRest: 'Venue and other wedding costs'
+    sbInstead: (a) => `Used instead of the ${a} you typed`, sbCount: (a, b) => `${a} picked · ${b} estimated`, sbPart: 'Studio & dress part', sbAuto: 'Automatic', sbLump: 'One estimate for the whole package (picks replace it)', sbNone: 'Not part of it', segSdm: 'Studio, dress & makeup', wWedRest: 'Venue and other wedding costs'
   });
 
   Object.assign(L.ko, {
