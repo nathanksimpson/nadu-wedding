@@ -28,6 +28,23 @@ One Cloudflare Worker serves the page (`public/`) and the API (`src/worker.js`);
   `MAIL_FROM` (e.g. `Nadu Wedding Planner <noreply@yourdomain>`). Without them, the admin can create a
   reset link in the Admin tab and pass it on.
 - Optional var `CONTACT_EMAIL` is shown to couples whose access has ended.
+- **Documents tab** (서류함): quotes, contracts, receipts and other files (PDF, images, HWP, Word, Excel, text), up to
+  5 MB each, linked to a venue, vendor, 스드메 listing, car or expense; venue and car cards take files directly. The list
+  is the synced `documents` section; files are `doc-…` plan files, stored in 700 KB parts in `plan_files` (a D1 value is
+  capped at 2 MB), sharing the plan's 40 MB / 400-file storage with 스드메 photos. The JSON export holds the list only;
+  the full backup includes the files.
+- **Contact & contract window:** every venue, vendor, 스드메 listing and car can hold `contact` (person, phone, email, kakao,
+  site, addr) and `contract` (status, signed, total, deposit, due, terms), edited together with its files.
+  An expense (`vendorId`, or `ref` for a venue/car) or a 스드메 listing in the vendor list (`sdmRef`) shows that vendor's
+  record and files: `homeOf(link)` decides whose record is used.
+- **스드메 in the budget:** the budget reads the 스드메 tab's picks live (`NaduSdm.comboParts` → `sdmBudget()`); nothing is copied.
+  Each part counts once: the pick, or else the typed non-venue lines for that part (matched by name in `sdmPart`, or set
+  on the line as `sdm`).
+- **Payments:** every payment is an expense with an optional `due` date. The dashboard's upcoming payments and each
+  contract's paid / left / next date are read from them (`payOf`). A budget line can take its amount from an expense (`exp`).
+- **Sign-up:** `SIGNUP_OPEN=false` (current setting) lets only people with a valid invite code make an account.
+- **Archive:** venues, cars, vendors, 스드메 listings and documents are archived (`archived: <time>` on the record), which
+  takes them out of lists, comparisons and totals. Permanent delete exists only inside an archive.
 - Users can delete their account in Settings; a plan whose last member leaves is deleted with its data.
 
 ## Languages
@@ -116,7 +133,9 @@ rm backup.sql
 When encryption at rest is on, the plan data inside stays encrypted with `DATA_KEY`, so restore into a Worker that
 has the same key. Keep backups for at most 90 days.
 
-The file recreates any missing tables and overwrites rows with the same ids, so it works on an empty
+
+Long values are split over several statements, because D1 refuses statements over 100 KB. A complete backup ends with a
+`-- rows:` line. The file recreates any missing tables and overwrites rows with the same ids, so it works on an empty
 database or on top of the current one. D1 Time Travel (`npx wrangler d1 time-travel restore`) can also
 roll the database back to any minute in the last 30 days.
 

@@ -4,6 +4,25 @@ window.NaduI18n = window.NaduI18n || {};
 window.NaduI18n.ja = {
   name: '日本語',
   ui: {
+    carPicked: '予算に入れる車', carNoneOpt: '車なし(買わない)', dragL: 'ドラッグで並べ替え', archive: 'アーカイブ', archived: 'アーカイブ済み', restoreCard: '元に戻す', archOn: (d) => `${d} にアーカイブ`,
+    archDone: 'アーカイブに移しました', archBack: '元に戻しました', pkgs: 'パッケージ', pkgEditBtn: 'パッケージを編集', pkgDone: '編集を閉じる', pkgSave: '+ 今の選択をパッケージとして保存', pkgNew: '新しいパッケージ',
+    pkgEdited: '変更あり', pkgUpdate: '今の選択に更新', pkgName: 'パッケージ名', pkgDisc: '割引', pkgHelp: '必要な追加項目にチェックを入れて、パッケージとして保存してください。', pickAll: '追加項目をすべて選択', required: '必須項目',
+    optional: '任意(外せます)', lineSet: '項目の設定', priceBy: '計算方法', perFixed: '固定額', perGuest: '1名あたり', perQty: '単価 × 数量', perRatio: 'N名につき1つ', qty: '数量', each: '1つあたりの人数',
+    venuesAdded: (a, u) => `式場を${a}件追加、${u}件更新しました`, dzDocFor: (x) => `「${x}」のファイルをここにドロップ、またはクリックして選択`, attach: 'ファイルを添付(見積書・契約書など)', attachShort: '添付', files: 'ファイル',
+    docGroup: 'まとめ方', docGroups: { '': 'まとめない', link: '項目別', cat: 'カテゴリー別', kind: '種類別' }, docLinkHall: '式場', docLinkCar: '車', docLinkSdm: 'スタジオ・ドレス',
+    docDelFail: 'ファイルを削除できませんでした。もう一度お試しください', stTap: 'タップで支払い済み/未払いを切り替え', sbTitle: 'スタジオ・ドレス・メイク', sbHelp: 'スタジオ・ドレスのタブで選んだお店と価格が自動でここに入ります。まだ選んでいない部分は、入力した金額を使います。',
+    sbTyped: '入力した金額(未選択、ヘルパー、追加料金)', sbOpen: 'スタジオ・ドレスのタブを開く',
+    sbSlots: { studio: 'スタジオ', dress: 'ドレス', tux: 'タキシード', makeup: 'メイク', hair: 'ヘアチェンジ', helper: 'ドレスヘルパー', extra: '追加料金(セット、場所など)', all: 'パッケージ全体' },
+    sbRest: 'まだ選んでいない部分の見込み', sbIncl: 'スタジオのパッケージに含まれます', sbNoName: '手入力', sbInstead: (a) => `入力した${a}の代わりに使用`, sbCount: (a, b) => `${a}件選択済み · ${b}件は見込み`,
+    sbPart: 'スタジオ・ドレスの区分', sbAuto: '自動', sbLump: '全体をまとめた見込み(選ぶと置き換わります)', sbNone: '対象外', segSdm: 'スタジオ・ドレス・メイク', wWedRest: '式場とその他の結婚式費用', fFor: '対象の業者・式場',
+    forNone: 'リンクなし', details: '連絡先・契約', dtContact: '連絡先', dtContract: '契約', dtFiles: '契約書・見積書・ファイル', dtDone: '完了', cPerson: '担当者', cPhone: '電話', cEmail: 'メール',
+    cKakao: 'KakaoTalkのIDまたはチャンネル', cSite: 'ウェブサイトまたはInstagram', cAddr: '住所', cCall: '電話する', cMail: 'メール', cOpenSite: 'サイトを開く', ctStatus: '契約の状況',
+    ctStates: { '': '契約なし', review: '契約書を確認中', signed: '契約済み', cancelled: 'キャンセル' }, ctSigned: '契約日', ctTotal: '契約総額', ctDeposit: '支払った契約金', ctBalance: '残金',
+    ctDue: '次の支払期日', ctTerms: '主な条件(キャンセル、返金、含まれるもの、追加料金など)', ctDueOn: (d) => `次の支払い ${d}`, fDue: '支払期日', dueUp: '今後の支払い', dueNone: '残りの支払いはありません', dueNoDate: '日付未定',
+    dueLate: (d) => `${d} · 期限切れ`, dueToday: '今日', dueIn: (k) => `あと${k}日`, dueSum: (a, b) => `30日以内に${a} · 残り合計${b}`, ctPays: '支払い(支出タブより)', ctPaid: '支払い済み',
+    ctLeft: '未払い', ctAddPay: '+ 支払いを追加', ctPayName: (x) => `${x} 残金`, ctDiff: (a, b) => `支出の支払い合計は${a}、契約総額は${b}です。`, ctSignHint: '支払いが済んでいます。契約が完了していれば:',
+    ctMarkSigned: '契約済みにする', lnExp: '支出から金額を使う', lnExpNone: 'リンクなし', lnExpNote: (x) => `支出の「${x}」と同じ金額`, verNew: '新しいバージョン · タップして再読み込み',
+    gInviteOnly: '現在は招待制です。受け取ったコードを入力してください。',
     title: '結婚式と新居の予算プランナー', lede: 'どの数字を変えても、すべてのプランが手元資金に合わせて再計算されます。',
     report: '印刷用レポート', skinStd: '標準', skinBright: '明るい', repOptVenues: '含めるプラン', repOptSections: '含める項目',
     io: 'インポート / エクスポート', reset: 'リセット', resetConfirm: 'リセットを確認', ioTitle: 'データのインポート / エクスポート',
@@ -65,7 +84,7 @@ window.NaduI18n.ja = {
     gPass: 'パスワード', gLogin: 'ログイン', gSignup: 'アカウント作成', gToSignup: 'はじめての方はアカウント作成', gToLogin: 'アカウントをお持ちの方はログイン', gTitleLogin: 'ログイン', gTitleSignup: '無料トライアルを始める',
     gErr: {
       age_required: '14歳以上でないと登録できません。', common_password: 'よく使われるパスワードです。別のものにしてください。', password_has_email: 'パスワードにメールアドレスを含めないでください。',
-      signup_closed: '現在、新規登録を受け付けていません。', totp_required: 'ログインコードを入力してください。', bad_code: 'コードが正しくありません。', addon_required: '有料の追加サービスです。管理者にお問い合わせください。',
+      signup_closed: '現在は招待された方のみ登録できます。招待コードをご確認ください。', totp_required: 'ログインコードを入力してください。', bad_code: 'コードが正しくありません。', addon_required: '有料の追加サービスです。管理者にお問い合わせください。',
       id_number: '住民登録番号などの識別番号は保存できません。', slow_down: 'リクエストが多すぎます。少し待ってから再試行してください。', bot_check_failed: 'ボット確認をもう一度行ってください。',
       bad_login: 'メールアドレスかパスワードが一致しません。', bad_email: 'メールアドレスを確認してください。', email_taken: 'このメールアドレスは登録済みです。ログインするかパスワードを再設定してください。',
       weak_password: '8文字以上にしてください。', no_name: '名前を入力してください。', too_many_attempts: '試行回数が多すぎます。しばらくしてから再試行してください。', bad_reset_link: 'リンクの期限が切れたか、すでに使われています。新しいリンクを請求してください。',
@@ -127,6 +146,7 @@ window.NaduI18n.ja = {
     sDeleteBtn: 'アカウントを完全に削除', sDeletePw: '確認用パスワード', sNewPlan: '別のプランを作る', saved: '保存しました', copied2: 'コピーしました', planSwitch: 'プラン'
   },
   sdm: {
+    archive: 'アーカイブ', archived: 'アーカイブ済み', restore: '元に戻す', archDone: 'アーカイブに移しました', archBack: '元に戻しました',
     title: 'スタジオ・ドレス・メイク', hint: 'カードを枠にドラッグするか、カードの「組み合わせに入れる」を押してください。', budget: 'パッケージ予算', budgetHint: '組み合わせの合計をこの金額と比べます',
     budgetFrom: (b) => `予算プランのスタジオ/ドレス/メイクの項目（${b}）を使っています`, budgetDefault: '予算が未設定のため ₩3,000,000 で計算しています',
     slot: { studio: 'スタジオ', dress: 'ドレス', tux: 'タキシード', makeup: 'ヘアメイク', hair: 'ヘアチェンジ' },

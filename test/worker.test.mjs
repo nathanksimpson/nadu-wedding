@@ -241,6 +241,8 @@ const sec = (await call('/api/admin/security', { sid: nathan })).data;
 ok(sec.encryption.on && sec.encryption.id === 'k2' && sec.plaintext.plan_docs === 0, 'admin security status shows encryption on');
 
 // ---- full backup (admin only) restores into an empty database ----
+// a long Korean section (over 100 KB) with quotes and emoji must survive being cut into pieces
+await call('/api/doc/tasks', { method: 'PUT', sid: nathan, plan: P1, body: { value: [{ id: 't1', text: "견적 '비교' 💍".repeat(8000) }], baseVersion: 0 } });
 ok((await call('/api/admin/backup', { method: 'POST', sid: eve, body: { reason: 'x', passphrase: 'long enough pass' } })).status === 404, 'non-admin cannot download the full backup');
 ok((await call('/api/admin/backup', { method: 'POST' })).status === 401, 'signed-out visitors cannot download the full backup');
 ok((await call('/api/admin/backup', { method: 'POST', sid: nathan, body: { passphrase: 'long enough pass' } })).data.error === 'reason_required', 'backup needs a reason');
@@ -254,6 +256,8 @@ ok((await call('/api/admin/backup', { method: 'POST', sid: nathan, body: { reaso
   ok(wrongPass, 'wrong passphrase cannot open the backup');
   const sql = await decryptBackup(file, 'correct horse battery');
   ok(!sql.includes(nathan) && !/INSERT OR REPLACE INTO "sessions"/.test(sql), 'backup leaves out sign-in sessions');
+  ok(sql.split('\n').every((l) => Buffer.byteLength(l) < 100_000), 'no backup statement is over D1\'s 100 KB limit');
+  ok(db.prepare("SELECT COUNT(*) AS n FROM plan_files WHERE name LIKE 'doc-d1.pdf%'").get().n === 3 && /-- rows: \{.*"plan_files":\d+/.test(sql.slice(-400)), 'backup includes documents and ends with its row counts');
   const restored = new DatabaseSync(':memory:'); restored.exec(sql);
   const tables = ['users', 'plans', 'plan_members', 'plan_invites', 'plan_docs', 'plan_history', 'plan_files', 'audit_log'];
   // The backup logs itself after the file is built, so the live log has rows the backup can't contain.
@@ -277,6 +281,19 @@ ok(r.status === 200 && r.sid, 'reset sets a new password and signs in');
 ok((await call('/api/me', { sid: duyeon })).status === 401, 'reset signs out old sessions');
 ok((await call('/api/reset', { method: 'POST', body: { token, password: 'another-pass-2' } })).status === 400, 'reset link works only once');
 ok((await call('/api/login', { method: 'POST', body: { email: 'duyeon@example.com', password: 'new-strong-pass-1' } })).sid, 'login with the new password');
+
+// ---- invite-only sign-up ----
+env.SIGNUP_OPEN = 'false'; env.CF_VERSION = { id: 'rel-1' };
+ok((await call('/api/env')).data.signupOpen === false, 'site says sign-up is closed');
+r = await call('/api/signup', { method: 'POST', body: { email: 'stranger@example.com', display: 'S', password: 'correct-horse-9', age14: true } });
+ok(r.status === 403 && r.data.error === 'signup_closed', 'strangers cannot sign up');
+ok((await call('/api/signup', { method: 'POST', body: { email: 'stranger@example.com', display: 'S', password: 'correct-horse-9', age14: true, invite: 'AAAAA-BBBBB' } })).status === 403, 'a made-up code does not help');
+const code2 = (await call('/api/plan/invites', { method: 'POST', sid: nathan, plan: P1, body: { role: 'viewer' } })).data.code;
+r = await call('/api/signup', { method: 'POST', body: { email: 'aunt@example.com', display: '이모', password: 'correct-horse-9', age14: true, invite: code2 } });
+ok(r.status === 200 && (await call('/api/plans/join', { method: 'POST', sid: r.sid, body: { code: code2 } })).status === 200, 'an invited person signs up and the code still joins the plan');
+ok((await call('/api/signup', { method: 'POST', body: { email: 'cousin@example.com', display: 'C', password: 'correct-horse-9', age14: true, invite: code2 } })).status === 403, 'a used code cannot open another account');
+ok((await call('/api/changes?since=0', { sid: nathan, plan: P1 })).data.app === 'rel-1', 'changes report the running release');
+delete env.SIGNUP_OPEN;
 
 // ---- account deletion ----
 const solo = (await signup('solo@example.com', 'Solo')).sid;

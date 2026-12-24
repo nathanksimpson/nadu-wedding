@@ -11,7 +11,7 @@
 // Privacy & security (docs/privacy-security-plan.md): encryption at rest (DATA_KEY), audit log, admin two-step
 // login and idle timeout, ID-number refusal, read rate limits, bot blocking, security headers, retention job.
 
-import { buildSqlBackup, backupResponse } from './backup.js';
+import { buildSqlBackup } from './backup.js';
 import { quoteTest } from './quote-test.js';
 import {
   sealText, openText, keyStatus, isEncrypted, keyIdOf, currentKey, sealBackup, newTotpSecret, totpOk, otpauthUri, weakPassword,
@@ -214,6 +214,8 @@ async function turnstileOk(env, token, ip) {
 }
 
 // ---------- auth ----------
+const signupOpen = (env) => String(env.SIGNUP_OPEN ?? 'true') !== 'false';
+const inviteFor = async (env, code) => normCode(code) ? env.DB.prepare('SELECT * FROM plan_invites WHERE code_hash = ? AND expires_at > ? AND uses_left > 0').bind(await sha256(normCode(code)), Date.now()).first() : null;
 async function signup(req, env) {
   const b = await readBody(req);
   if (!b) return err(400, 'bad_request');
@@ -224,8 +226,10 @@ async function signup(req, env) {
   // Under-14s need a parent's consent (개인정보보호법 제22조의2); the service is for adults planning a wedding.
   if (!b.age14) return err(400, 'age_required');
   const ip = clientIp(req);
-  const { n: userCount } = await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first();
-  if (String(env.SIGNUP_OPEN ?? 'true') === 'false' && userCount > 0) return err(403, 'signup_closed');
+  // SIGNUP_OPEN=false: only people holding a valid invite code can make an account (and the first account on an empty site).
+  const closed = !signupOpen(env) && !!(await env.DB.prepare('SELECT 1 FROM users LIMIT 1').first());
+  if (closed && await overLimit(env, 'invite-try:' + ip, 10, 60 * 60_000)) return err(429, 'too_many_attempts');
+  if (closed && !(await inviteFor(env, b.invite))) { await hit(env, 'invite-try:' + ip); return err(403, 'signup_closed'); }
   if (await overLimit(env, 'signup:' + ip, 5, 60 * 60_000)) return err(429, 'too_many_attempts');
   if (!(await turnstileOk(env, b.turnstile, ip))) return err(403, 'bot_check_failed');
   await hit(env, 'signup:' + ip);
@@ -445,8 +449,7 @@ async function joinPlan(req, env, user) {
   const b = await readBody(req) || {};
   if (await overLimit(env, 'join:' + user.id, 10, 60 * 60_000)) return err(429, 'too_many_attempts');
   await hit(env, 'join:' + user.id);
-  const inv = await env.DB.prepare('SELECT * FROM plan_invites WHERE code_hash = ? AND expires_at > ? AND uses_left > 0')
-    .bind(await sha256(normCode(b.code)), Date.now()).first();
+  const inv = await inviteFor(env, b.code);
   if (!inv) return err(400, 'bad_invite');
   const already = await env.DB.prepare('SELECT 1 FROM plan_members WHERE plan_id = ? AND user_id = ?').bind(inv.plan_id, user.id).first();
   if (!already) {
@@ -621,13 +624,14 @@ async function fileUsage(env, ctx) {
 async function changes(env, ctx, url) {
   const since = Number(url.searchParams.get('since') || 0);
   const seq = await seqNow(env, ctx.plan.id);
-  if (seq <= since) return json({ docs: [], seq, plan: ctx.view });
+  const app = env.CF_VERSION?.id || null; // changes with every release, so open pages can offer a reload
+  if (seq <= since) return json({ docs: [], seq, plan: ctx.view, app });
   const { results } = await env.DB.prepare(
     'SELECT key, value, version, updated_by, updated_at FROM plan_docs WHERE plan_id = ? AND key IN (SELECT DISTINCT key FROM plan_history WHERE plan_id = ? AND id > ?)'
   ).bind(ctx.plan.id, ctx.plan.id, since).all();
   const docs = [];
   for (const d of results) docs.push({ ...d, value: JSON.parse(await openText(env, d.value)) });
-  return json({ docs, seq, users: await membersMap(env, ctx.plan.id), plan: ctx.view });
+  return json({ docs, seq, users: await membersMap(env, ctx.plan.id), plan: ctx.view, app });
 }
 async function history(env, ctx, url) {
   const limit = Math.min(200, Number(url.searchParams.get('limit') || 50));
@@ -821,7 +825,7 @@ async function api(req, env, url) {
   if (p === '/api/env' && m === 'GET') return json({
     env: env.APP_ENV || 'production', turnstileSiteKey: env.TURNSTILE_SITEKEY || null,
     contact: env.CONTACT_EMAIL || null, trialDays: Number(env.TRIAL_DAYS ?? 14),
-    signupOpen: String(env.SIGNUP_OPEN ?? 'true') !== 'false',
+    signupOpen: signupOpen(env),
     privacy: { officer: env.PRIVACY_OFFICER || null, email: env.PRIVACY_EMAIL || env.CONTACT_EMAIL || null, retentionDays: RETENTION_DAYS }
   });
   if (p === '/api/login' && m === 'POST') return login(req, env);

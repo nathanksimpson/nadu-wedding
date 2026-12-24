@@ -16,6 +16,8 @@
 .dz.over{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
 .dz.bad{border-color:var(--bad);background:var(--bad-soft)}
 .dz.off{cursor:not-allowed;opacity:.55}
+.dz.mini{flex-direction:row;min-height:44px;padding:6px 12px;gap:8px;font-size:13px;background:none}
+.dz.mini .dz-icon{font-size:15px}.dz.mini .dz-text{font-weight:400}.dz.mini .dz-hint,.dz.mini .dz-file{display:none}
 .dz .dz-icon{font-size:20px;line-height:1}
 .dz .dz-text{font-weight:600}
 .dz .dz-hint{font-size:12px;color:var(--muted)}

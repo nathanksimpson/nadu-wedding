@@ -4,6 +4,23 @@ window.NaduI18n = window.NaduI18n || {};
 window.NaduI18n.zh = {
   name: '中文 (简体)',
   ui: {
+    carPicked: '计入预算的车', carNoneOpt: '不买车', dragL: '拖动排序', archive: '归档', archived: '已归档', restoreCard: '恢复', archOn: (d) => `${d} 归档`, archDone: '已移到归档',
+    archBack: '已恢复', pkgs: '套餐', pkgEditBtn: '编辑套餐', pkgDone: '结束编辑', pkgSave: '+ 将当前选择存为套餐', pkgNew: '新套餐', pkgEdited: '已修改', pkgUpdate: '更新为当前选择', pkgName: '套餐名称',
+    pkgDisc: '折扣', pkgHelp: '勾选需要的可选项目,然后存为套餐。', pickAll: '全选可选项目', required: '必选项目', optional: '可选(可取消)', lineSet: '项目设置', priceBy: '计价方式', perFixed: '固定金额',
+    perGuest: '按人数', perQty: '单价 × 数量', perRatio: '每 N 位宾客 1 份', qty: '数量', each: '每份宾客数', venuesAdded: (a, u) => `新增 ${a} 个场地,更新 ${u} 个`,
+    dzDocFor: (x) => `将“${x}”的文件拖到这里,或点击选择`, attach: '添加文件(报价单、合同等)', attachShort: '附件', files: '文件', docGroup: '分组方式',
+    docGroups: { '': '不分组', link: '按关联项目', cat: '按类别', kind: '按类型' }, docLinkHall: '场地', docLinkCar: '车', docLinkSdm: '影楼和婚纱', docDelFail: '无法删除文件,请重试',
+    stTap: '点击切换已付/待付', sbTitle: '影楼、婚纱和化妆', sbHelp: '在影楼和婚纱页选定的商家和价格会自动显示在这里。尚未选定的部分使用你输入的金额。', sbTyped: '手动输入的金额(未选定、助理和附加费)', sbOpen: '打开影楼和婚纱页',
+    sbSlots: { studio: '影楼', dress: '婚纱', tux: '礼服', makeup: '化妆', hair: '换发型', helper: '婚纱助理', extra: '附加费(布景、场地等)', all: '整个套餐' }, sbRest: '未选定部分的估算',
+    sbIncl: '已包含在影楼套餐中', sbNoName: '手动输入', sbInstead: (a) => `代替你输入的 ${a}`, sbCount: (a, b) => `已选 ${a} 项 · 估算 ${b} 项`, sbPart: '影楼婚纱分类', sbAuto: '自动',
+    sbLump: '整个套餐的一笔估算(选定后替换)', sbNone: '不属于此项', segSdm: '影楼、婚纱和化妆', wWedRest: '场地及其他婚礼费用', fFor: '所属商家或场地', forNone: '未关联', details: '联系方式和合同', dtContact: '联系方式',
+    dtContract: '合同', dtFiles: '合同、报价和文件', dtDone: '完成', cPerson: '联系人', cPhone: '电话', cEmail: '邮箱', cKakao: 'KakaoTalk ID 或频道', cSite: '网站或 Instagram', cAddr: '地址',
+    cCall: '打电话', cMail: '发邮件', cOpenSite: '打开网站', ctStatus: '合同状态', ctStates: { '': '尚无合同', review: '审阅合同中', signed: '已签约', cancelled: '已取消' }, ctSigned: '签约日期',
+    ctTotal: '合同总额', ctDeposit: '已付定金', ctBalance: '余款', ctDue: '下次付款日', ctTerms: '主要条款(取消、退款、包含内容、附加费等)', ctDueOn: (d) => `下次付款 ${d}`, fDue: '付款期限', dueUp: '即将付款',
+    dueNone: '没有待付款项', dueNoDate: '日期未定', dueLate: (d) => `${d} · 已逾期`, dueToday: '今天', dueIn: (k) => `还有 ${k} 天`, dueSum: (a, b) => `30 天内 ${a} · 剩余共 ${b}`,
+    ctPays: '付款(来自支出页)', ctPaid: '已付', ctLeft: '待付', ctAddPay: '+ 添加付款', ctPayName: (x) => `${x} 余款`, ctDiff: (a, b) => `支出中的付款合计 ${a},合同总额为 ${b}。`,
+    ctSignHint: '已有付款记录。如果合同已签好:', ctMarkSigned: '标记为已签约', lnExp: '使用支出中的金额', lnExpNone: '未关联', lnExpNote: (x) => `与支出中的“${x}”金额相同`, verNew: '有新版本 · 点击刷新',
+    gInviteOnly: '目前仅限受邀注册。请输入收到的邀请码。',
     title: '婚礼与新居预算规划', lede: '修改任意数字，所有方案都会按你的现金重新计算。',
     report: '打印报告', skinStd: '标准', skinBright: '明亮', repOptVenues: '包含的方案', repOptSections: '包含的部分',
     io: '导入 / 导出', reset: '重置', resetConfirm: '确认重置', ioTitle: '数据导入 / 导出',
@@ -65,7 +82,7 @@ window.NaduI18n.zh = {
     gPass: '密码', gLogin: '登录', gSignup: '创建账户', gToSignup: '第一次来？创建账户', gToLogin: '已有账户？登录', gTitleLogin: '登录', gTitleSignup: '开始免费试用',
     gErr: {
       age_required: '年满 14 岁才能注册。', common_password: '密码太常见，请换一个。', password_has_email: '密码中不要包含邮箱。',
-      signup_closed: '目前暂停新用户注册。', totp_required: '请输入登录验证码。', bad_code: '验证码不正确。', addon_required: '这是付费增值服务，请联系管理员。',
+      signup_closed: '目前仅限受邀注册。请检查邀请码。', totp_required: '请输入登录验证码。', bad_code: '验证码不正确。', addon_required: '这是付费增值服务，请联系管理员。',
       id_number: '不能保存居民登录号等身份识别号码。', slow_down: '请求过多，请稍后再试。', bot_check_failed: '请重新完成人机验证。',
       bad_login: '邮箱或密码不正确。', bad_email: '请检查邮箱地址。', email_taken: '该邮箱已有账户，请登录或重设密码。',
       weak_password: '密码至少 8 个字符。', no_name: '请输入你的名字。', too_many_attempts: '尝试次数过多，请稍后再试。', bad_reset_link: '链接已过期或已使用，请重新申请。',
@@ -127,6 +144,7 @@ window.NaduI18n.zh = {
     sDeleteBtn: '永久删除我的账户', sDeletePw: '输入密码确认', sNewPlan: '再创建一个计划', saved: '已保存', copied2: '已复制', planSwitch: '计划'
   },
   sdm: {
+    archive: '归档', archived: '已归档', restore: '恢复', archDone: '已移到归档', archBack: '已恢复',
     title: '婚纱照、礼服与化妆', hint: '把卡片拖到格子里，或点击卡片上的“加入组合”。', budget: '套餐预算', budgetHint: '组合总价会与此金额比较',
     budgetFrom: (b) => `正在使用预算计划中的婚纱照/礼服/化妆项目（${b}）`, budgetDefault: '尚未设定预算，暂按 ₩3,000,000 计算',
     slot: { studio: '摄影工作室', dress: '婚纱', tux: '礼服（男）', makeup: '发型与化妆', hair: '跟妆换造型' },
