@@ -365,6 +365,7 @@ dialog.detail::backdrop { background: rgb(0 0 0 / .45); }
 .att { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .att-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .att-list .clip { margin-left: 0; min-height: 32px; }
 .att-file { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 32px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); color: var(--ink); font-size: 13px; text-decoration: none; }
+.att-file.sm { min-height: 0; padding: 1px 8px; font-size: 12px; color: var(--ink) !important; } @media (pointer: coarse) { .att-file.sm { min-height: 40px; } }
 .att-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .att-file:hover { border-color: var(--accent); }
 @media (pointer: coarse) { .att-file, .att-list .clip, .chipbtn.clip { min-height: 40px; } .doc-acts > * { min-height: 40px; } }
 .searchrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -1576,7 +1577,7 @@ body.gated .wrap { visibility: hidden; }
       if (x.unused > 0) chips.append(el('span', { class: 'chip warn', text: `${T('unused')} ${kr(x.unused)}` }));
       const td = (v) => el('td', { class: 'n' + (v < 0 ? ' neg' : ''), text: kr(v), title: won(v) });
       tb.append(el('tr', { class: (r.checked ? 'sel ' : '') + (off ? 'off-row' : '') },
-        el('td', { class: 'l' }, r), el('td', { class: 'l' }, el('span', { class: 'vname', text: nm(x.v) })), el('td', { class: 'l' }, chips),
+        el('td', { class: 'l' }, r), el('td', { class: 'l' }, el('span', { class: 'vname', text: nm(x.v) }), el('div', { class: 'vsub' }, vendorBits('h:' + x.v.id, { buttons: false }))), el('td', { class: 'l' }, chips),
         td(x.venueTotal), td(x.total), td(x.gift), td(x.net), td(x.surplus), td(x.honsu), td(x.final)));
     });
 
@@ -1907,12 +1908,12 @@ body.gated .wrap { visibility: hidden; }
   });
 
   Object.assign(L.ko, {
-    details: '연락처·계약', dtContact: '연락처', dtContract: '계약', dtFiles: '계약서·견적서·파일', dtDone: '완료',
+    fFor: '업체·예식장 연결', forNone: '연결 안 함', details: '연락처·계약', dtContact: '연락처', dtContract: '계약', dtFiles: '계약서·견적서·파일', dtDone: '완료',
     cPerson: '담당자', cPhone: '전화번호', cEmail: '이메일', cKakao: '카카오톡 ID·채널', cSite: '웹사이트·인스타그램', cAddr: '주소', cCall: '전화', cMail: '메일', cOpenSite: '사이트 열기',
     ctStatus: '계약 상태', ctStates: { '': '계약 전', review: '계약서 검토 중', signed: '계약 완료', cancelled: '취소됨' }, ctSigned: '계약일', ctTotal: '계약 총액', ctDeposit: '낸 계약금', ctBalance: '잔금', ctDue: '잔금 납부일', ctTerms: '중요 조건 (취소·환불, 포함 사항, 추가금 등)', ctDueOn: (d) => `잔금 ${d}`
   });
   Object.assign(L.en, {
-    details: 'Contact & contract', dtContact: 'Contact', dtContract: 'Contract', dtFiles: 'Contracts, quotes & files', dtDone: 'Done',
+    fFor: 'For vendor or venue', forNone: 'Not linked', details: 'Contact & contract', dtContact: 'Contact', dtContract: 'Contract', dtFiles: 'Contracts, quotes & files', dtDone: 'Done',
     cPerson: 'Contact person', cPhone: 'Phone', cEmail: 'Email', cKakao: 'KakaoTalk ID or channel', cSite: 'Website or Instagram', cAddr: 'Address', cCall: 'Call', cMail: 'Email', cOpenSite: 'Open site',
     ctStatus: 'Contract status', ctStates: { '': 'No contract yet', review: 'Reviewing contract', signed: 'Signed', cancelled: 'Cancelled' }, ctSigned: 'Date signed', ctTotal: 'Contract total', ctDeposit: 'Deposit paid', ctBalance: 'Balance left', ctDue: 'Balance due', ctTerms: 'Key terms (cancellation, refunds, what’s included, extra fees …)', ctDueOn: (d) => `Balance due ${d}`
   });
@@ -1974,7 +1975,7 @@ body.gated .wrap { visibility: hidden; }
     TABS.forEach(([k]) => $('tab-' + k)?.setAttribute('aria-selected', String(k === S.tab)));
     renderPanel();
   }
-  function renderPanel() { ({ dash: renderDash, list: renderList, spend: renderSpend, guests: renderGuests, gifts: renderGifts, vendors: renderVendors, docs: renderDocs, sdm: renderSdm, history: () => renderHistory(true), settings: renderSettings, admin: renderAdmin }[S.tab] || (() => {}))(); prepSums(); }
+  function renderPanel() { ({ dash: renderDash, plan: () => { renderVenues(); renderCars(); compute(); }, list: renderList, spend: renderSpend, guests: renderGuests, gifts: renderGifts, vendors: renderVendors, docs: renderDocs, sdm: renderSdm, history: () => renderHistory(true), settings: renderSettings, admin: renderAdmin }[S.tab] || (() => {}))(); prepSums(); }
   function renderHeader() {
     const h = $('title-h1'); h.innerHTML = '';
     const pl = Sync.plan || {};
@@ -2129,7 +2130,7 @@ body.gated .wrap { visibility: hidden; }
     const showSplit = (on) => { f.querySelectorAll('.split-f').forEach((x) => x.classList.toggle('hide', !on)); if (f.onSplit) f.onSplit(on); };
     if (f.elements.custom) f.elements.custom.addEventListener('change', (e) => showSplit(e.target.checked));
     f.resetForm = () => {
-      const keep = {}; f.querySelectorAll('select').forEach((s) => { keep[s.name] = s.value; });
+      const keep = {}; f.querySelectorAll('select').forEach((s) => { if (!fields.some((fd) => fd.fresh && fd.name === s.name)) keep[s.name] = s.value; });
       f.reset(); Object.entries(keep).forEach(([k, v]) => { f.elements[k].value = v; });
       data.forEach((fd) => { if (fd.def != null && fd.type !== 'select') f.elements[fd.name].value = fd.def; });
       f._editId = null; cancel.hidden = true; sub.textContent = T('save'); f.classList.remove('editing'); showSplit(false);
@@ -2152,6 +2153,7 @@ body.gated .wrap { visibility: hidden; }
   const upsert = (arr, id, obj) => { const i = arr.findIndex((x) => x.id === id); if (i >= 0) arr[i] = { ...arr[i], ...obj }; else arr.push({ id: uid(), ...obj }); };
   const opts = {
     cats: () => BCATS.map((c) => [c[0], cname(c[0])]), parties: () => PARTIES.map((p) => [p[0], pname(p[0])]),
+    payees: () => [['', T('forNone')], ...['v', 'h', 'c'].flatMap((t) => LINKS[t].list().map((x) => [t + ':' + x.id, `${T(LINKS[t].key)}: ${LINKS[t].label(x) || '—'}${x.archived ? ` (${T('archived')})` : ''}`]))],
     expStatus: () => [['paid', T('expPaid')], ['planned', T('expPlanned')]], sides: () => [['g', T('sideG')], ['b', T('sideB')]],
     attend: () => [['yes', T('aYes')], ['maybe', T('aMaybe')], ['no', T('aNo')]]
   };
@@ -2171,17 +2173,19 @@ body.gated .wrap { visibility: hidden; }
     forms.exp = entryForm('exp-form', [
       { name: 'cat', type: 'select', label: T('fCat'), opts: opts.cats }, { name: 'name', type: 'text', label: T('fItem'), ph: T('phExp') },
       { name: 'amount', type: 'money', label: T('fAmt'), onInput: (f) => { if (f.elements.custom.checked) splitPreview(f); } }, { name: 'status', type: 'select', label: T('fStatus'), opts: opts.expStatus },
-      { name: 'paidBy', type: 'select', label: T('fPaidBy'), opts: opts.parties }, { name: 'memo', type: 'text', label: T('fMemo'), wide: true },
+      { name: 'paidBy', type: 'select', label: T('fPaidBy'), opts: opts.parties }, { name: 'link', type: 'select', fresh: true, label: T('fFor'), opts: opts.payees, get: (x) => x.vendorId ? 'v:' + x.vendorId : x.ref || '' }, { name: 'memo', type: 'text', label: T('fMemo'), wide: true },
       { name: 'custom', type: 'check', label: T('fOwnSplit'), wide: true },
       ...PARTIES.map((p) => ({ name: 's' + p[0], type: 'number', label: pname(p[0]), split: true, get: (x) => x.split ? x.split[p[0]] : '', onInput: splitPreview })),
       { name: 'splitnote', type: 'note', split: true }
     ], (o, id) => {
+      if (!o.name && o.link) o.name = linkTarget(o.link).label;
       if (!o.name || !o.amount) return false;
       const sp = { g: o.sg, b: o.sb, gp: o.sgp, bp: o.sbp }, any = Object.values(sp).some((v) => v > 0);
       if (o.custom && !any) { splitPreview(forms.exp); forms.exp.elements.sg?.focus(); return false; }
-      const d = { cat: o.cat, name: o.name, amount: o.amount, status: o.status, paidBy: o.paidBy, memo: o.memo, custom: o.custom && any, split: o.custom && any ? sp : null };
+      const d = { cat: o.cat, name: o.name, amount: o.amount, status: o.status, paidBy: o.paidBy, memo: o.memo, vendorId: o.link[0] === 'v' ? o.link.slice(2) : undefined, ref: /^[hc]:/.test(o.link) ? o.link : undefined, custom: o.custom && any, split: o.custom && any ? sp : null };
       upsert(S.expenses, id, d); save(); renderSpend(); prepSums();
     });
+    forms.exp.elements.link.addEventListener('change', (e) => { const t = linkTarget(e.target.value); if (t) forms.exp.elements.cat.value = t.cat; });
     forms.exp.onSplit = (on) => {
       const f = forms.exp; if (!on) return;
       // first time on: start from the overall ratio instead of four empty boxes
@@ -2209,6 +2213,8 @@ body.gated .wrap { visibility: hidden; }
 
   // ---------- spending & split ----------
   function renderSpend() {
+    const ps = forms.exp && forms.exp.elements.link; // the vendor list may have changed since the form was drawn
+    if (ps && ps !== document.activeElement) { const v = ps.value; ps.replaceChildren(...opts.payees().map(([k, l]) => el('option', { value: k, text: l }))); ps.value = v; if (ps.selectedIndex < 0) ps.value = ''; }
     const M = model(), et = expTotals();
     const tl = $('spend-tiles'); tl.innerHTML = '';
     tl.append(tile(T('kPaid'), kr(et.paid), won(et.paid)), tile(T('kPlanned'), kr(et.planned), won(et.planned)), tile(T('sumAll'), kr(et.paid + et.planned), won(et.paid + et.planned)),
@@ -2219,7 +2225,7 @@ body.gated .wrap { visibility: hidden; }
     const list = S.expenses.slice().sort((a, b) => (a.status === 'paid') - (b.status === 'paid') || order.indexOf(a.cat) - order.indexOf(b.cat));
     if (!list.length) emptyRow(tb, 7, T('expEmpty'));
     list.forEach((x) => tb.append(el('tr', {},
-      el('td', { class: 'l', text: cname(x.cat) }), el('td', { class: 'l vname' }, x.name, clipBtn('e:' + x.id)), el('td', { class: 'n', text: won(n(x.amount)) }),
+      el('td', { class: 'l', text: cname(x.cat) }), el('td', { class: 'l vname' }, x.name, el('div', { class: 'vsub' }, homeOf('e:' + x.id)[0] !== 'e' && linkTarget(homeOf('e:' + x.id)).label !== x.name ? el('span', { class: 'small', text: '↳ ' + linkTarget(homeOf('e:' + x.id)).label }) : null, vendorBits('e:' + x.id))), el('td', { class: 'n', text: won(n(x.amount)) }),
       el('td', { class: 'l' }, el('span', { class: 'chip ' + (x.status === 'paid' ? 'good' : 'plan'), text: x.status === 'paid' ? T('expPaid') : T('expPlanned') })),
       el('td', { class: 'l' }, pname(x.paidBy), x.custom && x.split ? el('span', { class: 'chip', style: 'margin-left:6px', title: splitText(x.split), text: T('ownSplitChip') }) : null, x.custom && x.split ? el('div', { class: 'small', text: splitText(x.split) }) : null), el('td', { class: 'l wrap-cell', text: x.memo || '' }),
       rowActs(() => forms.exp.edit(x), () => { S.expenses = S.expenses.filter((y) => y !== x); save(); renderSpend(); prepSums(); }))));
@@ -2321,16 +2327,19 @@ body.gated .wrap { visibility: hidden; }
       catalog: S.sdmCatalog, picks: S.sdm, budgetFallback: line ? n(line.amount) : 0,
       setPicks: (p) => { S.sdm = p; save(); renderSdm(); },
       setCatalog: (c) => { S.sdmCatalog = c; save(); renderSdm(); },
-      rerender: renderSdm, toast, clip: (id) => { const x = itemOf('s:' + id); return x ? [detailBtn('s:' + id, 'clip'), clipBtn('s:' + id), ...contractChips(x)].filter(Boolean) : null; }, files: (id) => fileLinks('s:' + id),
+      rerender: renderSdm, toast, clip: (id) => vendorBits('s:' + id), files: (id) => fileLinks('s:' + id),
       fileUrl: (name) => '/api/plan/files/' + encodeURIComponent(name) + '?plan=' + Sync.planId,
       uploadFile: (name, blob) => putPlanFile(name, blob),
       addVendors: (rows) => {
-        let k = 0;
+        let k = 0, linked = 0;
         rows.forEach((r) => {
-          if (!r.name || S.vendors.some((v) => v.sdmRef === r.ref || (v.cat === (r.cat || 'sdm') && v.name === r.name))) return;
-          S.vendors.push({ id: uid(), cat: r.cat || 'sdm', name: r.name, quote: r.price || 0, final: 0, memo: '', sdmRef: r.ref, ...(((itemOf('s:' + r.ref.split(':')[1]) || {}).contact) && { contact: clone(itemOf('s:' + r.ref.split(':')[1]).contact) }) }); k++;
+          if (!r.name || S.vendors.some((v) => v.sdmRef === r.ref)) return;
+          const from = itemOf('s:' + r.ref.slice(r.ref.indexOf(':') + 1)) || {}, info = (v) => ['contact', 'contract'].forEach((f) => { if (from[f] && !v[f]) v[f] = clone(from[f]); });
+          const known = S.vendors.find((v) => v.cat === (r.cat || 'sdm') && v.name === r.name);
+          if (known) { if (!known.sdmRef) { known.sdmRef = r.ref; info(known); linked++; } return; }
+          const v = { id: uid(), cat: r.cat || 'sdm', name: r.name, quote: r.price || 0, final: 0, memo: '', sdmRef: r.ref }; info(v); S.vendors.push(v); k++;
         });
-        if (k) save();
+        if (k || linked) save();
         return k;
       }
     });
@@ -2378,7 +2387,30 @@ body.gated .wrap { visibility: hidden; }
     const t = LINKS[String(link || '').slice(0, 1)], x = t && t.list().find((y) => y.id === link.slice(2));
     return x ? { label: t.label(x) || '—', cat: t.cat(x), type: T(t.key), archived: !!x.archived } : null;
   }
-  const docsFor = (link) => active(S.documents).filter((d) => d.link === link);
+  // One home per vendor: an expense for a vendor/venue/car, or a 스드메 listing that is also in the vendor list, uses
+  // that vendor's contact, contract and files. Add a contract in any of those places and it shows in all of them.
+  function homeOf(link) {
+    const id = String(link || '').slice(2), real = (l) => l && itemOf(l) ? l : null;
+    if (link && link[0] === 'e') { const x = itemOf(link); return (x && (real(x.vendorId && 'v:' + x.vendorId) || real(x.ref))) || link; }
+    if (link && link[0] === 's') { const v = S.vendors.find((y) => y.sdmRef && y.sdmRef.slice(y.sdmRef.indexOf(':') + 1) === id); return v ? 'v:' + v.id : link; }
+    return link || '';
+  }
+  const homeItem = (link) => itemOf(homeOf(link));
+  const docsFor = (link) => { const h = homeOf(link); return active(S.documents).filter((d) => d.link && homeOf(d.link) === h).sort((a, b) => (b.kind === 'contract') - (a.kind === 'contract')); };
+  const contractFiles = (link) => docsFor(link).filter((d) => d.kind === 'contract').map((d) => el('a', { class: 'att-file sm', href: docHref(d, !DOC_INLINE.has(d.mime)), target: '_blank', rel: 'noopener', title: d.title }, '✍️', el('span', { text: d.title || T('docContract') })));
+  // Everything about the vendor behind a row or card: contract status, the contract itself, details window, files.
+  function vendorBits(link, { phone, buttons = true } = {}) {
+    const x = homeItem(link); if (!x) return [];
+    const c = x.contact || {}, tel = phone && telUrl(c.phone);
+    return [...contractChips(x), ...contractFiles(link), tel ? el('a', { href: tel, text: [c.person, c.phone].filter(Boolean).join(' ') }) : null,
+      buttons && homeOf(link)[0] !== 'e' ? detailBtn(link, 'clip') : null, buttons ? clipBtn(link) : null].filter(Boolean);
+  }
+  // A vendor deleted for good gives its contact, contract and files back to the 스드메 listing it came from.
+  function handBack(v) {
+    const id = v.sdmRef && v.sdmRef.slice(v.sdmRef.indexOf(':') + 1), x = id && itemOf('s:' + id); if (!x) return;
+    ['contact', 'contract'].forEach((k) => { if (v[k]) x[k] = clone(v[k]); });
+    S.documents.forEach((d) => { if (d.link === 'v:' + v.id) d.link = 's:' + id; });
+  }
   // 📎 button on table rows: opens the Documents tab showing (and adding to) just that item's files.
   function clipBtn(link) {
     const k = docsFor(link).length; if (!k && !(Sync.plan && Sync.plan.writable)) return null;
@@ -2391,7 +2423,7 @@ body.gated .wrap { visibility: hidden; }
   function fileLinks(link) { const ds = docsFor(link); return ds.length ? el('div', { class: 'att-list' }, ds.map(docLinkEl)) : null; }
   // Files on a venue or car card: what is attached, plus a drop area that attaches straight to this card.
   function attachBox(link, id, redraw) {
-    const box = el('div', { class: 'att' }), files = fileLinks(link), x = itemOf(link);
+    const box = el('div', { class: 'att' }), files = fileLinks(link), x = homeItem(link);
     box.append(el('div', { class: 'att-list' }, detailBtn(link, 'clip'), contractChips(x), contactLinks(x)));
     if (files) { files.append(clipBtn(link)); box.append(files); }
     if (Sync.plan && Sync.plan.writable) box.append(docPicker(id + '-file', { className: 'mini', text: T('attach') }, { link, redraw }));
@@ -2526,11 +2558,11 @@ body.gated .wrap { visibility: hidden; }
     const box = $('doc-list'); box.innerHTML = '';
     const q = docF.q.trim().toLowerCase();
     const arch = docF.kind === '_arch';
-    const list = S.documents.filter((d) => !!d.archived === arch && (arch || !docF.kind || d.kind === docF.kind) && (!docF.cat || d.cat === docF.cat) && (!docF.link || d.link === docF.link)
-      && (!q || [d.title, d.fname, d.note, (linkTarget(d.link) || {}).label].join(' ').toLowerCase().includes(q)))
+    const list = S.documents.filter((d) => !!d.archived === arch && (arch || !docF.kind || d.kind === docF.kind) && (!docF.cat || d.cat === docF.cat) && (!docF.link || (d.link && homeOf(d.link) === homeOf(docF.link)))
+      && (!q || [d.title, d.fname, d.note, (linkTarget(d.link) || {}).label, (linkTarget(homeOf(d.link)) || {}).label].join(' ').toLowerCase().includes(q)))
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.addedAt).localeCompare(String(a.addedAt)));
     if (!list.length) { box.append(el('p', { class: 'empty-row doc-empty', text: S.documents.length ? T('docEmptyFilter') : T('docEmpty') })); return; }
-    const groupOf = (d) => { const t = linkTarget(d.link); return { link: t ? `${t.type}: ${t.label}` : T('docNoLink'), cat: d.cat ? cname(d.cat) : T('docNoCat'), kind: T(docKind(d.kind)[1]) }[docF.group]; };
+    const groupOf = (d) => { const t = linkTarget(homeOf(d.link)); return { link: t ? `${t.type}: ${t.label}` : T('docNoLink'), cat: d.cat ? cname(d.cat) : T('docNoCat'), kind: T(docKind(d.kind)[1]) }[docF.group]; };
     const none = { link: T('docNoLink'), cat: T('docNoCat') }[docF.group], groups = new Map();
     list.forEach((d) => { const g = docF.group ? groupOf(d) : ''; groups.set(g, [...(groups.get(g) || []), d]); });
     [...groups].sort((a, b) => (a[0] === none) - (b[0] === none) || a[0].localeCompare(b[0], S.lang)).forEach(([g, ds]) => {
@@ -2545,7 +2577,7 @@ body.gated .wrap { visibility: hidden; }
       const acts = el('div', { class: 'doc-acts' });
       if (DOC_INLINE.has(d.mime)) acts.append(el('a', { class: 'btn', href: docHref(d), target: '_blank', rel: 'noopener', text: T('docOpen') }));
       acts.append(el('a', { class: 'btn', href: docHref(d, true), download: d.fname || '', text: T('docDownload') }));
-      if (lt && d.link[0] !== 'e') acts.append(detailBtn(d.link));
+      if (lt && homeOf(d.link)[0] !== 'e') acts.append(detailBtn(d.link));
       if (writable && d.archived) {
         const back = el('button', { type: 'button', text: T('restoreCard') });
         back.addEventListener('click', () => { delete d.archived; save(); renderDocs(); toast(T('archBack')); });
@@ -2565,7 +2597,7 @@ body.gated .wrap { visibility: hidden; }
           el('div', { class: 'doc-top' }, el('b', { class: 'doc-title', text: d.title || d.fname }), el('span', { class: 'chip k-' + d.kind, text: `${emoji} ${T(key)}` })),
           el('div', { class: 'small', text: meta }),
           lt ? el('div', { class: 'small doc-link', text: `📎 ${lt.type}: ${lt.label}${lt.archived ? ` (${T('archived')})` : ''}` }) : null,
-          d.kind === 'contract' && lt && itemOf(d.link).contract ? el('div', { class: 'vsub' }, contractChips(itemOf(d.link)), n(itemOf(d.link).contract.total) ? el('span', { text: `${T('ctTotal')} ${won(n(itemOf(d.link).contract.total))}` }) : null) : null,
+          d.kind === 'contract' && lt && homeItem(d.link).contract ? el('div', { class: 'vsub' }, contractChips(homeItem(d.link)), n(homeItem(d.link).contract.total) ? el('span', { text: `${T('ctTotal')} ${won(n(homeItem(d.link).contract.total))}` }) : null) : null,
           d.note ? el('div', { class: 'small', text: d.note }) : null,
           acts));
   }
@@ -2600,7 +2632,7 @@ body.gated .wrap { visibility: hidden; }
   function openDetail(link) {
     closeDetail();
     const box = el('dialog', { class: 'detail', 'aria-labelledby': 'dt-title' }); document.body.append(box);
-    detail = { link, box }; drawDetail(); box.showModal();
+    detail = { link: homeOf(link), own: homeOf(link) === link, box }; drawDetail(); box.showModal();
     box.append($('toast')); // a modal window covers the page, so messages have to show inside it
     box.addEventListener('click', (e) => { if (e.target === box) { const r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); } });
     box.addEventListener('close', () => { document.body.append($('toast')); box.remove(); if (detail && detail.box === box) detail = null; renderAll(); });
@@ -2608,7 +2640,7 @@ body.gated .wrap { visibility: hidden; }
   function closeDetail() { if (detail) detail.box.close(); }
   function drawDetail() {
     if (!detail) return;
-    const { link, box } = detail, x = itemOf(link), t = linkTarget(link); if (!x) { box.close(); return; }
+    const { link, own, box } = detail, x = itemOf(link), t = linkTarget(link); if (!x) { box.close(); return; }
     const ro = !(Sync.plan && Sync.plan.writable), top = box.scrollTop, toastEl = box.querySelector('#toast');
     const put = (part, key, v) => { const y = itemOf(link); if (!y) return; y[part] = { ...(y[part] || {}), [key]: v }; save(); };
     const wrap = (key, node, wide) => { node.disabled = ro; return el('label', { class: 'f' + (wide ? ' wide' : ''), for: node.id }, T(key), node); };
@@ -2635,7 +2667,7 @@ body.gated .wrap { visibility: hidden; }
     });
     if (!ro) files.append(docPicker('dt-file', { className: 'mini', text: T('attach') }, { link, redraw: drawDetail }));
     const done = el('button', { type: 'button', class: 'primary', id: 'dt-done', text: T('dtDone') }); done.addEventListener('click', () => box.close());
-    const arch = ro ? null : el('button', { type: 'button', id: 'dt-arch', text: T(x.archived ? 'restoreCard' : 'archive') });
+    const arch = ro || !own ? null : el('button', { type: 'button', id: 'dt-arch', text: T(x.archived ? 'restoreCard' : 'archive') });
     if (arch) arch.addEventListener('click', () => {
       const y = itemOf(link); if (!y) return;
       if (y.archived) delete y.archived; else if (link[0] === 's') { window.NaduSdm.unpick(S.sdm, y.id); y.archived = new Date().toISOString(); } else y.archived = new Date().toISOString();
@@ -2653,7 +2685,7 @@ body.gated .wrap { visibility: hidden; }
     const redraw = () => { renderVendors(); prepSums(); };
     archiveBox('vendor-arch', 'a:vendors', S.vendors, { link: 'v:', name: (v) => `${v.name} · ${cname(v.cat)}`, redraw, total: (v) => n(v.final) || n(v.quote),
       rows: (v) => [[T('fQuote'), n(v.quote)], [T('fFinal'), n(v.final)]].filter((x) => x[1]),
-      remove: (v) => { S.vendors = S.vendors.filter((y) => y !== v); save(); redraw(); } });
+      remove: (v) => { handBack(v); S.vendors = S.vendors.filter((y) => y !== v); save(); redraw(); } });
     if (!active(S.vendors).length) emptyRow(tb, 7, T('vendorEmpty'));
     BCATS.forEach(([k]) => {
       const rows = active(S.vendors).filter((v) => v.cat === k); if (!rows.length) return;
@@ -2670,7 +2702,7 @@ body.gated .wrap { visibility: hidden; }
         }
         const saved = n(v.quote) && n(v.final) ? n(v.quote) - n(v.final) : 0;
         tb.append(el('tr', { class: (low != null && fin === low ? 'best ' : '') + (v.picked ? 'picked' : '') },
-          el('td', { class: 'l vname' }, v.name, el('div', { class: 'vsub' }, contractChips(v), telUrl((v.contact || {}).phone) ? el('a', { href: telUrl(v.contact.phone), text: [v.contact.person, v.contact.phone].filter(Boolean).join(' ') }) : null, detailBtn('v:' + v.id, 'clip'), clipBtn('v:' + v.id))), el('td', { class: 'n', text: n(v.quote) ? won(n(v.quote)) : '–' }), el('td', { class: 'n fin', text: fin ? won(fin) : '–' }),
+          el('td', { class: 'l vname' }, v.name, el('div', { class: 'vsub' }, vendorBits('v:' + v.id, { phone: true }))), el('td', { class: 'n', text: n(v.quote) ? won(n(v.quote)) : '–' }), el('td', { class: 'n fin', text: fin ? won(fin) : '–' }),
           el('td', { class: 'n ' + (saved > 0 ? 'pos' : ''), text: saved ? won(saved) : '–' }), el('td', { class: 'l wrap-cell', text: v.memo || '' }), cell,
           rowActs(() => forms.vendor.edit(v), null, archiveBtn(v, `vd-${v.id}-arch`, redraw))));
       });

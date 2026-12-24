@@ -215,6 +215,7 @@
       i.addEventListener('change', () => onSet(Math.round(num(i.value))));
       return h('label', { class: 'sdm-lab' }, h('span', { text: label }), i);
     };
+    const bits = (id) => { const b = ctx.clip ? ctx.clip(id) : []; return b.length ? h('div', { class: 'vsub sdm-clip' }, b) : null; }; // contract, contact and files of a picked shop
     // studio
     const ss = h('div', { class: 'sdm-slot' + (studio ? ' filled' : '') }, h('h3', {}, h('span', { text: L.slot.studio }),
       studio && W ? h('button', { type: 'button', class: 'sdm-del', text: L.remove, onclick: () => setP({ ...P, studio: '', price: 0 }) }) : null));
@@ -224,6 +225,7 @@
         h('div', { class: 'sdm-mt', text: [pick(MOODS, studio.mood, lang), pick(REGS, studio.reg, lang), priceTxt(studio)].filter(Boolean).join(' · ') }),
         studio.total ? h('span', { class: 'sdm-st plan', text: L.pkgLong }) : null)));
       ss.append(priceField('sdm-sp', L.quote, P.price || num(studio.lo) * 10000, (v) => setP({ ...P, price: v })));
+      const b = bits(studio.id); if (b) ss.append(b);
     }
     drop(ss, ['studios'], useItem);
     combo.append(ss);
@@ -238,6 +240,7 @@
       if (x && !inc) {
         box.append(h('div', { class: 'sdm-pick' }, photoEl(x, '', GARMENT.has(k) ? null : L.slot[s]), h('div', {}, h('div', { class: 'sdm-nm', text: nm(x) }), h('div', { class: 'sdm-mt', text: priceTxt(x) + (x.artist ? ' · ' + x.artist : '') }))));
         box.append(priceField('sdm-' + s + '-p', L.quote, cur.price, (v) => setP({ ...P, [s]: { ...P[s], price: v } })));
+        const b = bits(x.id); if (b) box.append(b);
       } else {
         if (!inc) box.append(h('div', { class: 'sdm-hint', text: L.slotEmpty[s] }));
         const ni = h('input', { class: 'sdm-inp', id: 'sdm-' + s + '-n', value: cur.name, maxlength: 60, disabled: !W || inc });
@@ -364,7 +367,7 @@
         btns.append(h('button', { type: 'button', class: 'sdm-del', text: L.archive, onclick: () => archive(k, x.id) }));
         btns.append(h('button', { type: 'button', class: 'sdm-btn sm' + (x.id === curId ? '' : ' ghost'), text: x.id === curId ? L.inUse : L.use, onclick: () => useItem(k, x.id) }));
       }
-      const clip = ctx.clip && ctx.clip(x.id); if (clip) bd.append(h('div', { class: 'vsub sdm-clip' }, clip));
+      const clip = bits(x.id); if (clip) bd.append(clip);
       ft.append(btns); bd.append(ft); card.append(bd);
       drag(card, k, x.id);
       grid.append(card);

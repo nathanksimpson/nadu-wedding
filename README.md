@@ -27,6 +27,8 @@ One Cloudflare Worker serves the page (`public/`) and the API (`src/worker.js`);
   the full backup includes the files.
 - **Contact & contract window:** every venue, vendor, 스드메 listing and car can hold `contact` (person, phone, email, kakao,
   site, addr) and `contract` (status, signed, total, deposit, due, terms), edited together with its files.
+  An expense (`vendorId`, or `ref` for a venue/car) or a 스드메 listing in the vendor list (`sdmRef`) shows that vendor's
+  record and files: `homeOf(link)` decides whose record is used.
 - **Archive:** venues, cars, vendors, 스드메 listings and documents are archived (`archived: <time>` on the record), which
   takes them out of lists, comparisons and totals. Permanent delete exists only inside an archive.
 - Users can delete their account in Settings; a plan whose last member leaves is deleted with its data.
