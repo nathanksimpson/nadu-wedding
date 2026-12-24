@@ -29,6 +29,9 @@ One Cloudflare Worker serves the page (`public/`) and the API (`src/worker.js`);
   site, addr) and `contract` (status, signed, total, deposit, due, terms), edited together with its files.
   An expense (`vendorId`, or `ref` for a venue/car) or a 스드메 listing in the vendor list (`sdmRef`) shows that vendor's
   record and files: `homeOf(link)` decides whose record is used.
+- **스드메 in the budget:** the budget reads the 스드메 tab's picks live (`NaduSdm.comboParts` → `sdmBudget()`); nothing is copied.
+  Each part counts once: the pick, or else the typed non-venue lines for that part (matched by name in `sdmPart`, or set
+  on the line as `sdm`).
 - **Archive:** venues, cars, vendors, 스드메 listings and documents are archived (`archived: <time>` on the record), which
   takes them out of lists, comparisons and totals. Permanent delete exists only inside an archive.
 - Users can delete their account in Settings; a plan whose last member leaves is deleted with its data.

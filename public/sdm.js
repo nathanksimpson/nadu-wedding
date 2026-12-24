@@ -129,6 +129,19 @@
     };
   }
 
+  // The picks as { slot: { name, en, price, incl } }, filled slots only. The page's total and the budget both use this.
+  function comboParts(picks, catalog) {
+    const full = normCatalog(catalog), cat = {}; CATS.forEach((k) => { cat[k] = full[k].filter((x) => !x.archived); });
+    const P = normPicks(picks, cat), out = {}, st = cat.studios.find((x) => x.id === P.studio), incl = !!(st && st.total && P.incl);
+    if (st) out.studio = { name: st.ko || st.en, en: st.en, price: P.price || num(st.lo) * 10000 };
+    [['dresses', 'dress'], ['tux', 'tux'], ['makeup', 'makeup'], ['hair', 'hair']].forEach(([k, s]) => {
+      const x = cat[k].find((y) => y.id === P[s].id);
+      if (incl && !NO_INCL.has(k)) out[s] = { name: st.ko || st.en, en: st.en, price: 0, incl: true };
+      else if (x || P[s].name || P[s].price) out[s] = { name: x ? x.ko || x.en : P[s].name, en: x ? x.en : '', price: P[s].price };
+    });
+    return out;
+  }
+
   // ---------- view state (per device) ----------
   let F = Object.assign({ tk: '', tt: '', cat: 'studios', mood: '', tier: '', reg: '', short: false, sort: 'price', mm: '', mt: '', dt: '', dg: '', ht: '', hp: false }, lsGet('nadu-sdm-filters', {}));
   let editing = null; // { cat, item } while the add/edit form is open
@@ -255,7 +268,7 @@
 
     // ---------- summary ----------
     const sP = studio ? (P.price || num(studio.lo) * 10000) : 0;
-    const tot = sP + (inclOn ? 0 : P.dress.price + P.makeup.price) + P.tux.price + P.hair.price, left = B - tot, pc = B > 0 ? Math.round(tot / B * 100) : 0;
+    const tot = Object.values(comboParts(ctx.picks, ctx.catalog)).reduce((a, x) => a + x.price, 0), left = B - tot, pc = B > 0 ? Math.round(tot / B * 100) : 0;
     const acts = h('div', { class: 'sdm-acts' });
     if (W) {
       acts.append(h('button', { type: 'button', class: 'sdm-btn ghost', text: L.toVendor, onclick: () => {
@@ -587,5 +600,5 @@ body.readonly .sdm .sdm-btn,body.readonly .sdm .sdm-del{display:none}
     document.head.append(s);
   }
 
-  window.NaduSdm = { unpick, render, normCatalog, normPicks, emptyPicks, listingsOf, mergeCatalog };
+  window.NaduSdm = { unpick, comboParts, render, normCatalog, normPicks, emptyPicks, listingsOf, mergeCatalog };
 })();

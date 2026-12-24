@@ -16,7 +16,7 @@
   --bg: #fbf8f9; --surface: #ffffff; --sunk: #f4edf0; --ink: #2b1e2a; --muted: #7d6b78; --faint: #b7a8b2; --line: #eadfe4;
   --accent: #b8466e; --accent-soft: #f6e1e9; --gold: #9a7630; --gold-soft: #f4ecda;
   --bad: #b23a3a; --bad-soft: #f9e3e1; --warn: #a86412; --warn-soft: #fbebd6; --good: #3f7a5a; --good-soft: #e1f0e7;
-  --c-down: #c9bcc5; --c-fixed: #7a4e8c; --c-food: #b48bc4; --c-nv: #b98d3a; --c-move: #6f8fa8; --c-hs: #d9895b; --c-left: #3f7a5a;
+  --c-down: #c9bcc5; --c-fixed: #7a4e8c; --c-food: #b48bc4; --c-sdm: #d08aa6; --c-nv: #b98d3a; --c-move: #6f8fa8; --c-hs: #d9895b; --c-left: #3f7a5a;
   --display: "Gowun Batang", "Nanum Myeongjo", Georgia, serif;
   --body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
@@ -26,18 +26,18 @@
   --bg: #171215; --surface: #211a1f; --sunk: #2a2128; --ink: #f2e9ee; --muted: #b3a1ad; --faint: #6e5f69; --line: #352b33;
   --accent: #e88aac; --accent-soft: #3a2330; --gold: #d6b26a; --gold-soft: #342b1c;
   --bad: #f08a80; --bad-soft: #3a2020; --warn: #e9b062; --warn-soft: #3a2d1a; --good: #7cc39b; --good-soft: #1d3327;
-  --c-down: #5a4c56; --c-fixed: #a77bbb; --c-food: #cfaedd; --c-nv: #d6b26a; --c-move: #8fb0c9; --c-hs: #eba57d; --c-left: #7cc39b; color-scheme: dark; } }
+  --c-down: #5a4c56; --c-fixed: #a77bbb; --c-food: #cfaedd; --c-sdm: #f0a3bf; --c-nv: #d6b26a; --c-move: #8fb0c9; --c-hs: #eba57d; --c-left: #7cc39b; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #171215; --surface: #211a1f; --sunk: #2a2128; --ink: #f2e9ee; --muted: #b3a1ad; --faint: #6e5f69; --line: #352b33;
   --accent: #e88aac; --accent-soft: #3a2330; --gold: #d6b26a; --gold-soft: #342b1c;
   --bad: #f08a80; --bad-soft: #3a2020; --warn: #e9b062; --warn-soft: #3a2d1a; --good: #7cc39b; --good-soft: #1d3327;
-  --c-down: #5a4c56; --c-fixed: #a77bbb; --c-food: #cfaedd; --c-nv: #d6b26a; --c-move: #8fb0c9; --c-hs: #eba57d; --c-left: #7cc39b; color-scheme: dark; }
+  --c-down: #5a4c56; --c-fixed: #a77bbb; --c-food: #cfaedd; --c-sdm: #f0a3bf; --c-nv: #d6b26a; --c-move: #8fb0c9; --c-hs: #eba57d; --c-left: #7cc39b; color-scheme: dark; }
 /* Bright skin: pure white, clearer rose and stronger category colors */
 :root[data-skin="bright"], :root[data-skin="bright"]:not([data-theme="light"]) {
   --bg: #ffffff; --surface: #ffffff; --sunk: #fbf0f4; --ink: #1f1320; --muted: #6b5867; --faint: #c2aebb; --line: #f0dfe6;
   --accent: #d2336b; --accent-soft: #fde3ec; --gold: #b0841f; --gold-soft: #fbf0d5;
   --bad: #d62f2f; --bad-soft: #fde4e2; --warn: #c97200; --warn-soft: #fff0d9; --good: #138a55; --good-soft: #dcf5e8;
-  --c-down: #d4c4ce; --c-fixed: #7d3fd0; --c-food: #b48cff; --c-nv: #f0a92a; --c-move: #2f8fd8; --c-hs: #ff7a45; --c-left: #138a55; color-scheme: light; }
+  --c-down: #d4c4ce; --c-fixed: #7d3fd0; --c-food: #b48cff; --c-sdm: #ff8fb8; --c-nv: #f0a92a; --c-move: #2f8fd8; --c-hs: #ff7a45; --c-left: #138a55; color-scheme: light; }
 
 /* Bright skin: pastel controls instead of solid ink */
 :root[data-skin="bright"] .seg { background: var(--sunk); border-color: var(--line); }
@@ -266,6 +266,9 @@ section.collapsed .sec-head > :not(.ttl) { display: none; }
 .card.collapsed > :not(.card-head) { display: none !important; }
 .card.collapsed { gap: 0; }
 
+/* 스드메 in the budget */
+.sb-row { display: grid; grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.sb-row .n { font-family: var(--mono); font-variant-numeric: tabular-nums; } .sb-row .nm { overflow-wrap: anywhere; } .sb-row .old { grid-column: 2 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
 /* cash walk */
 .walk { display: flex; flex-direction: column; gap: 6px; }
 .step { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) minmax(0, 8.5rem); gap: 12px; align-items: center; font-size: 13.5px; }
@@ -573,6 +576,14 @@ body.gated .wrap { visibility: hidden; }
   <section id="shared" class="app">
     <div class="sec-head"><h2 data-t="secShared"></h2><button id="add-cat" type="button" class="primary" data-t="addCategory"></button></div>
     <div class="cards" id="shared-cards">
+      <div class="card" id="sdmb-card" data-fold="sdm">
+        <div class="card-head"><h3 data-t="sbTitle" style="flex:1"></h3></div>
+        <p class="small" style="margin:0" data-t="sbHelp"></p>
+        <div id="sdmb-rows"></div>
+        <div class="small" id="sdmb-typed" data-t="sbTyped"></div>
+        <div class="lines" id="sdmb-lines"></div>
+        <div class="card-foot"><button type="button" id="sdmb-open" class="chipbtn" data-t="sbOpen"></button><span><span data-t="total"></span> <b id="sdmb-total"></b></span></div>
+      </div>
       <div class="card" data-fold="nv">
         <div class="card-head"><h3 data-t="nvTitle" style="flex:1"></h3></div>
         <div class="lines" id="nv-lines"></div>
@@ -1077,14 +1088,62 @@ body.gated .wrap { visibility: hidden; }
     return text ? el('p', { class: 'small', text }) : null;
   }
 
+  // ---------- 스드메 in the budget ----------
+  // The 스드메 tab is the only place that holds the picks; the budget asks for them every time it adds up.
+  // Each part counts once: the pick if there is one, otherwise the typed cost lines for that part.
+  const SB_SLOTS = ['studio', 'dress', 'tux', 'makeup', 'hair', 'helper'];
+  // Which part a typed line belongs to, from its name. The line's own setting (ln.sdm) wins.
+  function sdmPart(ln) {
+    if (ln.sdm) return ln.sdm === 'none' ? '' : ln.sdm;
+    const t = `${ln.ko || ''} ${ln.en || ''}`.toLowerCase();
+    if (/혼주|부모|어머|아버|family|parent|\b(mom|dad|mother|father)\b|스냅|snap|영상|video|dvd|반지|밴드|\brings?\b/.test(t)) return '';
+    if (/헬퍼|helper/.test(t)) return 'helper';
+    const hit = { studio: /스튜디오|studio/.test(t), dress: /드레스|\bdress(es)?\b/.test(t), makeup: /메이크업|헤메|make-?up|\bhmu\b/.test(t) };
+    if (/스드메/.test(t) || Object.values(hit).filter(Boolean).length > 1) return 'all';
+    if (/헤어 ?변형|hair ?(change|styl)/.test(t)) return 'hair';
+    if (hit.makeup) return 'makeup';
+    if (/턱시도|예복|tuxedo/.test(t)) return 'tux';
+    return hit.dress ? 'dress' : hit.studio ? 'studio' : '';
+  }
+  function sdmBudget() {
+    const picks = window.NaduSdm.comboParts(S.sdm, S.sdmCatalog), by = {}, used = new Set();
+    (S.nonVenue || []).forEach((ln) => { const p = sdmPart(ln); if (p) (by[p] = by[p] || []).push(ln); });
+    const sum = (ls) => itemsTotal({ lines: ls || [] });
+    const rows = SB_SLOTS.map((k) => {
+      const p = picks[k], lines = by[k] || [], typed = sum(lines);
+      if (p && (p.incl || p.price > 0)) { lines.forEach((ln) => used.add(ln.id)); return { k, pick: true, incl: p.incl, name: S.lang === 'en' && p.en ? p.en : p.name, price: p.incl ? 0 : p.price, typed, lines }; }
+      return { k, pick: false, price: typed, typed, lines };
+    });
+    // One lump "스드메" line is an estimate for the whole package: only what the parts don't cover yet still counts.
+    const parts = rows.filter((r) => r.k !== 'helper').reduce((a, r) => a + r.price, 0), lump = sum(by.all);
+    const done = ['studio', 'dress', 'makeup'].every((k) => { const r = rows.find((x) => x.k === k); return r.pick || r.price > 0; });
+    const rest = done ? 0 : Math.max(0, lump - parts);
+    const total = rows.reduce((a, r) => a + r.price, 0) + rest;
+    // What the plan expects for the combo itself, to compare the picks with.
+    const plan = lump || (rows.some((r) => r.typed) ? rows.filter((r) => r.k !== 'helper').reduce((a, r) => a + (r.typed || r.price), 0) : 0);
+    return { rows, rest, lump, total, plan, used };
+  }
+  const otherLines = () => (S.nonVenue || []).filter((ln) => !sdmPart(ln));
+  // [label, amount] rows for the report
+  const sdmRows = (b) => [...b.rows.filter((r) => r.pick || r.price).map((r) => [`${T('sbSlots')[r.k]}${r.pick ? `: ${r.name || T('sbNoName')}${r.incl ? ` (${T('sbIncl')})` : ''}` : ''}`, r.price]), ...(b.rest ? [[T('sbRest'), b.rest]] : [])];
+  function drawSdmBudget(b) {
+    const ro = !(Sync.plan && Sync.plan.writable);
+    $('sdmb-rows').replaceChildren(...b.rows.filter((r) => r.pick).map((r) => el('div', { class: 'sb-row', 'data-sb': r.k },
+      el('span', { class: 'small', text: T('sbSlots')[r.k] }), el('span', { class: 'nm', text: (r.name || T('sbNoName')) + (r.incl ? ` · ${T('sbIncl')}` : '') }), el('span', { class: 'n', text: won(r.price) }),
+      r.lines.length ? el('div', { class: 'old' }, el('span', { text: T('sbInstead')(won(r.typed)) }), ro ? null : delBtn('Remove', () => { const ids = new Set(r.lines.map((x) => x.id)); S.nonVenue = S.nonVenue.filter((x) => !ids.has(x.id)); save(); renderShared(); compute(); })) : null)),
+      ...(b.rest && b.rest !== b.lump ? [el('div', { class: 'sb-row' }, el('span', { class: 'small', text: T('sbSlots').all }), el('span', { class: 'nm', text: T('sbRest') }), el('span', { class: 'n', text: won(b.rest) }))] : []));
+    $('sdmb-total').textContent = kr(b.total);
+    $('sdmb-typed').hidden = !$('sdmb-lines').querySelector('.line');
+  }
+
   // ---------- model ----------
   function model() {
     const B = S.budget;
     const cats = (S.categories || []).map((c) => ({ c, total: itemsTotal(c) }));
     const catWed = cats.filter((x) => x.c.type !== 'movein').reduce((a, x) => a + x.total, 0);
     const catMove = cats.filter((x) => x.c.type === 'movein').reduce((a, x) => a + x.total, 0);
-    const nvBase = itemsTotal({ lines: S.nonVenue });
-    const nvTotal = nvBase + catWed;
+    const sdmB = sdmBudget(), nvBase = itemsTotal({ lines: otherLines() }), nvOther = nvBase + catWed;
+    const nvTotal = nvOther + sdmB.total;
     const broker = n(B.deposit) * n(B.brokerRate) / 100 * (B.brokerVat ? 1.1 : 1);
     const acBase = itemsTotal({ lines: S.afterCosts }) + broker;
     const cars = active(S.cars).map((c) => ({ c, total: itemsTotal(c) }));
@@ -1119,7 +1178,7 @@ body.gated .wrap { visibility: hidden; }
     const inc = venues.filter((x) => x.v.include !== false);
     const best = inc.filter((x) => x.status !== 'bad' && x.v.lines.length).sort((a, b) => b.surplus - a.surplus)[0];
     const sel = venues.find((x) => x.v.id === S.selectedVenue) || best || venues[0];
-    return { extras, cashTotal, cats, cars, carSel, carOn, carTotal, nvBase, acBase, nvTotal, broker, acTotal, hsTotal, hsSaved, down, avail, loan, loanAmt, loanGap, venues, inc, best, sel };
+    return { extras, cashTotal, cats, cars, carSel, carOn, carTotal, sdmB, nvBase, nvOther, acBase, nvTotal, broker, acTotal, hsTotal, hsSaved, down, avail, loan, loanAmt, loanGap, venues, inc, best, sel };
   }
 
   // ---------- collapsible sections ----------
@@ -1162,7 +1221,7 @@ body.gated .wrap { visibility: hidden; }
     set('sec:venues', T('nOptions')(active(S.venues).length));
     set('sec:shared', `${T('total')} ${kr(M.nvTotal + M.acTotal + M.hsTotal)}`);
     set('sec:loans', M.loan ? `${nm(M.loan)} · ${kr(M.loanAmt * n(M.loan.rate) / 1200)} ${T('monthlyShort')}` : '');
-    set('card:nv', kr(M.nvBase)); set('card:ac', kr(M.acBase)); M.cats.forEach((x) => { set('cat:' + x.c.id, kr(x.total)); const f = $('cat-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('card:hs', kr(M.hsTotal)); M.cars.forEach((x) => { set('car:' + x.c.id, kr(x.total)); const f = $('car-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('sec:cars', M.carSel ? `${nm(M.carSel.c)} · ${kr(M.carSel.total)}${M.carOn ? '' : ' · ' + T('carOffNote')}` : T('nOptions')(M.cars.length));
+    set('card:nv', kr(M.nvBase)); set('card:sdm', kr(M.sdmB.total)); set('card:ac', kr(M.acBase)); M.cats.forEach((x) => { set('cat:' + x.c.id, kr(x.total)); const f = $('cat-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('card:hs', kr(M.hsTotal)); M.cars.forEach((x) => { set('car:' + x.c.id, kr(x.total)); const f = $('car-' + x.c.id + '-total'); if (f) f.textContent = kr(x.total); }); set('sec:cars', M.carSel ? `${nm(M.carSel.c)} · ${kr(M.carSel.total)}${M.carOn ? '' : ' · ' + T('carOffNote')}` : T('nOptions')(M.cars.length));
     document.querySelectorAll('#car-cards .card').forEach((c) => c.classList.toggle('car-picked', !!M.carSel && c.dataset.carid === M.carSel.c.id));
     M.venues.forEach((x) => set('v:' + x.v.id, kr(x.venueTotal)));
   }
@@ -1236,15 +1295,22 @@ body.gated .wrap { visibility: hidden; }
     // Ticked items rise and unticked ones sink: let the rows glide so it is clear where they went.
     document.querySelectorAll('.line[data-sort]').forEach((x) => { const t = was.get(x.dataset.sort); if (t !== undefined) slide(x, 0, t - x.getBoundingClientRect().top, 240); });
   }
+  // Which 스드메 part a typed line stands for, when the name doesn't say it.
+  function partPicker(ln, base, changed) {
+    const p = el('select', { id: base + '-part' }, [['', T('sbAuto')], ['none', T('sbNone')], ...Object.entries(T('sbSlots'))].map(([k, t]) => el('option', { value: k, text: t }))); p.value = ln.sdm || '';
+    p.addEventListener('change', () => { if (p.value) ln.sdm = p.value; else delete ln.sdm; changed(); });
+    return el('label', { class: 'check', for: p.id }, T('sbPart'), p);
+  }
   function costLines(v, px, redraw) {
     const changed = () => costChanged(redraw);
     // What counts (required and ticked) is listed first, the rest below; each part keeps the order you dragged it into.
-    const shown = [...v.lines.filter(lineOn), ...v.lines.filter((ln) => !lineOn(ln))], opts = shown.filter((ln) => ln.opt);
+    const vis = v.show ? v.lines.filter(v.show) : v.lines; // v.show: this card holds only part of the list
+    const shown = [...vis.filter(lineOn), ...vis.filter((ln) => !lineOn(ln))], opts = shown.filter((ln) => ln.opt);
     const box = el('div', { class: 'lines' + (opts.length ? ' vl-opt' : '') });
     if (opts.length) {
       const all = el('input', { type: 'checkbox', class: 'ck', id: `${px}-all` });
       const on = opts.filter(lineOn).length; all.checked = on === opts.length; all.indeterminate = on > 0 && on < opts.length;
-      all.addEventListener('change', () => { setLines(v, () => all.checked); changed(); });
+      all.addEventListener('change', () => { setLines({ lines: vis }, () => all.checked); changed(); });
       box.append(el('label', { class: 'check', for: all.id, style: 'padding-left:4px' }, all, T('pickAll')));
     }
     shown.forEach((ln) => {
@@ -1256,7 +1322,7 @@ body.gated .wrap { visibility: hidden; }
         ck.checked = lineOn(ln);
         ck.addEventListener('click', (e) => {
           // The range follows the saved order: the first item has already risen to the top, so the order on screen would pick up extras.
-          const all = v.lines.filter((x) => x.opt), from = all.findIndex((x) => x.id === costLines.last), to = all.indexOf(ln);
+          const all = vis.filter((x) => x.opt), from = all.findIndex((x) => x.id === costLines.last), to = all.indexOf(ln);
           if (e.shiftKey && from >= 0) all.slice(Math.min(from, to), Math.max(from, to) + 1).forEach((x) => { x.on = ck.checked; });
           ln.on = ck.checked; costLines.last = ln.id; changed();
         });
@@ -1276,7 +1342,8 @@ body.gated .wrap { visibility: hidden; }
         per.addEventListener('change', () => { if (per.value) ln.per = per.value; else delete ln.per; if (ln.per === 'qty' && !n(ln.qty)) ln.qty = 1; if (ln.per === 'ratio' && !n(ln.each)) ln.each = 5; changed(); });
         row.append(el('div', { class: 'set' }, el('label', { class: 'check', for: opt.id }, opt, T('optional')), el('label', { class: 'check', for: per.id }, T('priceBy'), per),
           ln.per === 'qty' ? el('label', { class: 'check', for: base + '-qty' }, T('qty'), numInput(base + '-qty', () => ln.qty, (x) => ln.qty = x, { min: 0 })) : null,
-          ln.per === 'ratio' ? el('label', { class: 'check', for: base + '-each' }, T('each'), numInput(base + '-each', () => ln.each, (x) => ln.each = x, { min: 1 })) : null));
+          ln.per === 'ratio' ? el('label', { class: 'check', for: base + '-each' }, T('each'), numInput(base + '-each', () => ln.each, (x) => ln.each = x, { min: 1 })) : null,
+          v.show ? partPicker(ln, base, changed) : null));
       }
       box.append(row);
     });
@@ -1362,6 +1429,10 @@ body.gated .wrap { visibility: hidden; }
   }
 
   // Car options: like venues, several can be listed; the picked one counts with the move-in costs.
+  function sdmTile(M) {
+    const picked = M.sdmB.rows.filter((r) => r.pick).length, est = M.sdmB.rows.filter((r) => !r.pick && r.price).length;
+    return el('div', { class: 'stat', id: 'sdm-stat' }, el('div', { class: 'k', text: T('sbTitle') }), el('div', { class: 'v', text: kr(M.sdmB.total) }), el('div', { class: 's', text: T('sbCount')(picked, est) }));
+  }
   function carTile(M) {
     const tog = el('input', { type: 'checkbox', id: 'car-on' }); tog.checked = M.carOn; tog.disabled = !M.carSel;
     tog.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { on: tog.checked }); save(); compute(); });
@@ -1441,7 +1512,11 @@ body.gated .wrap { visibility: hidden; }
       wrap.append(card);
     });
   }
-  function renderShared() { renderLineList('nv-lines', S.nonVenue, 'nv'); renderLineList('ac-lines', S.afterCosts, 'ac'); renderHonsu(); renderCategories(); }
+  function renderShared() {
+    const { used } = sdmBudget();
+    $('nv-lines').replaceChildren(costLines({ lines: S.nonVenue, show: (ln) => !sdmPart(ln) }, 'nv', renderShared));
+    $('sdmb-lines').replaceChildren(costLines({ lines: S.nonVenue, show: (ln) => sdmPart(ln) && !used.has(ln.id) }, 'sdmb', renderShared));
+    renderLineList('ac-lines', S.afterCosts, 'ac'); renderHonsu(); renderCategories(); }
 
   function renderLoans() {
     const tb = $('loan-cmp').querySelector('tbody'); tb.innerHTML = '';
@@ -1463,7 +1538,7 @@ body.gated .wrap { visibility: hidden; }
   }
 
   // ---------- shared visual builders (app + report) ----------
-  const SEGS = [['down', 'segDown', '--c-down'], ['fixed', 'segFixed', '--c-fixed'], ['food', 'segFood', '--c-food'], ['nv', 'segNv', '--c-nv'], ['move', 'segMove', '--c-move'], ['honsu', 'segHonsu', '--c-hs'], ['left', 'segLeft', '--c-left']];
+  const SEGS = [['down', 'segDown', '--c-down'], ['fixed', 'segFixed', '--c-fixed'], ['food', 'segFood', '--c-food'], ['sdm', 'segSdm', '--c-sdm'], ['nv', 'segNv', '--c-nv'], ['move', 'segMove', '--c-move'], ['honsu', 'segHonsu', '--c-hs'], ['left', 'segLeft', '--c-left']];
   function legend() {
     const lg = el('div', { class: 'legend' });
     SEGS.forEach(([, k, c]) => lg.append(el('span', {}, el('i', { style: `background:var(${c})` }), T(k))));
@@ -1475,7 +1550,7 @@ body.gated .wrap { visibility: hidden; }
     const box = el('div', { class: 'bk' });
     const cash = M.cashTotal;
     const data = rows.map((x) => {
-      const parts = { down: M.down, fixed: x.fixed, food: x.food, nv: M.nvTotal, move: M.acTotal, honsu: M.hsTotal };
+      const parts = { down: M.down, fixed: x.fixed, food: x.food, sdm: M.sdmB.total, nv: M.nvOther, move: M.acTotal, honsu: M.hsTotal };
       const uses = Object.values(parts).reduce((a, b) => a + b, 0);
       const avail = cash + x.gift; const left = avail - uses;
       return { x, parts, uses, avail, left };
@@ -1485,7 +1560,7 @@ body.gated .wrap { visibility: hidden; }
     data.forEach((d) => {
       const track = el('div', { class: 'bk-track' });
       let at = 0;
-      SEGS.slice(0, 6).forEach(([k, lab, c]) => {
+      SEGS.slice(0, -1).forEach(([k, lab, c]) => {
         const v = d.parts[k]; if (v <= 0) return;
         const s = el('div', { class: 'bk-seg', style: `left:${P(at)}%;width:${P(v)}%;background:var(${c})` });
         if (interactive) attachTip(s, () => [el('div', { class: 'small', text: nm(d.x.v) }), el('div', {}, T(lab) + ' ', el('b', { text: kr(v) })), el('div', { class: 'small', text: won(v) })]);
@@ -1514,7 +1589,7 @@ body.gated .wrap { visibility: hidden; }
       { k: T('wCash'), amt: n(B.cash), kind: 'total' },
       ...M.extras.map((x) => ({ k: nm(x.e) || T('ebTitle'), amt: x.signed, kind: x.signed >= 0 ? 'plus' : undefined })),
       { k: M.loanGap > 0 ? T('wDownGap') : T('wDown'), amt: -M.down },
-      { k: T('wWedding'), amt: -x.total },
+      ...(M.sdmB.total ? [{ k: T('wWedRest'), amt: -(x.total - M.sdmB.total) }, { k: T('sbTitle'), amt: -M.sdmB.total }] : [{ k: T('wWedding'), amt: -x.total }]),
       { k: T('wGifts'), amt: x.gift, kind: 'plus' },
       { k: T('wAfter'), amt: x.surplus, kind: 'total' },
       { k: T('wBroker'), amt: -M.broker },
@@ -1558,7 +1633,7 @@ body.gated .wrap { visibility: hidden; }
       stat('availStat', kr(M.avail), won(M.avail), M.avail < 0 ? 'bad' : ''),
       stat('bestStat', M.best ? nm(M.best.v) : '—', M.best ? `${T('colSurplus')} ${kr(M.best.surplus)}` : T('noFit'), M.best ? 'good' : 'bad'),
       stat('honsuStat', M.best ? kr(M.best.final) : '—', M.best ? `${T('hsBuy')} ${kr(M.hsTotal)}` : '', M.best && M.best.final < 0 ? 'bad' : ''),
-      carTile(M),
+      sdmTile(M), carTile(M),
       stat('loanStat', M.loan ? kr(monthly) : '—', M.loan ? `${nm(M.loan)} · ${n(M.loan.rate)}%${M.loan.eligible ? '' : ' · ' + T('notElig')}` : '', M.loan && !M.loan.eligible ? 'bad' : ''));
     $('compare-note').textContent = `${T('tiers')[t]} · ${comma(B.gifts[t])} × ${n(B.guests)}`;
 
@@ -1582,7 +1657,7 @@ body.gated .wrap { visibility: hidden; }
     });
 
     S.venues.forEach((v) => updateCostParts(v, `v-${v.id}-l`)); S.cars.forEach((c) => updateCostParts(c, `car-${c.id}-l`)); (S.categories || []).forEach((c) => updateCostParts(c, `cat-${c.id}-l`));
-    updateCostParts({ lines: S.nonVenue }, 'nv'); updateCostParts({ lines: S.afterCosts }, 'ac');
+    updateCostParts({ lines: S.nonVenue }, 'nv'); updateCostParts({ lines: S.nonVenue }, 'sdmb'); drawSdmBudget(M.sdmB); updateCostParts({ lines: S.afterCosts }, 'ac');
     M.venues.forEach((x) => {
       const f = $(`v-${x.v.id}-foot`); if (!f) return; f.innerHTML = '';
       f.append(el('span', {}, T('fFixed') + ' ', el('b', { text: kr(x.fixed) })), el('span', {}, `${T('fMeals')} (${x.billed}${T('people')}) `, el('b', { text: kr(x.food) })),
@@ -1646,14 +1721,15 @@ body.gated .wrap { visibility: hidden; }
       opts.append(el('div', { class: 'opt' }, el('h4', { text: nm(x.v) }), x.v.notes ? el('div', { class: 'small', text: x.v.notes }) : null,
         el('table', {}, el('tbody', {}, rows.map(([k, v]) => el('tr', {}, el('td', { class: 'l', text: k }), el('td', { class: 'n', text: won(v) }))),
           el('tr', { class: 'tot' }, el('td', { class: 'l', text: T('dSum') }), el('td', { class: 'n', text: won(x.venueTotal) })),
-          el('tr', {}, el('td', { class: 'l', text: T('nvTitle') }), el('td', { class: 'n', text: won(M.nvTotal) })),
+          M.sdmB.total ? el('tr', {}, el('td', { class: 'l', text: T('sbTitle') }), el('td', { class: 'n', text: won(M.sdmB.total) })) : null,
+          el('tr', {}, el('td', { class: 'l', text: T('nvTitle') }), el('td', { class: 'n', text: won(M.nvOther) })),
           el('tr', { class: 'tot' }, el('td', { class: 'l', text: T('dWedding') }), el('td', { class: 'n', text: won(x.total) })))),
         el('div', { class: 'small', style: 'margin-top:8px', text: T('dNetBy') }),
         el('table', {}, el('tbody', {}, T('tiers').map((tn, i) => el('tr', {}, el('td', { class: 'l', text: `${tn} (${comma(B.gifts[i])})` }), el('td', { class: 'n' + (x.surpl[i] < 0 ? ' neg' : ''), text: won(x.surpl[i]) })))))));
     });
     if (repHas('detail')) R.append(el('section', {}, el('h3', { text: T('repDetail') }), opts));
     const shared = (title, v, extra) => el('div', { class: 'opt' }, el('h4', { text: title }), el('table', {}, el('tbody', {}, (extra || []).concat(costRows(v)).map(([k, v]) => el('tr', {}, el('td', { class: 'l', text: k }), el('td', { class: 'n', text: won(v) }))))));
-    if (repHas('shared')) R.append(el('section', {}, el('h3', { text: T('repShared') }), el('div', { class: 'opt-grid' }, shared(T('nvTitle'), { lines: S.nonVenue }), shared(T('acTitle'), { lines: S.afterCosts }, [[T('broker'), M.broker]]), shared(T('hsTitle'), { lines: S.honsu.filter((h) => !h.provided) }), ...M.cats.map((x) => shared(`${nm(x.c)} · ${x.c.type === 'movein' ? T('typeMove') : T('typeWedding')}`, x.c)), ...(M.carSel ? [shared(`${T('carStat')}: ${nm(M.carSel.c)}${M.carOn ? '' : ' · ' + T('carOffNote')}`, M.carSel.c)] : []))));
+    if (repHas('shared')) R.append(el('section', {}, el('h3', { text: T('repShared') }), el('div', { class: 'opt-grid' }, ...(M.sdmB.total ? [shared(`${T('sbTitle')} · ${won(M.sdmB.total)}`, { lines: [] }, sdmRows(M.sdmB))] : []), shared(T('nvTitle'), { lines: otherLines() }), shared(T('acTitle'), { lines: S.afterCosts }, [[T('broker'), M.broker]]), shared(T('hsTitle'), { lines: S.honsu.filter((h) => !h.provided) }), ...M.cats.map((x) => shared(`${nm(x.c)} · ${x.c.type === 'movein' ? T('typeMove') : T('typeWedding')}`, x.c)), ...(M.carSel ? [shared(`${T('carStat')}: ${nm(M.carSel.c)}${M.carOn ? '' : ' · ' + T('carOffNote')}`, M.carSel.c)] : []))));
     const lt = el('table', {}, el('thead', {}, el('tr', {}, ['colProduct', 'colElig', 'colRate', 'colMonthly', 'col2y', 'colNotes'].map((k, i) => el('th', { class: (i < 2 || i === 5) ? 'l' : '', text: T(k) })))),
       el('tbody', {}, S.loans.map((l) => { const amt = Math.min(n(B.loan), n(l.limit) || n(B.loan)), m = amt * n(l.rate) / 1200; return el('tr', {}, el('td', { class: 'l', text: nm(l) + (S.selectedLoan === l.id ? ' ✓' : '') }), el('td', { class: 'l', text: l.eligible ? T('yes') : T('no') }), el('td', { class: 'n', text: n(l.rate) + '%' }), el('td', { class: 'n', text: kr(m) }), el('td', { class: 'n', text: kr(m * 24) }), el('td', { class: 'l', text: l.note || '' })); })));
     if (repHas('loans')) R.append(el('section', {}, el('h3', { text: T('repLoans') }), el('div', { class: 'scroll' }, lt)));
@@ -1694,6 +1770,7 @@ body.gated .wrap { visibility: hidden; }
     save(); renderCars(); compute();
     const i = document.getElementById(`car-${c.id}-name-${S.lang}`); i?.scrollIntoView({ behavior: 'smooth', block: 'center' }); i?.select();
   });
+  $('sdmb-open').addEventListener('click', () => { S.tab = 'sdm'; save(); applyTab(); window.scrollTo({ top: 0 }); });
   $('add-nv').addEventListener('click', () => { S.nonVenue.push(line('', '', 0)); save(); renderShared(); compute(); });
   $('add-eb').addEventListener('click', () => { S.budget.extras = S.budget.extras || []; const e = { ...line('', '', 0), kind: 'add' }; S.budget.extras.push(e); save(); renderExtras(); compute(); document.getElementById(`eb-${e.id}-t-${S.lang}`)?.focus(); });
   $('add-cat').addEventListener('click', () => {
@@ -1908,6 +1985,17 @@ body.gated .wrap { visibility: hidden; }
   });
 
   Object.assign(L.ko, {
+    sbTitle: '스드메', sbHelp: '스드메 탭에서 고른 업체와 금액이 자동으로 들어와요. 아직 안 고른 항목은 직접 적은 금액으로 계산해요.', sbTyped: '직접 적은 금액 (아직 안 고른 항목, 헬퍼비)', sbOpen: '스드메 탭 열기',
+    sbSlots: { studio: '스튜디오', dress: '드레스', tux: '턱시도·예복', makeup: '메이크업', hair: '헤어변형', helper: '드레스 헬퍼', all: '스드메 전체' }, sbRest: '아직 안 고른 나머지 예상', sbIncl: '스튜디오 토탈에 포함', sbNoName: '직접 입력',
+    sbInstead: (a) => `직접 적은 ${a} 대신 이 금액을 써요`, sbCount: (a, b) => `고름 ${a} · 예상 ${b}`, sbPart: '스드메 항목', sbAuto: '자동', sbNone: '스드메 아님', segSdm: '스드메', wWedRest: '예식장·기타 결혼 비용'
+  });
+  Object.assign(L.en, {
+    sbTitle: 'Studio, dress & makeup', sbHelp: 'Shops and prices you pick on the Studio & dress tab appear here by themselves. Parts you haven’t picked yet use the amount you typed.', sbTyped: 'Amounts you typed (not picked yet, and helpers)', sbOpen: 'Open Studio & dress tab',
+    sbSlots: { studio: 'Studio', dress: 'Dress', tux: 'Tuxedo', makeup: 'Makeup', hair: 'Hair changes', helper: 'Dress helpers', all: 'Whole package' }, sbRest: 'Estimate for the parts not picked yet', sbIncl: 'Included in the studio package', sbNoName: 'Typed in',
+    sbInstead: (a) => `Used instead of the ${a} you typed`, sbCount: (a, b) => `${a} picked · ${b} estimated`, sbPart: 'Studio & dress part', sbAuto: 'Automatic', sbNone: 'Not part of it', segSdm: 'Studio, dress & makeup', wWedRest: 'Venue and other wedding costs'
+  });
+
+  Object.assign(L.ko, {
     fFor: '업체·예식장 연결', forNone: '연결 안 함', details: '연락처·계약', dtContact: '연락처', dtContract: '계약', dtFiles: '계약서·견적서·파일', dtDone: '완료',
     cPerson: '담당자', cPhone: '전화번호', cEmail: '이메일', cKakao: '카카오톡 ID·채널', cSite: '웹사이트·인스타그램', cAddr: '주소', cCall: '전화', cMail: '메일', cOpenSite: '사이트 열기',
     ctStatus: '계약 상태', ctStates: { '': '계약 전', review: '계약서 검토 중', signed: '계약 완료', cancelled: '취소됨' }, ctSigned: '계약일', ctTotal: '계약 총액', ctDeposit: '낸 계약금', ctBalance: '잔금', ctDue: '잔금 납부일', ctTerms: '중요 조건 (취소·환불, 포함 사항, 추가금 등)', ctDueOn: (d) => `잔금 ${d}`
@@ -1975,7 +2063,7 @@ body.gated .wrap { visibility: hidden; }
     TABS.forEach(([k]) => $('tab-' + k)?.setAttribute('aria-selected', String(k === S.tab)));
     renderPanel();
   }
-  function renderPanel() { ({ dash: renderDash, plan: () => { renderVenues(); renderCars(); compute(); }, list: renderList, spend: renderSpend, guests: renderGuests, gifts: renderGifts, vendors: renderVendors, docs: renderDocs, sdm: renderSdm, history: () => renderHistory(true), settings: renderSettings, admin: renderAdmin }[S.tab] || (() => {}))(); prepSums(); }
+  function renderPanel() { ({ dash: renderDash, plan: () => { renderVenues(); renderCars(); renderShared(); compute(); }, list: renderList, spend: renderSpend, guests: renderGuests, gifts: renderGifts, vendors: renderVendors, docs: renderDocs, sdm: renderSdm, history: () => renderHistory(true), settings: renderSettings, admin: renderAdmin }[S.tab] || (() => {}))(); prepSums(); }
   function renderHeader() {
     const h = $('title-h1'); h.innerHTML = '';
     const pl = Sync.plan || {};
@@ -2321,10 +2409,9 @@ body.gated .wrap { visibility: hidden; }
   // ---------- vendors ----------
   // ---------- 스드메 (studio / dress / makeup picker, see sdm.js) ----------
   function renderSdm() {
-    const line = (S.nonVenue || []).find((x) => x.ko === '스드메');
     window.NaduSdm.render($('sdm-root'), {
       lang: S.lang, writable: !!(Sync.plan && Sync.plan.writable),
-      catalog: S.sdmCatalog, picks: S.sdm, budgetFallback: line ? n(line.amount) : 0,
+      catalog: S.sdmCatalog, picks: S.sdm, budgetFallback: sdmBudget().plan,
       setPicks: (p) => { S.sdm = p; save(); renderSdm(); },
       setCatalog: (c) => { S.sdmCatalog = c; save(); renderSdm(); },
       rerender: renderSdm, toast, clip: (id) => vendorBits('s:' + id), files: (id) => fileLinks('s:' + id),
