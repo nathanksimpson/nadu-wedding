@@ -296,9 +296,9 @@ section.collapsed .sec-head > :not(.ttl) { display: none; }
 @media (max-width: 560px) { .tight th, .tight td { padding: 8px 7px; white-space: normal; font-size: 13px; } .tight td.n { white-space: nowrap; font-size: 12px; letter-spacing: -.02em; } .tight th { font-size: 11px; } .tight th, .tight td { padding: 8px 5px; } .tight .mini { min-width: 0; } }
 #cmp th, #cmp td { padding-left: 8px; padding-right: 8px; } #cmp th { white-space: normal; } #cmp .vname, #guest-table .vname, #gift-table .vname { white-space: normal; } #cmp td:nth-child(2) { white-space: normal; min-width: 8rem; } #cmp td .chip { white-space: normal; } #guest-table td:nth-child(3) { white-space: normal; }
 /* upcoming payments */
-.pay-list { list-style: none; margin: 0; padding: 0; } .pay-list li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); } .pay-list li:last-child { border: 0; }
-.pay-list .d { font-size: 13px; color: var(--muted); } .pay-list .late .d { color: var(--bad); font-weight: 600; } .pay-list .soon .d { color: var(--warn); font-weight: 600; } .pay-list .t { overflow-wrap: anywhere; } .pay-list .t small { display: block; color: var(--muted); } .pay-list .n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-@media (max-width: 560px) { .pay-list li { grid-template-columns: minmax(0, 1fr) auto; } .pay-list .d { grid-column: 1 / -1; } .pay-list .stbtn { grid-column: 2; grid-row: 2 / span 2; } .pay-list .n { grid-column: 1; } }
+.due-list { list-style: none; margin: 0; padding: 0; } .due-list li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); } .due-list li:last-child { border: 0; }
+.due-list .d { font-size: 13px; color: var(--muted); } .due-list .late .d { color: var(--bad); font-weight: 600; } .due-list .soon .d { color: var(--warn); font-weight: 600; } .due-list .t { overflow-wrap: anywhere; } .due-list .t small { display: block; color: var(--muted); } .due-list .n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .due-list li { grid-template-columns: minmax(0, 1fr) auto; } .due-list .d { grid-column: 1 / -1; } .due-list .stbtn { grid-column: 2; grid-row: 2 / span 2; } .due-list .n { grid-column: 1; } }
 .new-ver { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; border-radius: 999px; padding: 10px 20px; background: var(--accent); color: var(--bg); border: 0; font-weight: 600; box-shadow: 0 4px 18px rgb(0 0 0 / .25); }
 @media print { .new-ver { display: none; } }
 /* 스드메 in the budget */
@@ -551,7 +551,7 @@ body.gated .wrap { visibility: hidden; }
     <section id="dash" class="app">
       <div class="sec-head"><h2 data-t="tDash"></h2></div>
       <div class="summary" id="dash-tiles"></div>
-      <div class="panel" id="pay-panel"><h3 data-t="payUp"></h3><p class="small" id="pay-sum" style="margin:0 0 4px"></p><ul class="pay-list" id="pay-list"></ul></div>
+      <div class="panel" id="due-panel"><h3 data-t="dueUp"></h3><p class="small" id="due-sum" style="margin:0 0 4px"></p><ul class="due-list" id="due-list"></ul></div>
       <div class="two">
         <div class="panel"><h3 data-t="dUp"></h3><ul class="upnext" id="upnext"></ul></div>
         <div class="panel scroll"><h3 data-t="dStage"></h3><table id="stageprog" class="tight"></table></div>
@@ -2061,12 +2061,12 @@ body.gated .wrap { visibility: hidden; }
   });
 
   Object.assign(L.ko, {
-    fDue: '납부일', payUp: '다가오는 납부', payNone: '남은 납부가 없어요', payNoDate: '날짜 미정', payLate: (d) => `${d} 지남`, payToday: '오늘', payIn: (k) => `${k}일 남음`, paySum: (a, b) => `30일 안에 ${a} · 전체 남은 금액 ${b}`,
+    fDue: '납부일', dueUp: '다가오는 납부', dueNone: '남은 납부가 없어요', dueNoDate: '날짜 미정', dueLate: (d) => `${d} 지남`, dueToday: '오늘', dueIn: (k) => `${k}일 남음`, dueSum: (a, b) => `30일 안에 ${a} · 전체 남은 금액 ${b}`,
     ctPays: '납부 내역 (지출과 연결)', ctPaid: '낸 금액', ctLeft: '남은 금액', ctAddPay: '+ 납부 추가', ctPayName: (x) => `${x} 잔금`, ctDiff: (a, b) => `지출에 적은 합계는 ${a}, 계약 총액은 ${b}이에요.`, ctSignHint: '낸 금액이 있어요. 계약을 마쳤다면:', ctMarkSigned: '계약 완료로 바꾸기',
     lnExp: '금액 연결 (지출)', lnExpNone: '연결 안 함', lnExpNote: (x) => `지출 ‘${x}’ 금액과 연결됨`, verNew: '새 버전이 있어요 · 새로고침', gInviteOnly: '지금은 초대받은 분만 가입할 수 있어요. 받은 초대 코드를 넣어 주세요.'
   });
   Object.assign(L.en, {
-    fDue: 'Due date', payUp: 'Upcoming payments', payNone: 'Nothing left to pay', payNoDate: 'No date yet', payLate: (d) => `${d} · overdue`, payToday: 'Today', payIn: (k) => `in ${k} day${k === 1 ? '' : 's'}`, paySum: (a, b) => `${a} due within 30 days · ${b} left in total`,
+    fDue: 'Due date', dueUp: 'Upcoming payments', dueNone: 'Nothing left to pay', dueNoDate: 'No date yet', dueLate: (d) => `${d} · overdue`, dueToday: 'Today', dueIn: (k) => `in ${k} day${k === 1 ? '' : 's'}`, dueSum: (a, b) => `${a} due within 30 days · ${b} left in total`,
     ctPays: 'Payments (from Spending)', ctPaid: 'Paid so far', ctLeft: 'Left to pay', ctAddPay: '+ Add a payment', ctPayName: (x) => `${x} balance`, ctDiff: (a, b) => `Payments in Spending add up to ${a}; the contract total is ${b}.`, ctSignHint: 'A payment has been made. If the contract is done:', ctMarkSigned: 'Mark as signed',
     lnExp: 'Take the amount from Spending', lnExpNone: 'Not linked', lnExpNote: (x) => `Same amount as “${x}” in Spending`, verNew: 'New version · tap to reload', gInviteOnly: 'Sign-up is by invitation only right now. Enter the code you were given.'
   });
@@ -2372,7 +2372,7 @@ body.gated .wrap { visibility: hidden; }
 
   // ---------- spending & split ----------
   // ---------- payments: every payment is an expense; vendors and the dashboard read them from there ----------
-  const dayText = (d) => { const k = dayNum(d) - todayNum(); return k < 0 ? T('payLate')(fmtShort(dayNum(d))) : `${fmtShort(dayNum(d))} · ${k ? T('payIn')(k) : T('payToday')}`; };
+  const dayText = (d) => { const k = dayNum(d) - todayNum(); return k < 0 ? T('dueLate')(fmtShort(dayNum(d))) : `${fmtShort(dayNum(d))} · ${k ? T('dueIn')(k) : T('dueToday')}`; };
   const byDue = (a, b) => String(a.due || '9').localeCompare(String(b.due || '9'));
   const dueChip = (x) => x.due && x.status !== 'paid' ? el('span', { class: 'chip ' + (dayNum(x.due) < todayNum() ? 'bad' : dayNum(x.due) - todayNum() <= 30 ? 'warn' : ''), text: `${T('fDue')} ${dayText(x.due)}` }) : null;
   function payOf(link) {
@@ -2382,9 +2382,9 @@ body.gated .wrap { visibility: hidden; }
   }
   function renderPays() {
     const open = S.expenses.filter((x) => x.status !== 'paid').sort(byDue), all = (l) => l.reduce((a, x) => a + n(x.amount), 0), soon = open.filter((x) => x.due && dayNum(x.due) - todayNum() <= 30);
-    $('pay-sum').textContent = open.length ? T('paySum')(won(all(soon)), won(all(open))) : '';
-    $('pay-list').replaceChildren(...(open.length ? open.map((x) => { const k = x.due ? dayNum(x.due) - todayNum() : null, v = homeOf('e:' + x.id)[0] !== 'e' ? linkTarget(homeOf('e:' + x.id)).label : '';
-      return el('li', { class: k === null ? '' : k < 0 ? 'late' : k <= 30 ? 'soon' : '' }, el('span', { class: 'd', text: x.due ? dayText(x.due) : T('payNoDate') }), el('span', { class: 't' }, x.name, v && v !== x.name ? el('small', { text: v }) : null), el('span', { class: 'n', text: won(n(x.amount)) }), quickStatus(x, 'pay')); }) : [el('li', {}, el('span', { class: 't', text: T('payNone') }))]));
+    $('due-sum').textContent = open.length ? T('dueSum')(won(all(soon)), won(all(open))) : '';
+    $('due-list').replaceChildren(...(open.length ? open.map((x) => { const k = x.due ? dayNum(x.due) - todayNum() : null, v = homeOf('e:' + x.id)[0] !== 'e' ? linkTarget(homeOf('e:' + x.id)).label : '';
+      return el('li', { class: k === null ? '' : k < 0 ? 'late' : k <= 30 ? 'soon' : '' }, el('span', { class: 'd', text: x.due ? dayText(x.due) : T('dueNoDate') }), el('span', { class: 't' }, x.name, v && v !== x.name ? el('small', { text: v }) : null), el('span', { class: 'n', text: won(n(x.amount)) }), quickStatus(x, 'due')); }) : [el('li', {}, el('span', { class: 't', text: T('dueNone') }))]));
   }
   // One field of one expense, changed in the list. Looks the expense up by id, since a sync can replace the objects.
   function quickSet(id, key, v) {
@@ -2869,7 +2869,7 @@ body.gated .wrap { visibility: hidden; }
       wrap('ctTotal', money('total', showBal)), has ? wrap('ctPaid', el('output', { id: 'dt-paid', class: 'derived', text: won(pay.paid) })) : wrap('ctDeposit', money('deposit', showBal)), wrap(has ? 'ctLeft' : 'ctBalance', bal), pay.next ? null : wrap('ctDue', field('contract', 'due', 'date')), wrap('ctTerms', terms, true)));
     if (!ro && st.value === 'review' && pay.paid) { const sg = el('button', { type: 'button', id: 'dt-sign', text: T('ctMarkSigned') }); sg.addEventListener('click', () => { put('contract', 'status', 'signed'); drawDetail(); }); contract.append(el('div', { class: 'row-btns' }, el('span', { class: 'small', text: T('ctSignHint') }), sg)); }
     const total = n((x.contract || {}).total), sumPay = pay.paid + pay.left;
-    const pays = el('section', {}, el('h4', { text: T('ctPays') }), el('ul', { class: 'pay-list' }, pay.list.map((e) => {
+    const pays = el('section', {}, el('h4', { text: T('ctPays') }), el('ul', { class: 'due-list' }, pay.list.map((e) => {
       const d = el('input', { type: 'date', id: 'dt-due-' + e.id, 'aria-label': `${e.name} · ${T('fDue')}` }); d.value = e.due || ''; d.disabled = ro;
       d.addEventListener('change', () => { quickSet(e.id, 'due', d.value || undefined); });
       const b = quickStatus(e, 'dt', drawDetail); b.disabled = ro;
