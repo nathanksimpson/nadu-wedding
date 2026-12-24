@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS plan_history (
 CREATE INDEX IF NOT EXISTS plan_history_plan ON plan_history(plan_id, id);
 CREATE INDEX IF NOT EXISTS plan_history_key ON plan_history(plan_id, key, id);
 
--- Per-plan files (photos for the 스드메 catalog), base64 so backups stay plain SQL.
+-- Per-plan files (스드메 photos and documents; documents over 700 KB span several rows), base64 so backups stay plain SQL.
 CREATE TABLE IF NOT EXISTS plan_files (
   plan_id INTEGER NOT NULL,
   name TEXT NOT NULL,

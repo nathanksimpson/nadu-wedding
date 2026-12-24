@@ -34,7 +34,7 @@
       all: '전체', fMood: '무드', fTier: '가격', fReg: '지역', fStyle: '스타일', fShort: '후보만', fPop: '인기샵만', sort: '정렬', sortPrice: '가격 낮은 순', sortName: '이름 순',
       use: '조합에 넣기', inUse: '조합에 있음', shortAdd: '후보 담기', shortDel: '후보 빼기', pkg: '토탈', pkgLong: '토탈 (드레스·헤메 포함)', ask: '가격 상담', both: '촬영+본식', bon: '본식만', pop: '인기샵', artist: '유명 선생님',
       flagP: '추가금', noPhoto: '사진 없음', man: '만',
-      add: '업체 추가', edit: '수정', del: '삭제', delSure: '정말 삭제?', save: '저장', cancel: '취소', photo: '사진', photoPick: '사진 고르기', dzPhoto: '사진을 끌어다 놓거나 눌러서 고르세요', dzPhotoHint: 'JPG · PNG · WebP, 큰 사진은 자동으로 줄여요', dzPhotoBad: 'JPG, PNG, WebP 사진만 올릴 수 있어요', photoDel: '사진 빼기', uploading: '사진 올리는 중…', upFail: '사진을 올리지 못했어요',
+      add: '업체 추가', edit: '수정', archive: '보관', archived: '보관함', restore: '꺼내기', archDone: '보관함으로 옮겼어요', archBack: '다시 꺼냈어요', del: '삭제', delSure: '정말 삭제?', save: '저장', cancel: '취소', photo: '사진', photoPick: '사진 고르기', dzPhoto: '사진을 끌어다 놓거나 눌러서 고르세요', dzPhotoHint: 'JPG · PNG · WebP, 큰 사진은 자동으로 줄여요', dzPhotoBad: 'JPG, PNG, WebP 사진만 올릴 수 있어요', photoDel: '사진 빼기', uploading: '사진 올리는 중…', upFail: '사진을 올리지 못했어요',
       fKo: '이름 (한국어)', fEn: '이름 (영어)', fLo: '최저가 (만원)', fHi: '최고가 (만원)', fBlo: '본식만 최저 (만원)', fBhi: '본식만 최고 (만원)', fLabel: '가격 표기', fArtist: '대표 선생님', fLink: '링크', fLinkLabel: '링크 이름', fLineKo: '한 줄 소개 (한국어)', fLineEn: '한 줄 소개 (영어)', fNote: '짧은 메모', fTotal: '토탈 상품 (드레스·헤메 포함)', fFocus: '촬영 스타일', fPopular: '인기샵', fFlags: '촬영 가능',
       flagOpt: [['-', '모름'], ['O', '가능'], ['+', '추가금'], ['X', '없음']], needName: '이름을 적어주세요',
       emptyTitle: '아직 업체 목록이 없어요', emptyHelp: '‘업체 추가’로 직접 넣거나, 업체 목록 파일이 있다면 내보내기·가져오기 메뉴의 ‘파일 열기’로 불러오세요. 목록 파일은 지금 있는 업체를 지우지 않고 더하기만 해요.',
@@ -51,7 +51,7 @@
       all: 'All', fMood: 'Look', fTier: 'Price', fReg: 'Area', fStyle: 'Style', fShort: 'Shortlist only', fPop: 'Popular only', sort: 'Sort', sortPrice: 'Lowest price', sortName: 'Name',
       use: 'Use in combo', inUse: 'In combo', shortAdd: 'Shortlist', shortDel: 'Unshortlist', pkg: 'Package', pkgLong: 'Package (dress & makeup included)', ask: 'Price on request', both: 'Shoot + ceremony', bon: 'Ceremony only', pop: 'Popular', artist: 'Known artist',
       flagP: 'extra fee', noPhoto: 'No photo', man: '',
-      add: 'Add a listing', edit: 'Edit', del: 'Delete', delSure: 'Delete it?', save: 'Save', cancel: 'Cancel', photo: 'Photo', photoPick: 'Choose photo', dzPhoto: 'Drop a photo here, or click to choose one', dzPhotoHint: 'JPG · PNG · WebP, large photos are resized', dzPhotoBad: 'Only JPG, PNG or WebP photos', photoDel: 'Remove photo', uploading: 'Uploading photo…', upFail: 'Couldn’t upload the photo',
+      add: 'Add a listing', edit: 'Edit', archive: 'Archive', archived: 'Archived', restore: 'Bring back', archDone: 'Moved to the archive', archBack: 'Brought back', del: 'Delete', delSure: 'Delete it?', save: 'Save', cancel: 'Cancel', photo: 'Photo', photoPick: 'Choose photo', dzPhoto: 'Drop a photo here, or click to choose one', dzPhotoHint: 'JPG · PNG · WebP, large photos are resized', dzPhotoBad: 'Only JPG, PNG or WebP photos', photoDel: 'Remove photo', uploading: 'Uploading photo…', upFail: 'Couldn’t upload the photo',
       fKo: 'Name (Korean)', fEn: 'Name (English)', fLo: 'Lowest price (₩10k)', fHi: 'Highest price (₩10k)', fBlo: 'Ceremony only, lowest (₩10k)', fBhi: 'Ceremony only, highest (₩10k)', fLabel: 'Price as listed', fArtist: 'Known artist', fLink: 'Link', fLinkLabel: 'Link label', fLineKo: 'One-line note (Korean)', fLineEn: 'One-line note (English)', fNote: 'Short tag', fTotal: 'Package (dress & makeup included)', fFocus: 'Shooting style', fPopular: 'Popular', fFlags: 'Available scenes',
       flagOpt: [['-', 'Unknown'], ['O', 'Yes'], ['+', 'Extra fee'], ['X', 'No']], needName: 'Add a name',
       emptyTitle: 'No listings yet', emptyHelp: 'Add shops with “Add a listing”, or if you have a listings file, open it with “Open file” in the export/import menu. A listings file only adds cards; it never removes the ones you have.',
@@ -103,14 +103,21 @@
   function mergeCatalog(current, incoming) {
     const out = normCatalog(current), inc = normCatalog(incoming);
     let added = 0, updated = 0;
+    const keep = (o) => Object.fromEntries(['archived', 'contact', 'contract'].filter((f) => o[f]).map((f) => [f, o[f]]));
     CATS.forEach((k) => {
       out[k] = out[k].slice();
       inc[k].forEach((x) => {
         const i = out[k].findIndex((y) => y.id === x.id);
-        if (i >= 0) { out[k][i] = x; updated++; } else { out[k].push(x); added++; }
+        if (i >= 0) { out[k][i] = { ...keep(out[k][i]), ...x }; updated++; } // our own archive mark, contact and contract survive else { out[k].push(x); added++; }
       });
     });
     return { catalog: out, added, updated };
+  }
+  // Take a listing out of the saved combo and shortlist (used when it is archived from the details window).
+  function unpick(p, id) {
+    if (p.studio === id) { p.studio = ''; p.price = 0; }
+    p.short = (p.short || []).filter((y) => y !== id);
+    ['dress', 'tux', 'makeup', 'hair'].forEach((s) => { if (p[s] && p[s].id === id) p[s] = { id: '', name: '', price: 0 }; });
   }
   function normPicks(p, cat) {
     p = p && typeof p === 'object' ? p : {};
@@ -126,12 +133,16 @@
   let F = Object.assign({ tk: '', tt: '', cat: 'studios', mood: '', tier: '', reg: '', short: false, sort: 'price', mm: '', mt: '', dt: '', dg: '', ht: '', hp: false }, lsGet('nadu-sdm-filters', {}));
   let editing = null; // { cat, item } while the add/edit form is open
   let busy = '';
+  let archOpen = false;
 
   function render(host, ctx) {
     if (!host) return;
     injectCss();
     const L = STR[ctx.lang === 'en' ? 'en' : 'ko'], lang = ctx.lang === 'en' ? 'en' : 'ko';
-    const cat = normCatalog(ctx.catalog), P = normPicks(ctx.picks, cat), W = !!ctx.writable;
+    // full: every saved card. cat: only the active ones, which is all the page shows, counts and picks from.
+    const full = normCatalog(ctx.catalog), cat = {};
+    CATS.forEach((c) => { cat[c] = full[c].filter((x) => !x.archived); });
+    const P = normPicks(ctx.picks, cat), W = !!ctx.writable;
     const byId = (k, id) => cat[k].find((x) => x.id === id);
     const nm = (x) => (lang === 'en' && x.en ? x.en : x.ko) || x.en || '';
     const setP = (np) => ctx.setPicks(np);
@@ -165,6 +176,13 @@
       if (k === 'studios') setP({ ...P, studio: id, price: 0, short: P.short.includes(id) ? P.short : [...P.short, id] });
       else setP({ ...P, [SLOT_OF[k]]: { id, name: x.ko || x.en, price: Math.round(num(x.lo) * 10000) } });
     };
+    // Archiving keeps the card (and its photo and files) but takes it out of the combo, shortlist and lists.
+    const patchItem = (k, id, fn) => setC({ ...full, [k]: full[k].map((y) => y.id === id ? fn({ ...y }) : y) });
+    const archive = (k, id) => {
+      if (k === 'studios' && (P.studio === id || P.short.includes(id))) setP({ ...P, studio: P.studio === id ? '' : P.studio, price: P.studio === id ? 0 : P.price, short: P.short.filter((y) => y !== id) });
+      else if (k !== 'studios' && P[SLOT_OF[k]].id === id) setP({ ...P, [SLOT_OF[k]]: { id: '', name: '', price: 0 } });
+      patchItem(k, id, (y) => { y.archived = new Date().toISOString(); return y; }); ctx.toast(L.archDone);
+    };
     const toggleShort = (id) => { if (!W) return; setP({ ...P, short: P.short.includes(id) ? P.short.filter((y) => y !== id) : [...P.short, id] }); };
 
     host.innerHTML = '';
@@ -181,7 +199,7 @@
       h('label', { class: 'sdm-field' }, h('span', { text: L.budget }), bIn,
         h('span', { class: 'sdm-hint', text: P.budget ? L.budgetHint : budgetLine ? L.budgetFrom(won(lang, budgetLine)) : L.budgetDefault }))));
 
-    const empty = CATS.every((k) => !cat[k].length);
+    const empty = CATS.every((k) => !full[k].length);
     if (empty && !editing) {
       root.append(h('div', { class: 'sdm-empty' }, h('h3', { text: L.emptyTitle }), h('p', { text: L.emptyHelp }),
         W ? h('button', { type: 'button', class: 'sdm-btn', text: L.add, onclick: () => { editing = { cat: F.cat, item: null }; ctx.rerender(); } }) : null));
@@ -343,8 +361,10 @@
       const btns = h('div', { class: 'sdm-cardbtns' });
       if (W) {
         btns.append(h('button', { type: 'button', class: 'sdm-del', text: L.edit, onclick: () => { editing = { cat: k, item: x }; ctx.rerender(); setTimeout(() => document.getElementById('sdm-form')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 0); } }));
+        btns.append(h('button', { type: 'button', class: 'sdm-del', text: L.archive, onclick: () => archive(k, x.id) }));
         btns.append(h('button', { type: 'button', class: 'sdm-btn sm' + (x.id === curId ? '' : ' ghost'), text: x.id === curId ? L.inUse : L.use, onclick: () => useItem(k, x.id) }));
       }
+      const clip = ctx.clip && ctx.clip(x.id); if (clip) bd.append(h('div', { class: 'vsub sdm-clip' }, clip));
       ft.append(btns); bd.append(ft); card.append(bd);
       drag(card, k, x.id);
       grid.append(card);
@@ -355,7 +375,22 @@
         W ? h('button', { type: 'button', class: 'sdm-btn sm', style: 'margin-left:auto', text: L.add, onclick: () => { editing = { cat: k, item: null }; ctx.rerender(); } }) : null),
       seg);
     if (editing && W) browse.append(form(editing.cat, editing.item));
-    browse.append(filters, grid, h('p', { class: 'sdm-credit', text: L.source }));
+    // ---------- archive ----------
+    const put = full[k].filter((x) => x.archived).sort((a, b) => (a.archived < b.archived ? 1 : -1));
+    const arch = h('div', { class: 'arch' });
+    if (put.length) {
+      arch.append(h('button', { type: 'button', class: 'chipbtn', id: 'sdm-arch-btn', 'aria-expanded': String(archOpen), onclick: () => { archOpen = !archOpen; ctx.rerender(); document.getElementById('sdm-arch-btn')?.focus({ preventScroll: true }); } }, L.archived, h('span', { class: 'n', text: String(put.length) })));
+      if (archOpen) arch.append(h('div', { class: 'arch-list' }, ...put.map((x) => {
+        const del = h('button', { type: 'button', class: 'sdm-del', text: L.del });
+        del.addEventListener('click', () => {
+          if (!del.classList.contains('arm')) { del.classList.add('arm'); del.textContent = L.delSure; setTimeout(() => { del.classList.remove('arm'); del.textContent = L.del; }, 3000); return; }
+          setC({ ...full, [k]: full[k].filter((y) => y.id !== x.id) });
+        });
+        return h('div', { class: 'arch-item', 'data-arch': x.id }, h('div', { class: 'sdm-archname' }, h('span', { text: nm(x) + ' ' }), h('b', { text: priceTxt(x) }), ctx.files ? ctx.files(x.id) : null),
+          W ? h('button', { type: 'button', text: L.restore, onclick: () => { patchItem(k, x.id, (y) => { delete y.archived; return y; }); ctx.toast(L.archBack); } }) : null, W ? del : null);
+      })));
+    }
+    browse.append(filters, grid, arch, h('p', { class: 'sdm-credit', text: L.source }));
     root.append(browse);
 
     // ---------- add / edit form ----------
@@ -416,25 +451,17 @@
         f.append(h('div', { class: 'sdm-lab wide' }, h('span', { text: L.photo }), row));
         if (window.NaduDrop) window.NaduDrop(file, { text: L.dzPhoto, hint: L.dzPhotoHint, icon: '🖼', onReject: () => ctx.toast(L.dzPhotoBad) });
       }
-      const delB = item ? h('button', { type: 'button', class: 'sdm-del', text: L.del }) : null;
-      if (delB) delB.addEventListener('click', () => {
-        if (!delB.classList.contains('arm')) { delB.classList.add('arm'); delB.textContent = L.delSure; setTimeout(() => { delB.classList.remove('arm'); delB.textContent = L.del; }, 3000); return; }
-        const nc = { ...cat, [fk]: cat[fk].filter((y) => y.id !== item.id) };
-        editing = null; setC(nc);
-        if (fk === 'studios' && (P.studio === item.id || P.short.includes(item.id))) setP({ ...P, studio: P.studio === item.id ? '' : P.studio, short: P.short.filter((y) => y !== item.id) });
-        else if (fk !== 'studios' && P[SLOT_OF[fk]].id === item.id) setP({ ...P, [SLOT_OF[fk]]: { ...P[SLOT_OF[fk]], id: '' } });
-      });
       f.append(h('div', { class: 'sdm-formacts wide' }, h('button', { type: 'submit', class: 'sdm-btn', text: L.save }),
-        h('button', { type: 'button', class: 'sdm-btn ghost', text: L.cancel, onclick: () => { editing = null; ctx.rerender(); } }), delB));
+        h('button', { type: 'button', class: 'sdm-btn ghost', text: L.cancel, onclick: () => { editing = null; ctx.rerender(); } })));
       f.addEventListener('submit', (e) => {
         e.preventDefault();
         if (busy) { ctx.toast(busy); return; }
         x.ko = String(x.ko || '').trim(); x.en = String(x.en || '').trim();
         if (!x.ko && !x.en) { ctx.toast(L.needName); return; }
         x.lo = num(x.lo); x.hi = num(x.hi) || x.lo; if (x.blo != null) { x.blo = num(x.blo); x.bhi = num(x.bhi) || x.blo; }
-        const list2 = cat[fk].slice(), i = list2.findIndex((y) => y.id === x.id);
+        const list2 = full[fk].slice(), i = list2.findIndex((y) => y.id === x.id);
         if (i >= 0) list2[i] = x; else list2.push(x);
-        editing = null; setC({ ...cat, [fk]: list2 });
+        editing = null; setC({ ...full, [fk]: list2 });
       });
       return f;
     }
@@ -469,6 +496,7 @@
 .sdm-btn.sm{padding:3px 10px;font-size:12.5px}
 .sdm-del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12.5px;padding:3px 6px;border-radius:4px}
 .sdm-del:hover,.sdm-del.arm{color:var(--bad)}.sdm-del.arm{background:var(--bad-soft)}
+.sdm-archname{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}.sdm-clip .clip{margin-left:0}
 .sdm-combo{display:grid;grid-template-columns:1.2fr repeat(4,minmax(0,1fr));gap:12px}
 .sdm-slot{background:var(--surface);border:1.5px dashed var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;transition:border-color .15s,background .15s}
 .sdm-slot.filled{border-style:solid}
@@ -556,5 +584,5 @@ body.readonly .sdm .sdm-btn,body.readonly .sdm .sdm-del{display:none}
     document.head.append(s);
   }
 
-  window.NaduSdm = { render, normCatalog, normPicks, emptyPicks, listingsOf, mergeCatalog };
+  window.NaduSdm = { unpick, render, normCatalog, normPicks, emptyPicks, listingsOf, mergeCatalog };
 })();

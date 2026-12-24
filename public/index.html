@@ -197,6 +197,7 @@ tr.picked td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .card.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .card-head { display: flex; gap: 6px; align-items: center; }
+.card-head > button { flex: none; white-space: nowrap; }
 .card-head input.title { font-family: var(--display); font-weight: 700; font-size: 17px; background: transparent; border-color: transparent; padding: 2px 4px; }
 .card-head input.title:hover, .card-head input.title:focus { border-color: var(--line); background: var(--bg); }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: 8px; }
@@ -331,6 +332,41 @@ form.entry.editing { border-color: var(--accent); }
 form.entry .split-f.hide { display: none; }
 form.entry .note { grid-column: 1 / -1; font-size: 14px; }
 form.entry .note.bad b { color: var(--bad, #c0392b); }
+/* documents */
+.doc-filters { display: flex; flex-direction: column; gap: 10px; }
+.chiprow { display: flex; gap: 6px; flex-wrap: wrap; }
+.doc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 10px; }
+.doc-group { grid-column: 1 / -1; margin: 10px 0 0; font-size: 14px; overflow-wrap: anywhere; } .doc-group .n { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.doc-card { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.doc-ic { font-size: 26px; line-height: 1; padding-top: 2px; }
+.doc-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.doc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.doc-title { overflow-wrap: anywhere; }
+.doc-link { color: var(--ink); overflow-wrap: anywhere; }
+.doc-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+.doc-acts a.btn { display: inline-flex; align-items: center; text-decoration: none; border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; font-size: 13px; color: var(--ink); background: var(--surface); }
+.doc-acts a.btn:hover { border-color: var(--accent); }
+.chip.k-receipt { background: var(--good-soft); color: var(--good); } .chip.k-contract { background: var(--accent-soft); color: var(--accent); } .chip.k-quote { background: var(--gold-soft); color: var(--gold); }
+.doc-edit { grid-column: 1 / -1; }
+.doc-empty { grid-column: 1 / -1; padding: 18px; text-align: center; }
+.chipbtn.clip { padding: 1px 8px; font-size: 12px; margin-left: 6px; white-space: nowrap; }
+/* details window: contact, contract, files */
+dialog.detail { width: min(720px, calc(100vw - 20px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
+dialog.detail::backdrop { background: rgb(0 0 0 / .45); }
+.dt-head { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; align-items: center; padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--line); } .dt-head h3 { flex: 1; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.dt-body { display: flex; flex-direction: column; gap: 20px; padding: 16px; } .dt-body section { display: flex; flex-direction: column; gap: 10px; margin: 0; } .dt-body h4 { margin: 0; font-size: 14px; }
+.dt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .dt-grid .wide { grid-column: 1 / -1; } .dt-grid :is(input, select, textarea) { width: 100%; min-width: 0; }
+.dt-links { display: flex; flex-wrap: wrap; gap: 6px; } .dt-links:empty { display: none; }
+.dt-file { display: grid; grid-template-columns: minmax(0, 1fr) 8rem auto auto; gap: 6px; align-items: center; }
+@media (max-width: 560px) { .dt-file { grid-template-columns: minmax(0, 1fr) auto auto; padding-bottom: 8px; border-bottom: 1px solid var(--line); } .dt-file input { grid-column: 1 / -1; } }
+@media (pointer: coarse) { dialog.detail :is(input, select, button, .att-file) { min-height: 40px; } }
+.vsub { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 4px; align-items: center; font-size: 12px; } .vsub .clip { margin-left: 0; } .vsub a { color: var(--muted); }
+/* files on a card */
+.att { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.att-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .att-list .clip { margin-left: 0; min-height: 32px; }
+.att-file { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 32px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); color: var(--ink); font-size: 13px; text-decoration: none; }
+.att-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .att-file:hover { border-color: var(--accent); }
+@media (pointer: coarse) { .att-file, .att-list .clip, .chipbtn.clip { min-height: 40px; } .doc-acts > * { min-height: 40px; } }
 .searchrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .searchrow input { flex: 1 1 200px; width: auto; }
 .searchrow select { width: auto; }
@@ -621,6 +657,16 @@ body.gated .wrap { visibility: hidden; }
       <div id="vendor-form-host"></div>
       <div class="panel scroll"><table id="vendor-table"></table></div>
       <div class="arch" id="vendor-arch"></div>
+    </section>
+  </div>
+
+  <div class="tabpanel app" data-panel="docs">
+    <section id="docs" class="app">
+      <div class="sec-head"><h2 data-t="docTitle"></h2><span class="small" id="doc-usage"></span></div>
+      <p class="small" data-t="docHint" style="margin:0"></p>
+      <div id="doc-filters" class="doc-filters"></div>
+      <div id="doc-upload"></div>
+      <div id="doc-list" class="doc-list"></div>
     </section>
   </div>
 
@@ -1007,7 +1053,7 @@ body.gated .wrap { visibility: hidden; }
     return b;
   }
   // The "Archived (n)" button and list under a section. rows(x): [label, amount] pairs, total(x): the figure to show.
-  function archiveBox(hostId, key, list, { name, rows, total, redraw, remove }) {
+  function archiveBox(hostId, key, list, { name, rows, total, redraw, remove, link }) {
     const host = $(hostId); host.innerHTML = '';
     const put = (list || []).filter((x) => x.archived).sort((a, b) => (a.archived < b.archived ? 1 : -1)); if (!put.length) return;
     const open = openSet.has(key), btn = el('button', { type: 'button', class: 'chipbtn', id: hostId + '-btn', 'aria-expanded': String(open) }, T('archived'), el('span', { class: 'n', text: String(put.length) }));
@@ -1019,9 +1065,15 @@ body.gated .wrap { visibility: hidden; }
       return el('div', { class: 'arch-item', 'data-arch': x.id },
         el('details', {}, el('summary', {}, name(x), ' ', el('b', { text: kr(total(x)) })),
           el('table', {}, el('tbody', {}, rows(x).map(([k, v]) => el('tr', {}, el('td', { class: 'l', text: k }), el('td', { class: 'n', text: won(v) }))))),
-          (x.notes || x.memo) ? el('p', { class: 'small', text: x.notes || x.memo }) : null),
-        el('span', { class: 'small', text: T('archOn')(new Date(x.archived).toLocaleDateString(S.lang === 'en' ? 'en-CA' : 'ko-KR')) }), back, delBtn('Delete', () => remove(x)));
+          (x.notes || x.memo) ? el('p', { class: 'small', text: x.notes || x.memo }) : null, contactRow(x), fileLinks(link + x.id)),
+        el('span', { class: 'small', text: T('archOn')(new Date(x.archived).toLocaleDateString(S.lang === 'en' ? 'en-CA' : 'ko-KR')) }), detailBtn(link + x.id), back, delBtn('Delete', () => remove(x)));
     })));
+  }
+
+  // One line of contact and contract facts, for archived quotes.
+  function contactRow(x) {
+    const c = x.contact || {}, k = x.contract || {}, text = [c.person, c.phone, c.email, c.kakao, k.status && T('ctStates')[k.status], n(k.total) ? `${T('ctTotal')} ${won(n(k.total))}` : ''].filter(Boolean).join(' · ');
+    return text ? el('p', { class: 'small', text }) : null;
   }
 
   // ---------- model ----------
@@ -1275,7 +1327,7 @@ body.gated .wrap { visibility: hidden; }
   function renderVenues() {
     const wrap = $('venue-cards'); wrap.innerHTML = '';
     const food = (v) => billedOf(v) * n(v.food);
-    archiveBox('venue-arch', 'a:venues', S.venues, { name: nm, redraw: renderVenues, total: (v) => itemsTotal(v) + food(v),
+    archiveBox('venue-arch', 'a:venues', S.venues, { link: 'h:', name: nm, redraw: renderVenues, total: (v) => itemsTotal(v) + food(v),
       rows: (v) => [...costRows(v), [`${T('fMeals')} (${billedOf(v)} × ${comma(n(v.food))})`, food(v)]],
       remove: (v) => { S.venues = S.venues.filter((y) => y !== v); save(); renderVenues(); compute(); } });
     S.venues.forEach((v, idx) => {
@@ -1284,7 +1336,7 @@ body.gated .wrap { visibility: hidden; }
       const addLine = el('button', { type: 'button', text: T('addFee') });
       addLine.addEventListener('click', () => { const nl = line('', '', 0); v.lines.push(nl); save(); renderVenues(); compute(); document.getElementById(`v-${v.id}-l-${nl.id}-t-${S.lang}`)?.focus(); });
       const dup = el('button', { type: 'button', text: T('duplicate') });
-      dup.addEventListener('click', () => { const c = JSON.parse(JSON.stringify(v)); c.id = uid(); c.ko = (v.ko || v.en) + T('copySuffix'); c.en = (v.en || v.ko) + T('copySuffix'); freshIds(c); S.venues.splice(idx + 1, 0, c); save(); renderVenues(); compute(); });
+      dup.addEventListener('click', () => { const c = JSON.parse(JSON.stringify(v)); c.id = uid(); delete c.contract; c.ko = (v.ko || v.en) + T('copySuffix'); c.en = (v.en || v.ko) + T('copySuffix'); freshIds(c); S.venues.splice(idx + 1, 0, c); save(); renderVenues(); compute(); });
       const pick = el('button', { type: 'button', text: T('showFlow') });
       pick.addEventListener('click', () => { S.selectedVenue = v.id; save(); compute(); $('walk-sec').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       const inc = el('input', { id: `v-${v.id}-inc`, type: 'checkbox' }); inc.checked = v.include !== false;
@@ -1293,7 +1345,7 @@ body.gated .wrap { visibility: hidden; }
       wrap.append(card);
       card.append(
         el('div', { class: 'card-head' }, grip(card, (ids) => { reorder(S.venues, ids); save(); renderVenues(); compute(); }, { cards: true }), foldBtn('v:' + v.id, card), langInput(`v-${v.id}-name`, v, { class: 'title', 'aria-label': T('colVenue') }), el('span', { class: 'fold-sum', 'data-sum': 'v:' + v.id }),
-          delBtn('Delete option', () => { S.venues = S.venues.filter((y) => y !== v); save(); renderVenues(); compute(); })),
+          archiveBtn(v, `v-${v.id}-arch`, renderVenues)),
         packageBar(v, `v-${v.id}-l`, renderVenues),
         el('div', { class: 'grid3' },
           el('label', { class: 'f', for: `v-${v.id}-food` }, T('mealPer'), moneyInput(`v-${v.id}-food`, () => v.food, (x) => v.food = x)),
@@ -1302,7 +1354,8 @@ body.gated .wrap { visibility: hidden; }
           el('label', { class: 'f', for: `v-${v.id}-cmax` }, T('capMax'), numInput(`v-${v.id}-cmax`, () => v.capMax, (x) => v.capMax = x, { min: 0, placeholder: T('noLimit') }))),
         el('div', { class: 'small' }, T('fixedFees')), lines,
         el('label', { class: 'f', for: `v-${v.id}-notes` }, T('notes'), textInput(`v-${v.id}-notes`, () => v.notes, (x) => v.notes = x)),
-        el('div', { class: 'row-btns' }, addLine, dup, pick, archiveBtn(v, `v-${v.id}-arch`, renderVenues), el('label', { class: 'check', for: inc.id }, inc, T('include'))),
+        attachBox('h:' + v.id, `v-${v.id}`, () => { renderVenues(); compute(); }),
+        el('div', { class: 'row-btns' }, addLine, dup, pick, el('label', { class: 'check', for: inc.id }, inc, T('include'))),
         el('div', { class: 'card-foot', id: `v-${v.id}-foot` }));
     });
   }
@@ -1319,7 +1372,7 @@ body.gated .wrap { visibility: hidden; }
   }
   function renderCars() {
     const wrap = $('car-cards'); wrap.innerHTML = '';
-    archiveBox('car-arch', 'a:cars', S.cars, { name: nm, redraw: renderCars, total: (c) => itemsTotal(c), rows: costRows,
+    archiveBox('car-arch', 'a:cars', S.cars, { link: 'c:', name: nm, redraw: renderCars, total: (c) => itemsTotal(c), rows: costRows,
       remove: (c) => { S.cars = S.cars.filter((y) => y !== c); save(); renderCars(); compute(); } });
     const none = el('input', { type: 'radio', name: 'car-pick', id: 'car-none' }); none.checked = !active(S.cars).some((c) => c.id === S.carPlan.selected);
     none.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { selected: '' }); save(); compute(); });
@@ -1331,18 +1384,19 @@ body.gated .wrap { visibility: hidden; }
       const addLine = el('button', { type: 'button', text: T('addFee') });
       addLine.addEventListener('click', () => { const nl = line('', '', 0); c.lines.push(nl); save(); renderCars(); compute(); document.getElementById(`car-${c.id}-l-${nl.id}-t-${S.lang}`)?.focus(); });
       const dup = el('button', { type: 'button', text: T('duplicate') });
-      dup.addEventListener('click', () => { const d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ko = (c.ko || c.en) + T('copySuffix'); d.en = (c.en || c.ko) + T('copySuffix'); freshIds(d); S.cars.splice(idx + 1, 0, d); save(); renderCars(); compute(); });
+      dup.addEventListener('click', () => { const d = JSON.parse(JSON.stringify(c)); d.id = uid(); delete d.contract; d.ko = (c.ko || c.en) + T('copySuffix'); d.en = (c.en || c.ko) + T('copySuffix'); freshIds(d); S.cars.splice(idx + 1, 0, d); save(); renderCars(); compute(); });
       const use = el('input', { type: 'radio', name: 'car-pick', id: `car-${c.id}-use` }); use.checked = S.carPlan.selected === c.id;
       use.addEventListener('change', () => { S.carPlan = Object.assign({}, S.carPlan, { selected: c.id }); save(); compute(); });
       const card = el('article', { class: 'card', 'data-carid': c.id, 'data-sort': c.id });
       wrap.append(card);
       card.append(
         el('div', { class: 'card-head' }, grip(card, (ids) => { reorder(S.cars, ids); save(); renderCars(); compute(); }, { cards: true }), foldBtn('car:' + c.id, card), langInput(`car-${c.id}-name`, c, { class: 'title', 'aria-label': T('carStat') }), el('span', { class: 'fold-sum', 'data-sum': 'car:' + c.id }),
-          delBtn('Delete option', () => { S.cars = S.cars.filter((y) => y !== c); if (S.carPlan.selected === c.id) S.carPlan = Object.assign({}, S.carPlan, { selected: '' }); save(); renderCars(); compute(); })),
+          archiveBtn(c, `car-${c.id}-arch`, renderCars)),
         packageBar(c, `car-${c.id}-l`, renderCars),
         lines,
         el('label', { class: 'f', for: `car-${c.id}-notes` }, T('notes'), textInput(`car-${c.id}-notes`, () => c.notes, (x) => c.notes = x)),
-        el('div', { class: 'row-btns' }, addLine, dup, archiveBtn(c, `car-${c.id}-arch`, renderCars), el('label', { class: 'check', for: use.id }, use, T('carUse'))),
+        attachBox('c:' + c.id, `car-${c.id}`, () => { renderCars(); compute(); }),
+        el('div', { class: 'row-btns' }, addLine, dup, el('label', { class: 'check', for: use.id }, use, T('carUse'))),
         el('div', { class: 'card-foot' }, el('span'), el('span', {}, T('total') + ' ', el('b', { id: `car-${c.id}-total` }))));
     });
   }
@@ -1681,10 +1735,10 @@ body.gated .wrap { visibility: hidden; }
   }
   function loadVenues(list) {
     let added = 0, updated = 0;
-    list.forEach((v) => { const i = S.venues.findIndex((x) => x.id === v.id); if (i < 0) { S.venues.push(v); added++; } else { S.venues[i] = v; updated++; } });
+    list.forEach((v) => { const i = S.venues.findIndex((x) => x.id === v.id); if (i < 0) { S.venues.push(v); added++; } else { const { contact, contract } = S.venues[i]; S.venues[i] = { ...(contact && { contact }), ...(contract && { contract }), ...v }; updated++; } });
     Sync.importing = true; save(); renderAll(); toast(T('venuesAdded')(added, updated));
   }
-  function load(obj) { const vs = venuesOnly(obj); if (vs) { loadVenues(vs); return; } const cat = window.NaduSdm.listingsOf(obj); if (cat) { loadListings(cat, obj.files || (obj.data && obj.data.files)); return; } const files = obj && obj.files; if (obj && obj.app === 'nadu-wedding' && obj.data) obj = Object.assign({}, S, obj.data); if (files && Sync.plan && Sync.plan.writable) loadFiles(files); if (!valid(obj)) { toast(T('badJson')); return; } const keepPrefs = {}; PREFS.forEach((k) => { keepPrefs[k] = S[k]; }); S = Object.assign(obj, keepPrefs); Sync.importing = true; ensureShape(); save(); renderAll(); toast(T('loaded')); }
+  function load(obj) { const vs = venuesOnly(obj); if (vs) { loadVenues(vs); return; } const cat = window.NaduSdm.listingsOf(obj); if (cat) { loadListings(cat, obj.files || (obj.data && obj.data.files)); return; } const files = obj && obj.files; if (obj && obj.app === 'nadu-wedding' && obj.data) obj = Object.assign({}, S, obj.data); if (files && Sync.plan && Sync.plan.writable) loadFiles(files); if (!valid(obj)) { toast(T('badJson')); return; } if (!Array.isArray(obj.documents)) obj.documents = S.documents; const keepPrefs = {}; PREFS.forEach((k) => { keepPrefs[k] = S[k]; }); S = Object.assign(obj, keepPrefs); Sync.importing = true; ensureShape(); save(); renderAll(); toast(T('loaded')); }
   $('io-load').addEventListener('click', () => { try { load(JSON.parse($('io-text').value)); } catch (e) { toast(T('readFail')); } });
   window.NaduDrop($('io-file'), { textKey: 'dzJson', hintKey: 'dzJsonHint', icon: '⇪' });
   $('io-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { load(JSON.parse(r.result)); } catch (er) { toast(T('fileFail')); } }; r.readAsText(f); e.target.value = ''; });
@@ -1827,14 +1881,50 @@ body.gated .wrap { visibility: hidden; }
     repPrep: 'Preparation', repSpend: 'Spending & split', repPeople: 'Guests & gift money'
   });
 
+  Object.assign(L.ko, {
+    tDocs: '서류함', docTitle: '서류함 (견적서·계약서·영수증)', docHint: '견적서, 계약서, 영수증을 한곳에 모아두고 업체나 예식장에 연결하세요. 이 플랜의 모든 멤버(보기 전용 포함)가 열어볼 수 있어요. 주민등록번호가 보이는 서류(신분증, 등본, 가족관계증명서)는 올리지 마세요.',
+    dzDoc: '서류를 여기에 놓거나 눌러서 고르세요', dzDocHint: 'PDF, 사진, 한글·워드·엑셀 · 파일당 5MB까지 · 여러 개 한 번에 가능', dzDocFor: (x) => `‘${x}’에 붙일 파일을 놓거나 눌러서 고르세요`,
+    attach: '파일 첨부 (견적서·계약서 등)', attachShort: '첨부', files: '파일',
+    docReceipt: '영수증', docContract: '계약서', docQuote: '견적서', docOther: '기타', docAll: '전체',
+    docSearch: '제목, 메모, 업체로 찾기', docCatAll: '모든 카테고리', docNoCat: '카테고리 없음', docClearLink: '연결 필터 지우기',
+    docGroup: '묶어 보기', docGroups: { '': '묶지 않기', link: '연결된 항목별', cat: '카테고리별', kind: '종류별' },
+    fDocTitle: '제목', fDocKind: '종류', fDocDate: '날짜', fDocLink: '연결된 항목', docNoLink: '연결 안 함', docLinkExp: '지출', docLinkVendor: '업체', docLinkHall: '예식장', docLinkCar: '자동차', docLinkSdm: '스드메',
+    docOpen: '열기', docDownload: '내려받기', docEmpty: '아직 서류가 없어요. 위에 견적서나 계약서를 놓아보세요', docEmptyFilter: '조건에 맞는 서류가 없어요',
+    docUploading: (i, k) => `올리는 중 ${i}/${k}`, docUploaded: (k) => `서류 ${k}개를 올렸어요`, docTooBig: (f) => `${f}: 5MB보다 커요`, docBadType: (f) => `${f}: 이 형식은 올릴 수 없어요`,
+    docFull: '이 플랜의 저장 공간(40MB)이 가득 찼어요', docFail: '올리지 못했어요. 다시 해주세요', docDelFail: '파일을 지우지 못했어요. 다시 해주세요', docUsage: (u, m) => `${u} / ${m} 사용 (사진 포함)`, docCount: (k) => `서류 ${k}개`
+  });
+  Object.assign(L.en, {
+    tDocs: 'Documents', docTitle: 'Documents (quotes, contracts, receipts)', docHint: 'Keep quotes, contracts and receipts in one place and link each to its vendor or venue. Everyone in this plan can open them, including view-only members. Don’t upload documents showing resident registration numbers (ID cards, 등본, family relation certificates).',
+    dzDoc: 'Drop documents here or click to choose', dzDocHint: 'PDF, photos, HWP, Word, Excel · up to 5 MB each · several at once', dzDocFor: (x) => `Drop files for “${x}” here or click to choose`,
+    attach: 'Attach files (quote, contract …)', attachShort: 'Attach', files: 'Files',
+    docReceipt: 'Receipt', docContract: 'Contract', docQuote: 'Quote', docOther: 'Other', docAll: 'All',
+    docSearch: 'Search title, note or vendor', docCatAll: 'All categories', docNoCat: 'No category', docClearLink: 'Clear linked-item filter',
+    docGroup: 'Group by', docGroups: { '': 'No grouping', link: 'By linked item', cat: 'By category', kind: 'By type' },
+    fDocTitle: 'Title', fDocKind: 'Type', fDocDate: 'Date', fDocLink: 'Linked to', docNoLink: 'Not linked', docLinkExp: 'Expense', docLinkVendor: 'Vendor', docLinkHall: 'Venue', docLinkCar: 'Car', docLinkSdm: 'Studio & dress',
+    docOpen: 'Open', docDownload: 'Download', docEmpty: 'No documents yet. Drop a quote or contract above', docEmptyFilter: 'No documents match these filters',
+    docUploading: (i, k) => `Uploading ${i} of ${k}`, docUploaded: (k) => `${k} document${k === 1 ? '' : 's'} uploaded`, docTooBig: (f) => `${f}: larger than 5 MB`, docBadType: (f) => `${f}: this file type can’t be uploaded`,
+    docFull: 'This plan’s storage (40 MB) is full', docFail: 'Upload failed. Please try again', docDelFail: 'Couldn’t delete the file. Please try again', docUsage: (u, m) => `${u} of ${m} used (photos included)`, docCount: (k) => `${k} document${k === 1 ? '' : 's'}`
+  });
+
+  Object.assign(L.ko, {
+    details: '연락처·계약', dtContact: '연락처', dtContract: '계약', dtFiles: '계약서·견적서·파일', dtDone: '완료',
+    cPerson: '담당자', cPhone: '전화번호', cEmail: '이메일', cKakao: '카카오톡 ID·채널', cSite: '웹사이트·인스타그램', cAddr: '주소', cCall: '전화', cMail: '메일', cOpenSite: '사이트 열기',
+    ctStatus: '계약 상태', ctStates: { '': '계약 전', review: '계약서 검토 중', signed: '계약 완료', cancelled: '취소됨' }, ctSigned: '계약일', ctTotal: '계약 총액', ctDeposit: '낸 계약금', ctBalance: '잔금', ctDue: '잔금 납부일', ctTerms: '중요 조건 (취소·환불, 포함 사항, 추가금 등)', ctDueOn: (d) => `잔금 ${d}`
+  });
+  Object.assign(L.en, {
+    details: 'Contact & contract', dtContact: 'Contact', dtContract: 'Contract', dtFiles: 'Contracts, quotes & files', dtDone: 'Done',
+    cPerson: 'Contact person', cPhone: 'Phone', cEmail: 'Email', cKakao: 'KakaoTalk ID or channel', cSite: 'Website or Instagram', cAddr: 'Address', cCall: 'Call', cMail: 'Email', cOpenSite: 'Open site',
+    ctStatus: 'Contract status', ctStates: { '': 'No contract yet', review: 'Reviewing contract', signed: 'Signed', cancelled: 'Cancelled' }, ctSigned: 'Date signed', ctTotal: 'Contract total', ctDeposit: 'Deposit paid', ctBalance: 'Balance left', ctDue: 'Balance due', ctTerms: 'Key terms (cancellation, refunds, what’s included, extra fees …)', ctDueOn: (d) => `Balance due ${d}`
+  });
+
   function ensurePrep() {
     S.wedding = S.wedding || ''; S.checks = S.checks || {}; S.tasks = S.tasks || [];
     S.expenses = S.expenses || []; S.split = S.split || { g: 25, b: 25, gp: 25, bp: 25 };
-    S.guests = S.guests || []; S.guestRate = S.guestRate ?? 60; S.giftLog = S.giftLog || []; S.vendors = S.vendors || [];
+    S.guests = S.guests || []; S.guestRate = S.guestRate ?? 60; S.giftLog = S.giftLog || []; S.vendors = S.vendors || []; S.documents = Array.isArray(S.documents) ? S.documents : [];
     S.sdmCatalog = S.sdmCatalog || { studios: [], dresses: [], tux: [], makeup: [], hair: [] }; S.sdm = S.sdm || window.NaduSdm.emptyPicks();
     if (!S.tab) S.tab = 'dash';
   }
-  const PREP_KEYS = ['wedding', 'checks', 'tasks', 'expenses', 'split', 'guests', 'guestRate', 'giftLog', 'vendors', 'sdm', 'sdmCatalog', 'tab', 'skin', 'collapsed'];
+  const PREP_KEYS = ['wedding', 'checks', 'tasks', 'expenses', 'split', 'guests', 'guestRate', 'giftLog', 'vendors', 'sdm', 'sdmCatalog', 'documents', 'tab', 'skin', 'collapsed'];
 
   // ---------- dates ----------
   const dayNum = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
@@ -1865,10 +1955,10 @@ body.gated .wrap { visibility: hidden; }
   const people = (k) => S.lang === 'ko' ? `${k}${T('unitP')}` : String(k);
   function thead(tbl, cols) { tbl.append(el('thead', {}, el('tr', {}, cols.map(([k, cls]) => el('th', { class: cls || '', text: k }))))); }
   function emptyRow(tb, span, msg) { tb.append(el('tr', {}, el('td', { class: 'empty-row', colspan: span, text: msg }))); }
-  function rowActs(onEdit, onDel) { return el('td', {}, el('div', { class: 'rowacts' }, onEdit ? Object.assign(el('button', { type: 'button', text: T('edit') }), { onclick: onEdit }) : null, delBtn('Delete', onDel))); }
+  function rowActs(onEdit, onDel, last) { return el('td', {}, el('div', { class: 'rowacts' }, onEdit ? Object.assign(el('button', { type: 'button', text: T('edit') }), { onclick: onEdit }) : null, last || delBtn('Delete', onDel))); }
 
   // ---------- header, tabs ----------
-  const TABS = [['dash', 'tDash'], ['plan', 'tPlan'], ['list', 'tList'], ['spend', 'tSpend'], ['guests', 'tGuests'], ['gifts', 'tGifts'], ['sdm', 'tSdm'], ['vendors', 'tVendors'], ['history', 'tHistory'], ['settings', 'tSettings'], ['admin', 'tAdmin']];
+  const TABS = [['dash', 'tDash'], ['plan', 'tPlan'], ['list', 'tList'], ['spend', 'tSpend'], ['guests', 'tGuests'], ['gifts', 'tGifts'], ['sdm', 'tSdm'], ['vendors', 'tVendors'], ['docs', 'tDocs'], ['history', 'tHistory'], ['settings', 'tSettings'], ['admin', 'tAdmin']];
   function renderTabs() {
     const nav = $('tabs'); nav.innerHTML = '';
     visibleTabs().forEach(([k, lab]) => {
@@ -1884,7 +1974,7 @@ body.gated .wrap { visibility: hidden; }
     TABS.forEach(([k]) => $('tab-' + k)?.setAttribute('aria-selected', String(k === S.tab)));
     renderPanel();
   }
-  function renderPanel() { ({ dash: renderDash, list: renderList, spend: renderSpend, guests: renderGuests, gifts: renderGifts, vendors: renderVendors, sdm: renderSdm, history: () => renderHistory(true), settings: renderSettings, admin: renderAdmin }[S.tab] || (() => {}))(); prepSums(); }
+  function renderPanel() { ({ dash: renderDash, list: renderList, spend: renderSpend, guests: renderGuests, gifts: renderGifts, vendors: renderVendors, docs: renderDocs, sdm: renderSdm, history: () => renderHistory(true), settings: renderSettings, admin: renderAdmin }[S.tab] || (() => {}))(); prepSums(); }
   function renderHeader() {
     const h = $('title-h1'); h.innerHTML = '';
     const pl = Sync.plan || {};
@@ -2129,7 +2219,7 @@ body.gated .wrap { visibility: hidden; }
     const list = S.expenses.slice().sort((a, b) => (a.status === 'paid') - (b.status === 'paid') || order.indexOf(a.cat) - order.indexOf(b.cat));
     if (!list.length) emptyRow(tb, 7, T('expEmpty'));
     list.forEach((x) => tb.append(el('tr', {},
-      el('td', { class: 'l', text: cname(x.cat) }), el('td', { class: 'l vname', text: x.name }), el('td', { class: 'n', text: won(n(x.amount)) }),
+      el('td', { class: 'l', text: cname(x.cat) }), el('td', { class: 'l vname' }, x.name, clipBtn('e:' + x.id)), el('td', { class: 'n', text: won(n(x.amount)) }),
       el('td', { class: 'l' }, el('span', { class: 'chip ' + (x.status === 'paid' ? 'good' : 'plan'), text: x.status === 'paid' ? T('expPaid') : T('expPlanned') })),
       el('td', { class: 'l' }, pname(x.paidBy), x.custom && x.split ? el('span', { class: 'chip', style: 'margin-left:6px', title: splitText(x.split), text: T('ownSplitChip') }) : null, x.custom && x.split ? el('div', { class: 'small', text: splitText(x.split) }) : null), el('td', { class: 'l wrap-cell', text: x.memo || '' }),
       rowActs(() => forms.exp.edit(x), () => { S.expenses = S.expenses.filter((y) => y !== x); save(); renderSpend(); prepSums(); }))));
@@ -2231,14 +2321,14 @@ body.gated .wrap { visibility: hidden; }
       catalog: S.sdmCatalog, picks: S.sdm, budgetFallback: line ? n(line.amount) : 0,
       setPicks: (p) => { S.sdm = p; save(); renderSdm(); },
       setCatalog: (c) => { S.sdmCatalog = c; save(); renderSdm(); },
-      rerender: renderSdm, toast,
+      rerender: renderSdm, toast, clip: (id) => { const x = itemOf('s:' + id); return x ? [detailBtn('s:' + id, 'clip'), clipBtn('s:' + id), ...contractChips(x)].filter(Boolean) : null; }, files: (id) => fileLinks('s:' + id),
       fileUrl: (name) => '/api/plan/files/' + encodeURIComponent(name) + '?plan=' + Sync.planId,
       uploadFile: (name, blob) => putPlanFile(name, blob),
       addVendors: (rows) => {
         let k = 0;
         rows.forEach((r) => {
           if (!r.name || S.vendors.some((v) => v.sdmRef === r.ref || (v.cat === (r.cat || 'sdm') && v.name === r.name))) return;
-          S.vendors.push({ id: uid(), cat: r.cat || 'sdm', name: r.name, quote: r.price || 0, final: 0, memo: '', sdmRef: r.ref }); k++;
+          S.vendors.push({ id: uid(), cat: r.cat || 'sdm', name: r.name, quote: r.price || 0, final: 0, memo: '', sdmRef: r.ref, ...(((itemOf('s:' + r.ref.split(':')[1]) || {}).contact) && { contact: clone(itemOf('s:' + r.ref.split(':')[1]).contact) }) }); k++;
         });
         if (k) save();
         return k;
@@ -2252,12 +2342,316 @@ body.gated .wrap { visibility: hidden; }
     } catch (e) { return false; }
   }
 
+  // ---------- documents (receipts, contracts, quotes …) ----------
+  // The list lives in the synced "documents" section; the files themselves are plan files named "doc-…"
+  // (up to 5 MB each). link says what a document belongs to: "e:" expense, "v:" vendor, "h:" venue, "c:" car, "s:" 스드메 listing + its id.
+  // Archived documents (and documents of archived items) are kept; only the archive has a delete button.
+  const DOC_KINDS = [['receipt', 'docReceipt', '🧾'], ['contract', 'docContract', '✍️'], ['quote', 'docQuote', '💬'], ['other', 'docOther', '📁']];
+  const DOC_EXT = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', txt: 'text/plain',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', hwp: 'application/x-hwp', hwpx: 'application/haansofthwp' };
+  const DOC_ACCEPT = Object.keys(DOC_EXT).map((e) => '.' + e).join(',') + ',image/*,application/pdf';
+  const DOC_INLINE = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'text/plain']);
+  const DOC_MAX = 5_000_000;
+  const docF = { kind: '', q: '', cat: '', link: '', group: '', from: '' }; // kind '_arch' = the archive
+  let docEditing = null, docUsage = null, docUsageAt = 0;
+  const extOf = (name) => (String(name).toLowerCase().match(/\.([a-z0-9]{1,5})$/) || [])[1] || '';
+  const docKind = (k) => DOC_KINDS.find((x) => x[0] === k) || DOC_KINDS[3];
+  const fmtSize = (b) => b >= 1e6 ? (b / 1e6).toFixed(1).replace(/\.0$/, '') + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+  const docIcon = (d) => d.mime === 'application/pdf' ? '📄' : String(d.mime).startsWith('image/') ? '🖼' : /sheet|excel/.test(d.mime) ? '📊' : '📝';
+  function guessKind(name) {
+    if (/영수증|receipt|전표|결제|invoice|세금계산서|거래명세/i.test(name)) return 'receipt';
+    if (/계약|contract|약관|agreement/i.test(name)) return 'contract';
+    if (/견적|quote|estimate|offer|오퍼|제안/i.test(name)) return 'quote';
+    return '';
+  }
+  const sdmItems = () => ['studios', 'dresses', 'tux', 'makeup', 'hair'].flatMap((k) => (S.sdmCatalog && S.sdmCatalog[k]) || []);
+  const LINKS = {
+    h: { key: 'docLinkHall', list: () => S.venues, label: (x) => nm(x), cat: () => 'hall' },
+    v: { key: 'docLinkVendor', list: () => S.vendors, label: (x) => x.name, cat: (x) => x.cat },
+    s: { key: 'docLinkSdm', list: sdmItems, label: (x) => (S.lang === 'en' && x.en) || x.ko || x.en, cat: () => 'sdm' },
+    c: { key: 'docLinkCar', list: () => S.cars, label: (x) => nm(x), cat: () => 'car' },
+    e: { key: 'docLinkExp', list: () => S.expenses, label: (x) => x.name, cat: (x) => x.cat }
+  };
+  function linkTarget(link) {
+    const t = LINKS[String(link || '').slice(0, 1)], x = t && t.list().find((y) => y.id === link.slice(2));
+    return x ? { label: t.label(x) || '—', cat: t.cat(x), type: T(t.key), archived: !!x.archived } : null;
+  }
+  const docsFor = (link) => active(S.documents).filter((d) => d.link === link);
+  // 📎 button on table rows: opens the Documents tab showing (and adding to) just that item's files.
+  function clipBtn(link) {
+    const k = docsFor(link).length; if (!k && !(Sync.plan && Sync.plan.writable)) return null;
+    const label = k ? T('docCount')(k) : T('attach');
+    const b = el('button', { type: 'button', class: 'chipbtn clip', title: label, 'aria-label': label, text: '📎 ' + (k || T('attachShort')) });
+    b.addEventListener('click', () => { docEditing = null; Object.assign(docF, { kind: '', q: '', cat: '', link, group: '', from: S.tab }); S.tab = 'docs'; save(); applyTab(); window.scrollTo({ top: 0 }); });
+    return b;
+  }
+  const docLinkEl = (d) => el('a', { class: 'att-file', href: docHref(d), target: '_blank', rel: 'noopener', title: d.title }, docIcon(d), el('span', { text: d.title || d.fname }));
+  function fileLinks(link) { const ds = docsFor(link); return ds.length ? el('div', { class: 'att-list' }, ds.map(docLinkEl)) : null; }
+  // Files on a venue or car card: what is attached, plus a drop area that attaches straight to this card.
+  function attachBox(link, id, redraw) {
+    const box = el('div', { class: 'att' }), files = fileLinks(link), x = itemOf(link);
+    box.append(el('div', { class: 'att-list' }, detailBtn(link, 'clip'), contractChips(x), contactLinks(x)));
+    if (files) { files.append(clipBtn(link)); box.append(files); }
+    if (Sync.plan && Sync.plan.writable) box.append(docPicker(id + '-file', { className: 'mini', text: T('attach') }, { link, redraw }));
+    return box;
+  }
+  function docPicker(id, drop, opt) {
+    const wrap = el('div'), fi = el('input', { type: 'file', multiple: true, accept: DOC_ACCEPT, id });
+    fi.addEventListener('change', () => { const fs = [...fi.files]; fi.value = ''; if (fs.length) uploadDocs(fs, opt); });
+    wrap.append(fi);
+    window.NaduDrop(fi, { icon: '📎', onReject: (fl) => toast(T('docBadType')(fl.name)), ...drop });
+    return wrap;
+  }
+  const docHref = (d, dl) => '/api/plan/files/' + encodeURIComponent(d.file) + '?plan=' + Sync.planId + '&fn=' + encodeURIComponent(d.fname || d.title || 'document') + (dl ? '&dl=1' : '');
+  async function refreshDocUsage(force) {
+    if (!Sync.planId || (!force && Date.now() - docUsageAt < 30000)) return;
+    docUsageAt = Date.now();
+    const r = await api('/plan/file-usage'); if (r.ok) { docUsage = r.data; showDocUsage(); }
+  }
+  function showDocUsage() { const u = $('doc-usage'); if (u) u.textContent = docUsage ? T('docUsage')(fmtSize(docUsage.bytes), fmtSize(docUsage.maxBytes)) : ''; }
+  // Phone photos of receipts are often 3–8 MB: resize to a readable 2000px JPEG before upload.
+  async function shrinkDoc(file, always) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const sc = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+      if (!always && sc === 1 && file.size < 1_500_000) return file;
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return await new Promise((res) => c.toBlob((b) => res(b || file), 'image/jpeg', 0.85));
+    } catch (e) { return file; }
+  }
+  async function uploadDocs(files, { link = '', kind = '', cat = '', redraw }) {
+    const list = [...files], pid = Sync.planId; let done = 0, last = null;
+    for (const fl of list) {
+      const ext = extOf(fl.name), heic = /^hei[cf]$/.test(ext) || /^image\/hei[cf]/.test(fl.type); // iPhone/iPad photos: Safari can turn them into JPEG
+      const mime = heic ? 'image/heic' : DOC_EXT[ext] || (DOC_INLINE.has(fl.type) ? fl.type : '');
+      if (!mime) { toast(T('docBadType')(fl.name)); continue; }
+      let blob = fl, outExt = ext || 'bin';
+      if (heic || /^image\/(jpeg|png|webp)$/.test(mime)) { blob = await shrinkDoc(fl, heic); if (blob !== fl) outExt = 'jpg'; }
+      if (heic && blob === fl) { toast(T('docBadType')(fl.name)); continue; }
+      const type = blob === fl ? mime : 'image/jpeg';
+      if (blob.size > DOC_MAX) { toast(T('docTooBig')(fl.name)); continue; }
+      toast(T('docUploading')(done + 1, list.length));
+      const id = uid() + uid(), file = `doc-${id}.${outExt}`.toLowerCase();
+      let r;
+      try { r = await fetch('/api/plan/files/' + file, { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': type, 'x-plan-id': String(pid) }, body: blob }); }
+      catch (e) { r = { ok: false, status: 0 }; }
+      if (Sync.planId !== pid) return;
+      if (!r.ok) {
+        const code = r.status === 413 ? (await r.json().catch(() => ({}))).error : r.status === 415 ? 'type' : '';
+        toast(code === 'plan_storage_full' ? T('docFull') : code === 'too_large' ? T('docTooBig')(fl.name) : code === 'type' ? T('docBadType')(fl.name) : T('docFail'));
+        continue;
+      }
+      const base = fl.name.replace(/\.[^.]+$/, '').trim() || fl.name;
+      const lt = linkTarget(link);
+      const d = { id, file, fname: base + '.' + outExt, mime: type, size: blob.size, title: base.slice(0, 80), kind: kind || guessKind(fl.name) || (/^[hvcs]:/.test(link) ? 'quote' : link ? 'receipt' : 'other'),
+        cat: cat || (lt ? lt.cat : ''), link, date: new Date(todayNum() * 864e5).toISOString().slice(0, 10), note: '', addedAt: new Date().toISOString(), addedBy: Sync.me ? Sync.me.id : null };
+      S.documents.push(d); done++; last = d;
+    }
+    if (done) { save(); toast(T('docUploaded')(done)); if (S.tab === 'docs' && done === 1 && list.length === 1) docEditing = last.id; refreshDocUsage(true); }
+    redraw();
+  }
+  function docForm(d) {
+    const f = el('form', { class: 'entry doc-edit editing' });
+    const inp = (name, attrs = {}) => { const i = el('input', { name, id: 'doc-' + name, ...attrs }); i.value = d[name] ?? ''; return i; };
+    const sel = (name, list) => { const s = el('select', { name, id: 'doc-' + name }, list); s.value = d[name] ?? ''; return s; };
+    const lab = (text, node, wide) => el('label', { class: 'f' + (wide ? ' wide' : ''), for: node.id }, text, node);
+    const linkSel = el('select', { name: 'link', id: 'doc-link' }, el('option', { value: '', text: T('docNoLink') }), Object.entries(LINKS).map(([t, L2]) => {
+      const list = L2.list().filter((x) => !x.archived || d.link === t + ':' + x.id); // archived items only while still linked
+      return list.length ? el('optgroup', { label: T(L2.key) }, list.map((x) => el('option', { value: t + ':' + x.id, text: L2.label(x) || '—' }))) : null;
+    }));
+    linkSel.value = d.link || ''; if (linkSel.selectedIndex < 0) linkSel.value = '';
+    const cat = sel('cat', [el('option', { value: '', text: T('docNoCat') }), ...BCATS.map(([k]) => el('option', { value: k, text: cname(k) }))]);
+    linkSel.addEventListener('change', () => { const t = linkTarget(linkSel.value); if (t && !cat.value) cat.value = t.cat; });
+    const ta = el('textarea', { name: 'note', id: 'doc-note', rows: 2 }); ta.value = d.note || '';
+    f.append(lab(T('fDocTitle'), inp('title', { maxlength: 80, required: true }), true),
+      lab(T('fDocKind'), sel('kind', DOC_KINDS.map(([k, key]) => el('option', { value: k, text: T(key) })))),
+      lab(T('fDocDate'), inp('date', { type: 'date' })),
+      lab(T('fCat'), cat), lab(T('fDocLink'), linkSel, true),
+      el('label', { class: 'f wide', for: 'doc-note' }, T('fMemo'), ta));
+    const cancel = el('button', { type: 'button', text: T('cancel') });
+    cancel.addEventListener('click', () => { docEditing = null; renderDocs(); });
+    f.append(el('div', { class: 'acts' }, el('button', { type: 'submit', class: 'primary', text: T('update') }), cancel));
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = (k) => f.elements[k].value.trim();
+      const cur = S.documents.find((x) => x.id === d.id) || d; // the list may have been refreshed while typing
+      Object.assign(cur, { title: v('title') || d.fname, kind: v('kind'), date: v('date'), cat: v('cat'), link: v('link'), note: ta.value });
+      docEditing = null; save(); renderDocs();
+    });
+    return f;
+  }
+  function renderDocs() {
+    const writable = !!(Sync.plan && Sync.plan.writable);
+    const up = $('doc-upload'), lt = linkTarget(docF.link); if (docF.link && !lt) docF.link = '';
+    up.innerHTML = ''; up.hidden = !writable || docF.kind === '_arch';
+    if (!up.hidden) up.append(docPicker('doc-file', { text: lt ? T('dzDocFor')(lt.label) : T('dzDoc'), hint: T('dzDocHint') }, { link: docF.link, kind: docF.kind, cat: docF.cat, redraw: renderDocs }));
+    const all = active(S.documents), put = S.documents.filter((d) => d.archived);
+    if (docF.kind === '_arch' && !put.length) docF.kind = '';
+    // filters: kind chips first (what is shown), then search / category / linked item
+    const fb = $('doc-filters'); fb.innerHTML = '';
+    const chips = el('div', { class: 'chiprow' });
+    if (docF.link && docF.from) {
+      const back = el('button', { type: 'button', class: 'chipbtn', text: '← ' + T((TABS.find((x) => x[0] === docF.from) || [])[1]) });
+      back.addEventListener('click', () => { S.tab = docF.from; docF.link = docF.from = ''; save(); applyTab(); });
+      chips.append(back);
+    }
+    [['', 'docAll'], ...DOC_KINDS, ...(put.length ? [['_arch', 'archived']] : [])].forEach(([k, key]) => {
+      const cnt = k === '_arch' ? put.length : k ? all.filter((d) => d.kind === k).length : all.length;
+      const b = el('button', { type: 'button', class: 'chipbtn', 'aria-pressed': String(docF.kind === k) }, T(key), el('span', { class: 'n', text: ' ' + cnt }));
+      b.addEventListener('click', () => { docF.kind = k; docEditing = null; renderDocs(); });
+      chips.append(b);
+    });
+    const q = el('input', { type: 'search', id: 'doc-q', placeholder: T('docSearch'), 'aria-label': T('docSearch') }); q.value = docF.q;
+    q.addEventListener('input', () => { docF.q = q.value; renderDocList(); });
+    const usedCats = BCATS.filter(([k]) => S.documents.some((d) => d.cat === k));
+    const cs = el('select', { id: 'doc-cat', 'aria-label': T('fCat') }, el('option', { value: '', text: T('docCatAll') }), usedCats.map(([k]) => el('option', { value: k, text: cname(k) })));
+    cs.value = docF.cat; cs.addEventListener('change', () => { docF.cat = cs.value; renderDocs(); });
+    const gs = el('select', { id: 'doc-group', 'aria-label': T('docGroup') }, Object.entries(T('docGroups')).map(([k, t]) => el('option', { value: k, text: t })));
+    gs.value = docF.group; gs.addEventListener('change', () => { docF.group = gs.value; renderDocList(); });
+    const row = el('div', { class: 'searchrow' }, q, cs, gs);
+    if (docF.link) {
+      const clr = el('button', { type: 'button', class: 'chipbtn', 'aria-pressed': 'true', text: `📎 ${lt.label} ✕`, title: T('docClearLink') });
+      clr.addEventListener('click', () => { docF.link = ''; renderDocs(); });
+      row.append(clr);
+    }
+    fb.append(chips, row);
+    renderDocList();
+    showDocUsage(); refreshDocUsage();
+  }
+  function renderDocList() {
+    const writable = !!(Sync.plan && Sync.plan.writable);
+    const box = $('doc-list'); box.innerHTML = '';
+    const q = docF.q.trim().toLowerCase();
+    const arch = docF.kind === '_arch';
+    const list = S.documents.filter((d) => !!d.archived === arch && (arch || !docF.kind || d.kind === docF.kind) && (!docF.cat || d.cat === docF.cat) && (!docF.link || d.link === docF.link)
+      && (!q || [d.title, d.fname, d.note, (linkTarget(d.link) || {}).label].join(' ').toLowerCase().includes(q)))
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.addedAt).localeCompare(String(a.addedAt)));
+    if (!list.length) { box.append(el('p', { class: 'empty-row doc-empty', text: S.documents.length ? T('docEmptyFilter') : T('docEmpty') })); return; }
+    const groupOf = (d) => { const t = linkTarget(d.link); return { link: t ? `${t.type}: ${t.label}` : T('docNoLink'), cat: d.cat ? cname(d.cat) : T('docNoCat'), kind: T(docKind(d.kind)[1]) }[docF.group]; };
+    const none = { link: T('docNoLink'), cat: T('docNoCat') }[docF.group], groups = new Map();
+    list.forEach((d) => { const g = docF.group ? groupOf(d) : ''; groups.set(g, [...(groups.get(g) || []), d]); });
+    [...groups].sort((a, b) => (a[0] === none) - (b[0] === none) || a[0].localeCompare(b[0], S.lang)).forEach(([g, ds]) => {
+      if (docF.group) box.append(el('h3', { class: 'doc-group' }, g, el('span', { class: 'n', text: String(ds.length) })));
+      ds.forEach((d) => box.append(docCard(d, writable)));
+    });
+  }
+  function docCard(d, writable) {
+      if (docEditing === d.id && writable && !d.archived) return docForm(d);
+      const [, key, emoji] = docKind(d.kind), lt = linkTarget(d.link);
+      const meta = [d.cat ? cname(d.cat) : '', d.date ? fmtDay(dayNum(d.date)) : '', fmtSize(n(d.size))].filter(Boolean).join(' · ');
+      const acts = el('div', { class: 'doc-acts' });
+      if (DOC_INLINE.has(d.mime)) acts.append(el('a', { class: 'btn', href: docHref(d), target: '_blank', rel: 'noopener', text: T('docOpen') }));
+      acts.append(el('a', { class: 'btn', href: docHref(d, true), download: d.fname || '', text: T('docDownload') }));
+      if (lt && d.link[0] !== 'e') acts.append(detailBtn(d.link));
+      if (writable && d.archived) {
+        const back = el('button', { type: 'button', text: T('restoreCard') });
+        back.addEventListener('click', () => { delete d.archived; save(); renderDocs(); toast(T('archBack')); });
+        acts.append(back, delBtn(T('del'), async () => {
+          // the file goes first: if that fails, the entry stays so it can be tried again
+          const r = await fetch('/api/plan/files/' + encodeURIComponent(d.file), { method: 'DELETE', credentials: 'same-origin', headers: { 'x-plan-id': String(Sync.planId) } }).catch(() => ({ ok: false }));
+          if (!r.ok) { toast(T('docDelFail')); return; }
+          S.documents = S.documents.filter((x) => x.id !== d.id); save(); renderDocs(); refreshDocUsage(true);
+        }));
+      } else if (writable) {
+        const eb = el('button', { type: 'button', text: T('edit') }); eb.addEventListener('click', () => { docEditing = d.id; renderDocList(); });
+        acts.append(eb, archiveBtn(d, `doc-${d.id}-arch`, renderDocs));
+      }
+      return el('article', { class: 'doc-card' },
+        el('div', { class: 'doc-ic', 'aria-hidden': 'true', text: docIcon(d) }),
+        el('div', { class: 'doc-body' },
+          el('div', { class: 'doc-top' }, el('b', { class: 'doc-title', text: d.title || d.fname }), el('span', { class: 'chip k-' + d.kind, text: `${emoji} ${T(key)}` })),
+          el('div', { class: 'small', text: meta }),
+          lt ? el('div', { class: 'small doc-link', text: `📎 ${lt.type}: ${lt.label}${lt.archived ? ` (${T('archived')})` : ''}` }) : null,
+          d.kind === 'contract' && lt && itemOf(d.link).contract ? el('div', { class: 'vsub' }, contractChips(itemOf(d.link)), n(itemOf(d.link).contract.total) ? el('span', { text: `${T('ctTotal')} ${won(n(itemOf(d.link).contract.total))}` }) : null) : null,
+          d.note ? el('div', { class: 'small', text: d.note }) : null,
+          acts));
+  }
+
+  // ---------- details window: contact, contract and files of one vendor, venue, car or 스드메 listing ----------
+  // Saved on the item itself: contact { person, phone, email, kakao, site, addr }, contract { status, signed, total, deposit, due, terms }.
+  const CONTACT = [['person', 'cPerson', 'text'], ['phone', 'cPhone', 'tel'], ['email', 'cEmail', 'email'], ['kakao', 'cKakao', 'text'], ['site', 'cSite', 'url'], ['addr', 'cAddr', 'text']];
+  let detail = null; // { link, box } while the window is open
+  // Always look the item up again: a sync can replace the objects in S while the window is open.
+  const itemOf = (link) => { const t = LINKS[link.slice(0, 1)]; return t && t.list().find((x) => x.id === link.slice(2)); };
+  const siteUrl = (v) => { const u = String(v || '').trim(); if (!u) return ''; if (/^@[\w.]+$/.test(u)) return 'https://www.instagram.com/' + u.slice(1); const full = /^https?:\/\//i.test(u) ? u : 'https://' + u; try { const x = new URL(full); return x.hostname.includes('.') ? x.href : ''; } catch (e) { return ''; } };
+  const telUrl = (v) => { const d = String(v || '').replace(/[^\d+]/g, ''); return d.length > 5 ? 'tel:' + d : ''; };
+  function contactLinks(x) {
+    const c = x.contact || {}, out = [], add = (href, label) => out.push(el('a', { class: 'att-file', href, ...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }, el('span', { text: label })));
+    if (telUrl(c.phone)) add(telUrl(c.phone), '📞 ' + T('cCall'));
+    if (/^\S+@\S+$/.test(c.email || '')) add('mailto:' + encodeURIComponent(c.email).replace('%40', '@'), '✉️ ' + T('cMail'));
+    if (siteUrl(c.site)) add(siteUrl(c.site), '🔗 ' + T('cOpenSite'));
+    return out;
+  }
+  const dueText = (x) => { const c = x.contract || {}; return c.due && c.status !== 'cancelled' ? T('ctDueOn')(fmtShort(dayNum(c.due))) : ''; };
+  function contractChips(x) {
+    const c = x.contract || {}, out = [];
+    if (c.status) out.push(el('span', { class: 'chip ' + ({ signed: 'good', review: 'plan', cancelled: 'bad' }[c.status] || ''), text: T('ctStates')[c.status] }));
+    if (dueText(x)) out.push(el('span', { class: 'chip', text: dueText(x) }));
+    return out;
+  }
+  function detailBtn(link, cls = '') {
+    const b = el('button', { type: 'button', class: 'chipbtn ' + cls, text: T('details') });
+    b.addEventListener('click', () => openDetail(link));
+    return b;
+  }
+  function openDetail(link) {
+    closeDetail();
+    const box = el('dialog', { class: 'detail', 'aria-labelledby': 'dt-title' }); document.body.append(box);
+    detail = { link, box }; drawDetail(); box.showModal();
+    box.append($('toast')); // a modal window covers the page, so messages have to show inside it
+    box.addEventListener('click', (e) => { if (e.target === box) { const r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); } });
+    box.addEventListener('close', () => { document.body.append($('toast')); box.remove(); if (detail && detail.box === box) detail = null; renderAll(); });
+  }
+  function closeDetail() { if (detail) detail.box.close(); }
+  function drawDetail() {
+    if (!detail) return;
+    const { link, box } = detail, x = itemOf(link), t = linkTarget(link); if (!x) { box.close(); return; }
+    const ro = !(Sync.plan && Sync.plan.writable), top = box.scrollTop, toastEl = box.querySelector('#toast');
+    const put = (part, key, v) => { const y = itemOf(link); if (!y) return; y[part] = { ...(y[part] || {}), [key]: v }; save(); };
+    const wrap = (key, node, wide) => { node.disabled = ro; return el('label', { class: 'f' + (wide ? ' wide' : ''), for: node.id }, T(key), node); };
+    const field = (part, key, type, onEdit) => { const i = el('input', { id: `dt-${key}`, type, autocomplete: 'off', maxlength: 200 }); i.value = (x[part] || {})[key] || ''; i.addEventListener('input', () => { put(part, key, i.value); if (onEdit) onEdit(); }); return i; };
+    const money = (key, onEdit) => { const i = el('input', { id: `dt-${key}`, class: 'money', inputmode: 'numeric', autocomplete: 'off' }), get = () => ((itemOf(link) || {}).contract || {})[key]; i.value = get() ? comma(get()) : ''; i.addEventListener('input', () => { put('contract', key, parse(i.value)); onEdit(); }); i.addEventListener('blur', () => { i.value = get() ? comma(get()) : ''; }); return i; };
+    // contact
+    const quick = el('div', { class: 'dt-links' }), showQuick = () => quick.replaceChildren(...contactLinks(itemOf(link) || {})); showQuick();
+    const contact = el('section', {}, el('h4', { text: T('dtContact') }), el('div', { class: 'dt-grid' }, CONTACT.map(([k, lab, type]) => wrap(lab, field('contact', k, type, showQuick), k === 'addr'))), quick);
+    // contract
+    const st = el('select', { id: 'dt-status' }, Object.entries(T('ctStates')).map(([k, v]) => el('option', { value: k, text: v }))); st.value = (x.contract || {}).status || '';
+    st.addEventListener('change', () => put('contract', 'status', st.value));
+    const bal = el('output', { id: 'dt-balance', class: 'derived' }), showBal = () => { const c = (itemOf(link) || {}).contract || {}; bal.textContent = n(c.total) ? won(n(c.total) - n(c.deposit)) : '–'; }; showBal();
+    const terms = el('textarea', { id: 'dt-terms', rows: 4, maxlength: 4000 }); terms.value = (x.contract || {}).terms || ''; terms.addEventListener('input', () => put('contract', 'terms', terms.value));
+    const contract = el('section', {}, el('h4', { text: T('dtContract') }), el('div', { class: 'dt-grid' }, wrap('ctStatus', st), wrap('ctSigned', field('contract', 'signed', 'date')),
+      wrap('ctTotal', money('total', showBal)), wrap('ctDeposit', money('deposit', showBal)), wrap('ctBalance', bal), wrap('ctDue', field('contract', 'due', 'date')), wrap('ctTerms', terms, true)));
+    // files: rename, change type, open and archive right here
+    const docs = docsFor(link), files = el('section', {}, el('h4', { text: T('dtFiles') }));
+    docs.forEach((d) => {
+      const set = (k, v) => { const y = S.documents.find((z) => z.id === d.id); if (y) { y[k] = v; save(); } };
+      const name = el('input', { type: 'text', id: `dt-f-${d.id}`, maxlength: 80, 'aria-label': T('fDocTitle') }); name.value = d.title || ''; name.disabled = ro; name.addEventListener('input', () => set('title', name.value));
+      const kind = el('select', { id: `dt-k-${d.id}`, 'aria-label': T('fDocKind') }, DOC_KINDS.map(([k, key]) => el('option', { value: k, text: T(key) }))); kind.value = d.kind; kind.disabled = ro; kind.addEventListener('change', () => set('kind', kind.value));
+      files.append(el('div', { class: 'dt-file' }, name, kind, el('a', { class: 'att-file', href: docHref(d, !DOC_INLINE.has(d.mime)), target: '_blank', rel: 'noopener' }, docIcon(d), el('span', { text: T(DOC_INLINE.has(d.mime) ? 'docOpen' : 'docDownload') })),
+        ro ? null : archiveBtn(d, `dt-a-${d.id}`, drawDetail)));
+    });
+    if (!ro) files.append(docPicker('dt-file', { className: 'mini', text: T('attach') }, { link, redraw: drawDetail }));
+    const done = el('button', { type: 'button', class: 'primary', id: 'dt-done', text: T('dtDone') }); done.addEventListener('click', () => box.close());
+    const arch = ro ? null : el('button', { type: 'button', id: 'dt-arch', text: T(x.archived ? 'restoreCard' : 'archive') });
+    if (arch) arch.addEventListener('click', () => {
+      const y = itemOf(link); if (!y) return;
+      if (y.archived) delete y.archived; else if (link[0] === 's') { window.NaduSdm.unpick(S.sdm, y.id); y.archived = new Date().toISOString(); } else y.archived = new Date().toISOString();
+      save(); box.close(); toast(T(y.archived ? 'archDone' : 'archBack'));
+    });
+    box.replaceChildren(el('div', { class: 'dt-head' }, el('h3', { id: 'dt-title', text: `${t.label}${t.archived ? ` (${T('archived')})` : ''}` }), arch, done), el('div', { class: 'dt-body' }, contact, contract, files));
+    if (toastEl) box.append(toastEl);
+    box.scrollTop = top;
+  }
+
   function renderVendors() {
     const tbl = $('vendor-table'); tbl.innerHTML = '';
     thead(tbl, [[T('fVendor'), 'l'], [T('fQuote')], [T('fFinal')], [T('savedL')], [T('fMemo'), 'l'], [T('pickL'), 'l'], ['']]);
     const tb = el('tbody');
     const redraw = () => { renderVendors(); prepSums(); };
-    archiveBox('vendor-arch', 'a:vendors', S.vendors, { name: (v) => `${v.name} · ${cname(v.cat)}`, redraw, total: (v) => n(v.final) || n(v.quote),
+    archiveBox('vendor-arch', 'a:vendors', S.vendors, { link: 'v:', name: (v) => `${v.name} · ${cname(v.cat)}`, redraw, total: (v) => n(v.final) || n(v.quote),
       rows: (v) => [[T('fQuote'), n(v.quote)], [T('fFinal'), n(v.final)]].filter((x) => x[1]),
       remove: (v) => { S.vendors = S.vendors.filter((y) => y !== v); save(); redraw(); } });
     if (!active(S.vendors).length) emptyRow(tb, 7, T('vendorEmpty'));
@@ -2269,16 +2663,16 @@ body.gated .wrap { visibility: hidden; }
         const fin = n(v.final) || n(v.quote), inExp = S.expenses.some((e) => e.vendorId === v.id);
         const pickB = el('button', { type: 'button', class: v.picked ? 'chipbtn' : 'chipbtn', 'aria-pressed': String(!!v.picked), text: v.picked ? T('pickedL') : T('pickL') });
         pickB.addEventListener('click', () => { v.picked = !v.picked; save(); renderVendors(); });
-        const cell = el('td', { class: 'l' }, el('div', { class: 'row-btns' }, pickB, archiveBtn(v, `vd-${v.id}-arch`, redraw)));
+        const cell = el('td', { class: 'l' }, el('div', { class: 'row-btns' }, pickB));
         if (v.picked) {
           if (inExp) cell.firstChild.append(el('span', { class: 'chip good', text: T('inExp') }));
           else { const add = el('button', { type: 'button', text: T('toExp') }); add.addEventListener('click', () => { S.expenses.push({ id: uid(), cat: v.cat, name: v.name, amount: fin, status: 'planned', paidBy: 'g', memo: v.memo || '', vendorId: v.id }); save(); renderVendors(); prepSums(); toast(T('addedExp')); }); cell.firstChild.append(add); }
         }
         const saved = n(v.quote) && n(v.final) ? n(v.quote) - n(v.final) : 0;
         tb.append(el('tr', { class: (low != null && fin === low ? 'best ' : '') + (v.picked ? 'picked' : '') },
-          el('td', { class: 'l vname', text: v.name }), el('td', { class: 'n', text: n(v.quote) ? won(n(v.quote)) : '–' }), el('td', { class: 'n fin', text: fin ? won(fin) : '–' }),
+          el('td', { class: 'l vname' }, v.name, el('div', { class: 'vsub' }, contractChips(v), telUrl((v.contact || {}).phone) ? el('a', { href: telUrl(v.contact.phone), text: [v.contact.person, v.contact.phone].filter(Boolean).join(' ') }) : null, detailBtn('v:' + v.id, 'clip'), clipBtn('v:' + v.id))), el('td', { class: 'n', text: n(v.quote) ? won(n(v.quote)) : '–' }), el('td', { class: 'n fin', text: fin ? won(fin) : '–' }),
           el('td', { class: 'n ' + (saved > 0 ? 'pos' : ''), text: saved ? won(saved) : '–' }), el('td', { class: 'l wrap-cell', text: v.memo || '' }), cell,
-          rowActs(() => forms.vendor.edit(v), () => { S.vendors = S.vendors.filter((y) => y !== v); save(); renderVendors(); prepSums(); })));
+          rowActs(() => forms.vendor.edit(v), null, archiveBtn(v, `vd-${v.id}-arch`, redraw))));
       });
     });
     tbl.append(tb);
@@ -2313,7 +2707,7 @@ body.gated .wrap { visibility: hidden; }
   // against the latest version; otherwise the server returns the newer copy, we merge both people's
   // edits (record by record, field by field) and try again. Every saved version is kept as history.
   const SHARED = ['budget', 'selectedVenue', 'selectedLoan', 'venues', 'cars', 'carPlan', 'nonVenue', 'afterCosts', 'honsu', 'categories', 'loans', 'seeded',
-    'wedding', 'checks', 'tasks', 'expenses', 'split', 'guests', 'guestRate', 'giftLog', 'vendors', 'sdm', 'sdmCatalog'];
+    'wedding', 'checks', 'tasks', 'expenses', 'split', 'guests', 'guestRate', 'giftLog', 'vendors', 'sdm', 'sdmCatalog', 'documents'];
   const PREFS = ['lang', 'skin', 'tab', 'collapsed', 'report', 'planId'];
   const PREF_KEY = 'nadu-wedding-prefs-v1';
   const Sync = { me: null, plans: [], planId: null, plan: null, users: {}, base: {}, ver: {}, seq: 0, timer: null, inflight: false, again: false, merged: false, poller: null, lastEdit: null, status: 'idle' };
@@ -2331,7 +2725,7 @@ body.gated .wrap { visibility: hidden; }
     histHelp: '모든 저장은 항목별 버전으로 남아요. 이전 버전으로 되돌려도 지금 버전은 기록에 그대로 남습니다.', hWhen: '시각', hWho: '수정한 사람', hWhat: '항목', hVer: '버전', hAct: '종류',
     aEdit: '수정', aRestore: '되돌림', aImport: '가져오기', restoreL: '이 버전으로 되돌리기', restoreQ: '정말 되돌릴까요?', restored: '이전 버전으로 되돌렸어요', more: '더 보기', histEmpty: '아직 기록이 없어요',
     filesLoaded: (a, b) => `사진 ${a}/${b}장을 올렸어요`, exportTitle: '내보내기', exBackup: '전체 백업 (.sql)', exJson: '전체 데이터 (JSON)', exExp: '지출 CSV', exGuests: '하객 CSV', exGifts: '축의금 CSV', exVendors: '업체 CSV', exHist: '변경 기록 CSV',
-    keyLabels: { cars: '자동차 옵션', carPlan: '선택한 자동차', budget: '예산 기준', selectedVenue: '선택한 예식장', selectedLoan: '선택한 대출', venues: '예식장 옵션', nonVenue: '예식장 외 비용', afterCosts: '입주 비용', honsu: '혼수', categories: '추가 카테고리', loans: '대출 옵션', seeded: '기본 옵션', wedding: '예식 날짜', checks: '체크리스트 완료', tasks: '직접 추가한 할 일', expenses: '지출 내역', split: '분담 비율', guests: '하객 명단', guestRate: '미정 참석률', giftLog: '받은 축의금', vendors: '업체 비교', sdm: '스드메 조합', sdmCatalog: '스드메 업체 목록' }
+    keyLabels: { cars: '자동차 옵션', carPlan: '선택한 자동차', budget: '예산 기준', selectedVenue: '선택한 예식장', selectedLoan: '선택한 대출', venues: '예식장 옵션', nonVenue: '예식장 외 비용', afterCosts: '입주 비용', honsu: '혼수', categories: '추가 카테고리', loans: '대출 옵션', seeded: '기본 옵션', wedding: '예식 날짜', checks: '체크리스트 완료', tasks: '직접 추가한 할 일', expenses: '지출 내역', split: '분담 비율', guests: '하객 명단', guestRate: '미정 참석률', giftLog: '받은 축의금', vendors: '업체 비교', sdm: '스드메 조합', sdmCatalog: '스드메 업체 목록', documents: '서류함' }
   });
   Object.assign(L.en, {
     tHistory: 'History', printNow: 'Print · Save as PDF', gUser: 'Username', gPass: 'Password', gDisplay: 'Display name', gInvite: 'Invite code', gLogin: 'Sign in', gSignup: 'Create account',
@@ -2342,7 +2736,7 @@ body.gated .wrap { visibility: hidden; }
     histHelp: 'Every save is kept as a version of that section. Restoring an old version adds a new version, so nothing is lost.', hWhen: 'When', hWho: 'Who', hWhat: 'Section', hVer: 'Version', hAct: 'Type',
     aEdit: 'Edit', aRestore: 'Restore', aImport: 'Import', restoreL: 'Restore this version', restoreQ: 'Restore it?', restored: 'Restored the earlier version', more: 'Load more', histEmpty: 'No history yet',
     filesLoaded: (a, b) => `Uploaded ${a} of ${b} photos`, exportTitle: 'Export', exBackup: 'Full backup (.sql)', exJson: 'All data (JSON)', exExp: 'Expenses CSV', exGuests: 'Guests CSV', exGifts: 'Gift money CSV', exVendors: 'Vendors CSV', exHist: 'History CSV',
-    keyLabels: { cars: 'Car options', carPlan: 'Selected car', budget: 'Budget inputs', selectedVenue: 'Selected venue', selectedLoan: 'Selected loan', venues: 'Venue options', nonVenue: 'Non-venue costs', afterCosts: 'Move-in costs', honsu: '혼수', categories: 'Extra categories', loans: 'Loan options', seeded: 'Default options', wedding: 'Wedding date', checks: 'Checklist ticks', tasks: 'Our own tasks', expenses: 'Expenses', split: 'Split ratio', guests: 'Guest list', guestRate: 'Maybe attendance rate', giftLog: 'Gift money', vendors: 'Vendors', sdm: 'Studio/dress combo', sdmCatalog: 'Studio/dress listings' }
+    keyLabels: { cars: 'Car options', carPlan: 'Selected car', budget: 'Budget inputs', selectedVenue: 'Selected venue', selectedLoan: 'Selected loan', venues: 'Venue options', nonVenue: 'Non-venue costs', afterCosts: 'Move-in costs', honsu: '혼수', categories: 'Extra categories', loans: 'Loan options', seeded: 'Default options', wedding: 'Wedding date', checks: 'Checklist ticks', tasks: 'Our own tasks', expenses: 'Expenses', split: 'Split ratio', guests: 'Guest list', guestRate: 'Maybe attendance rate', giftLog: 'Gift money', vendors: 'Vendors', sdm: 'Studio/dress combo', sdmCatalog: 'Studio/dress listings', documents: 'Documents' }
   });
 
   // ---------- three-way merge ----------
@@ -2477,7 +2871,7 @@ body.gated .wrap { visibility: hidden; }
   function rerender() {
     if (dragging) { setTimeout(rerender, 300); return; } // wait until the item is put down
     const a = document.activeElement, id = a && a.id, s0 = a && a.selectionStart, s1 = a && a.selectionEnd;
-    ensureShape(); renderAll();
+    ensureShape(); renderAll(); if (detail && !detail.box.contains(a)) drawDetail(); // never redraw a field being typed in
     if (id) { const n2 = document.getElementById(id); if (n2 && n2 !== document.activeElement) { n2.focus({ preventScroll: true }); try { n2.setSelectionRange(s0, s1); } catch (e) {} } }
   }
   function ensureShape() {
@@ -2575,7 +2969,7 @@ body.gated .wrap { visibility: hidden; }
   const GATE_VIEWS = ['login', 'signup', 'forgot', 'reset', 'onboard'];
   function showGate(mode) {
     gateMode = mode || 'login';
-    clearInterval(Sync.poller);
+    clearInterval(Sync.poller); closeDetail();
     $('gate').hidden = false; document.body.classList.add('gated');
     GATE_VIEWS.forEach((v) => document.querySelectorAll('.gv-' + v).forEach((e) => { e.hidden = !e.className.split(' ').some((c) => c === 'gv-' + gateMode); }));
     document.querySelectorAll('#gate [data-t]').forEach((n) => { n.textContent = T(n.dataset.t); });
@@ -2654,6 +3048,7 @@ body.gated .wrap { visibility: hidden; }
   function resetSync() { clearInterval(Sync.poller); clearTimeout(Sync.timer); Sync.planId = null; Sync.plan = null; Sync.base = {}; Sync.ver = {}; Sync.seq = 0; Sync.users = {}; Sync.lastEdit = null; }
 
   async function openPlan(id) {
+    closeDetail();
     if (Sync.planId && Sync.planId !== id && SHARED.some((k) => !same(S[k], Sync.base[k]))) { clearTimeout(Sync.timer); await flush(); }
     resetSync(); Sync.planId = id;
     const st = await api('/state');
@@ -2950,8 +3345,8 @@ body.gated .wrap { visibility: hidden; }
       S.guests.map((x) => [x.name, x.side === 'b' ? T('sideB') : T('sideG'), x.group || '', Math.max(1, n(x.count)), T({ yes: 'aYes', maybe: 'aMaybe', no: 'aNo' }[x.status] || 'aMaybe'), x.memo || ''])), 'text/csv'),
     gifts: () => download(`gift-money-${stamp()}.csv`, csv([T('fName'), T('fSide'), T('fAmt'), T('fMemo'), T('thanked')],
       S.giftLog.map((x) => [x.name, x.side === 'b' ? T('sideB') : T('sideG'), n(x.amount), x.memo || '', x.thanked ? 'Y' : ''])), 'text/csv'),
-    vendors: () => download(`vendors-${stamp()}.csv`, csv([T('fCat'), T('fVendor'), T('fQuote'), T('fFinal'), T('fMemo'), T('pickedL')],
-      S.vendors.map((v) => [cname(v.cat), v.name, n(v.quote), n(v.final), v.memo || '', v.picked ? 'Y' : ''])), 'text/csv'),
+    vendors: () => download(`vendors-${stamp()}.csv`, csv([T('fCat'), T('fVendor'), T('fQuote'), T('fFinal'), T('fMemo'), T('pickedL'), T('archived'), T('cPerson'), T('cPhone'), T('cEmail'), T('ctStatus'), T('ctTotal'), T('ctDeposit'), T('ctDue')],
+      S.vendors.map((v) => [cname(v.cat), v.name, n(v.quote), n(v.final), v.memo || '', v.picked ? 'Y' : '', v.archived ? 'Y' : '', ...['person', 'phone', 'email'].map((k) => (v.contact || {})[k] || ''), T('ctStates')[(v.contract || {}).status || ''], n((v.contract || {}).total), n((v.contract || {}).deposit), (v.contract || {}).due || ''])), 'text/csv'),
     hist: async () => {
       let rows = [], before = 0;
       for (let i = 0; i < 20; i++) { const r = await api('/history?limit=200' + (before ? '&before=' + before : '')); if (!r.ok || !r.data.rows.length) break; rows = rows.concat(r.data.rows); Sync.users = r.data.users || Sync.users; before = r.data.rows[r.data.rows.length - 1].id; if (r.data.rows.length < 200) break; }

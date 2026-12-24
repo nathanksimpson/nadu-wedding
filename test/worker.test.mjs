@@ -114,6 +114,32 @@ ok((await putFile(nathan, P1, 'big.jpg', new Uint8Array(800_000))).status === 41
 ok((await worker.fetch(new Request(base + '/api/plan/files/sdm-s1.jpg', { method: 'DELETE', headers: { cookie: 'sid=' + nathan, origin: base, 'x-plan-id': String(P1) } }), env)).status === 200, 'editor deletes a photo');
 ok((await getFile(nathan, P1, 'sdm-s1.jpg')).status === 404, 'deleted photo is gone');
 await putFile(nathan, P1, 'sdm-s1.jpg', jpg);
+
+// ---- documents (receipts, contracts, quotes): bigger files in parts ----
+const pdf = new Uint8Array(1_800_000); for (let i = 0; i < pdf.length; i++) pdf[i] = (i * 31 + 7) & 255; pdf.set([0x25, 0x50, 0x44, 0x46], 0);
+ok((await call('/api/doc/documents', { method: 'PUT', sid: nathan, plan: P1, body: { value: [{ id: 'd1', file: 'doc-d1.pdf', title: '웨딩홀 계약서', kind: 'contract' }], baseVersion: 0 } })).status === 200, 'documents section saves');
+ok((await putFile(nathan, P1, 'doc-d1.pdf', pdf, 'application/pdf')).status === 200, 'editor uploads a 1.8 MB PDF');
+ok(db.prepare("SELECT COUNT(*) AS n FROM plan_files WHERE plan_id = ? AND name LIKE 'doc-d1.pdf%'").get(P1).n === 3, 'large document stored in parts');
+fr = await worker.fetch(new Request(base + '/api/plan/files/doc-d1.pdf?plan=' + P1 + '&fn=' + encodeURIComponent('웨딩홀 계약서.pdf'), { headers: { cookie: 'sid=' + duyeon } }), env);
+ok(fr.status === 200 && Buffer.from(await fr.arrayBuffer()).equals(Buffer.from(pdf)), 'member downloads the whole document back');
+ok(fr.headers.get('content-disposition').startsWith('inline') && fr.headers.get('content-disposition').includes(encodeURIComponent('웨딩홀')), 'PDF opens inline with its own name');
+fr = await worker.fetch(new Request(base + '/api/plan/files/doc-d1.pdf?plan=' + P1 + '&dl=1', { headers: { cookie: 'sid=' + duyeon } }), env);
+ok(fr.headers.get('content-disposition').startsWith('attachment'), 'download button saves the file');
+ok((await getFile(nathan, P1, 'doc-d1.pdf.p1')).status === 404, 'parts cannot be fetched directly');
+ok((await getFile(eve, P1, 'doc-d1.pdf')).status === 404, 'ISOLATION: cannot read another plan\'s document');
+ok((await putFile(mom, P1, 'doc-x.pdf', pdf, 'application/pdf')).status === 403, 'viewer cannot upload documents');
+ok((await putFile(nathan, P1, 'doc-x.hwp', new Uint8Array([1, 2, 3]), 'application/x-hwp')).status === 200, 'HWP documents accepted');
+ok((await putFile(nathan, P1, 'sdm-x.pdf', pdf, 'application/pdf')).status === 415, 'photo names still take images only');
+ok((await putFile(nathan, P1, 'doc-y.html', new TextEncoder().encode('<script>'), 'text/html')).status === 415, 'HTML is never stored as a document');
+ok((await putFile(nathan, P1, 'doc-big.pdf', new Uint8Array(5_100_000), 'application/pdf')).status === 413, 'documents over 5 MB rejected');
+let us = (await call('/api/plan/file-usage', { sid: nathan, plan: P1 })).data;
+ok(us.files === 3 && us.bytes === jpg.length + pdf.length + 3, 'storage usage counts files, not parts');
+ok((await putFile(nathan, P1, 'doc-d1.pdf', new Uint8Array([0x25, 0x50, 0x44, 0x46, 1]), 'application/pdf')).status === 200, 'replacing a document');
+ok(db.prepare("SELECT COUNT(*) AS n FROM plan_files WHERE plan_id = ? AND name LIKE 'doc-d1.pdf%'").get(P1).n === 1, 'replacing removes the old parts');
+await putFile(nathan, P1, 'doc-d1.pdf', pdf, 'application/pdf');
+ok((await worker.fetch(new Request(base + '/api/plan/files/doc-d1.pdf', { method: 'DELETE', headers: { cookie: 'sid=' + nathan, origin: base, 'x-plan-id': String(P1) } }), env)).status === 200, 'editor deletes a document');
+ok(db.prepare("SELECT COUNT(*) AS n FROM plan_files WHERE plan_id = ? AND name LIKE 'doc-d1.pdf%'").get(P1).n === 0, 'deleting removes every part');
+await putFile(nathan, P1, 'doc-d1.pdf', pdf, 'application/pdf');
 const members = (await call('/api/plan/members', { sid: nathan, plan: P1 })).data.members;
 ok(members.length === 3 && members.map((m) => m.role).join() === 'owner,editor,viewer', 'members list with roles');
 const momId = members.find((m) => m.display === '엄마').id;
@@ -144,6 +170,8 @@ ok((await call('/api/doc/guests', { method: 'PUT', sid: duyeon, plan: P1, body: 
 ok((await call(`/api/admin/plans/${P1}`, { method: 'PATCH', sid: eve, body: { extendDays: 9999 } })).status === 404, 'non-admin cannot extend a plan');
 
 // ---- full backup (admin only) restores into an empty database ----
+// a long Korean section (over 100 KB) with quotes and emoji must survive being cut into pieces
+await call('/api/doc/tasks', { method: 'PUT', sid: nathan, plan: P1, body: { value: [{ id: 't1', text: "견적 '비교' 💍".repeat(8000) }], baseVersion: 0 } });
 ok((await call('/api/admin/backup', { sid: eve })).status === 404, 'non-admin cannot download the full backup');
 ok((await call('/api/admin/backup')).status === 401, 'signed-out visitors cannot download the full backup');
 {
@@ -151,6 +179,8 @@ ok((await call('/api/admin/backup')).status === 401, 'signed-out visitors cannot
   const sql = await res.text();
   ok(res.status === 200 && /attachment; filename="nadu-wedding-staging-backup-\d{8}-\d{4}\.sql"/.test(res.headers.get('content-disposition') || ''), 'backup downloads as a dated .sql file');
   ok(!sql.includes(nathan) && !/INSERT OR REPLACE INTO "sessions"/.test(sql), 'backup leaves out sign-in sessions');
+  ok(sql.split('\n').every((l) => Buffer.byteLength(l) < 100_000), 'no backup statement is over D1\'s 100 KB limit');
+  ok(db.prepare("SELECT COUNT(*) AS n FROM plan_files WHERE name LIKE 'doc-d1.pdf%'").get().n === 3 && /-- rows: \{.*"plan_files":\d+/.test(sql.slice(-400)), 'backup includes documents and ends with its row counts');
   const restored = new DatabaseSync(':memory:'); restored.exec(sql);
   const tables = ['users', 'plans', 'plan_members', 'plan_invites', 'plan_docs', 'plan_history', 'plan_files'];
   const same = tables.every((t) => JSON.stringify(db.prepare(`SELECT * FROM ${t} ORDER BY rowid`).all()) === JSON.stringify(restored.prepare(`SELECT * FROM ${t} ORDER BY rowid`).all()));
