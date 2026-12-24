@@ -271,13 +271,18 @@ section.collapsed .sec-head > :not(.ttl) { display: none; }
 .stbtn { border: 1px solid transparent; border-radius: 999px; min-height: 34px; padding: 4px 14px; font-size: 13px; font-weight: 600; background: var(--gold-soft); color: var(--gold); white-space: nowrap; }
 .stbtn[aria-pressed="true"] { background: var(--good-soft); color: var(--good); } .stbtn:hover:not(:disabled) { border-color: currentColor; } .stbtn:disabled { opacity: 1; }
 @media (pointer: coarse) { #exp-table input.money, #exp-table select, .stbtn { min-height: 42px; } }
-#exp-table .x-cat { white-space: normal; min-width: 5.5rem; max-width: 8rem; } #exp-table .x-by .small { white-space: normal; max-width: 13rem; }
-@media (max-width: 900px) {
-  #exp-table, #exp-table tbody { display: block; } #exp-table thead { display: none; }
-  #exp-table tr { display: grid; grid-template-columns: minmax(7rem, 1fr) auto minmax(0, 1.2fr); gap: 8px; align-items: start; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-  #exp-table td { display: block; padding: 0; border: 0; white-space: normal; text-align: left; min-width: 0; } #exp-table td:empty { display: none; }
-  #exp-table .x-cat { grid-column: 1 / 3; max-width: none; font-size: 12px; color: var(--muted); } #exp-table .x-by select { width: 100%; } #exp-table .x-by .small { max-width: none; } #exp-table .x-by .chip { margin: 4px 0 0 !important; } #exp-table .x-act { grid-row: 1; grid-column: 3; } #exp-table .x-name, #exp-table .x-memo { grid-column: 1 / -1; } #exp-table .x-memo { font-size: 13px; color: var(--muted); }
-  #exp-table .x-amt input.money { width: 100%; } #exp-table tr.tot { grid-template-columns: 1fr auto; } #exp-table tr.tot td { background: none; } #exp-table tr.tot { background: var(--sunk); }
+/* both lists: names wrap and long file names are cut short, so the table never outgrows the page */
+.x-name { white-space: normal; min-width: 11rem; } .x-name .att-file.sm { max-width: min(100%, 15rem); } .x-cat { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+:is(#exp-table, #vendor-table) td.wrap-cell { min-width: 7rem; overflow-wrap: anywhere; } #exp-table .x-by .small { white-space: normal; max-width: 11rem; } #exp-table .x-by .chip { margin: 4px 0 0 !important; } #exp-table .x-by select { max-width: 10rem; }
+@media (max-width: 980px) {
+  :is(#exp-table, #vendor-table), :is(#exp-table, #vendor-table) tbody { display: block; } :is(#exp-table, #vendor-table) thead { display: none; }
+  :is(#exp-table, #vendor-table) tr { display: grid; grid-template-columns: minmax(7rem, 1fr) auto minmax(0, 1.2fr); gap: 8px; align-items: start; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  :is(#exp-table, #vendor-table) td { display: block; padding: 0; border: 0; white-space: normal; text-align: left; min-width: 0; } :is(#exp-table, #vendor-table) td:empty { display: none; }
+  .x-name { grid-column: 1 / 3; } .x-act { grid-row: 1; grid-column: 3; } :is(#exp-table, #vendor-table) .x-memo { grid-column: 1 / -1; min-width: 0; font-size: 13px; }
+  #exp-table .x-amt input.money, #exp-table .x-by select { width: 100%; max-width: none; } #exp-table .x-by .small { max-width: none; }
+  :is(#exp-table, #vendor-table) tr.tot { grid-template-columns: 1fr auto; background: var(--sunk); } :is(#exp-table, #vendor-table) tr.tot td { background: none; }
+  #vendor-table tr.picked { box-shadow: inset 3px 0 0 var(--accent); } #vendor-table tr.picked td:first-child { box-shadow: none; }
+  #vendor-table tr:not(.tot) { grid-template-columns: repeat(3, minmax(0, 1fr)); } #vendor-table td[data-l]::before { content: attr(data-l); display: block; font-family: var(--body, inherit); font-size: 11.5px; font-weight: 400; color: var(--muted); } #vendor-table .x-pick { grid-column: 1 / -1; }
 }
 /* 스드메 in the budget */
 .sb-row { display: grid; grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
@@ -2352,16 +2357,16 @@ body.gated .wrap { visibility: hidden; }
     if (ps && ps !== document.activeElement) { const v = ps.value; ps.replaceChildren(...opts.payees().map(([k, l]) => el('option', { value: k, text: l }))); ps.value = v; if (ps.selectedIndex < 0) ps.value = ''; }
     const et = expTotals();
     const tbl = $('exp-table'); tbl.innerHTML = '';
-    thead(tbl, [[T('fCat'), 'l'], [T('fItem'), 'l'], [T('fAmt')], [T('fStatus'), 'l'], [T('fPaidBy'), 'l'], [T('fMemo'), 'l'], ['']]);
+    thead(tbl, [[T('fItem'), 'l'], [T('fAmt')], [T('fStatus'), 'l'], [T('fPaidBy'), 'l'], [T('fMemo'), 'l'], ['']]);
     const tb = el('tbody'), order = BCATS.map((c) => c[0]);
     const list = S.expenses.slice().sort((a, b) => (a.status === 'paid') - (b.status === 'paid') || order.indexOf(a.cat) - order.indexOf(b.cat));
-    if (!list.length) emptyRow(tb, 7, T('expEmpty'));
+    if (!list.length) emptyRow(tb, 6, T('expEmpty'));
     list.forEach((x) => tb.append(el('tr', {},
-      el('td', { class: 'l x-cat', text: cname(x.cat) }), el('td', { class: 'l vname x-name' }, x.name, el('div', { class: 'vsub' }, homeOf('e:' + x.id)[0] !== 'e' && linkTarget(homeOf('e:' + x.id)).label !== x.name ? el('span', { class: 'small', text: '↳ ' + linkTarget(homeOf('e:' + x.id)).label }) : null, vendorBits('e:' + x.id))), el('td', { class: 'n x-amt' }, quickAmount(x)),
+      el('td', { class: 'l vname x-name' }, el('span', { class: 'x-cat', text: cname(x.cat) }), x.name, el('div', { class: 'vsub' }, homeOf('e:' + x.id)[0] !== 'e' && linkTarget(homeOf('e:' + x.id)).label !== x.name ? el('span', { class: 'small', text: '↳ ' + linkTarget(homeOf('e:' + x.id)).label }) : null, vendorBits('e:' + x.id))), el('td', { class: 'n x-amt' }, quickAmount(x)),
       el('td', { class: 'l x-st' }, quickStatus(x)),
       el('td', { class: 'l x-by' }, quickPayer(x), x.custom && x.split ? el('span', { class: 'chip', style: 'margin-left:6px', title: splitText(x.split), text: T('ownSplitChip') }) : null, x.custom && x.split ? el('div', { class: 'small', text: splitText(x.split) }) : null), el('td', { class: 'l wrap-cell x-memo', text: x.memo || '' }),
       rowActs(() => forms.exp.edit(x), () => { S.expenses = S.expenses.filter((y) => y.id !== x.id); save(); renderSpend(); prepSums(); }, null, 'x-act'))));
-    if (list.length) tb.append(el('tr', { class: 'tot' }, el('td', { class: 'l', colspan: 2, text: T('sumAll') }), el('td', { class: 'n', id: 'exp-sum', text: won(et.paid + et.planned) }), el('td', { colspan: 4 })));
+    if (list.length) tb.append(el('tr', { class: 'tot' }, el('td', { class: 'l', text: T('sumAll') }), el('td', { class: 'n', id: 'exp-sum', text: won(et.paid + et.planned) }), el('td', { colspan: 4 })));
     tbl.append(tb);
     spendTotals();
   }
@@ -2538,7 +2543,7 @@ body.gated .wrap { visibility: hidden; }
   }
   const homeItem = (link) => itemOf(homeOf(link));
   const docsFor = (link) => { const h = homeOf(link); return active(S.documents).filter((d) => d.link && homeOf(d.link) === h).sort((a, b) => (b.kind === 'contract') - (a.kind === 'contract')); };
-  const contractFiles = (link) => docsFor(link).filter((d) => d.kind === 'contract').map((d) => el('a', { class: 'att-file sm', href: docHref(d, !DOC_INLINE.has(d.mime)), target: '_blank', rel: 'noopener', title: d.title }, '✍️', el('span', { text: d.title || T('docContract') })));
+  const contractFiles = (link) => docsFor(link).filter((d) => d.kind === 'contract').map((d) => el('a', { class: 'att-file sm', href: docHref(d, !DOC_INLINE.has(d.mime)), target: '_blank', rel: 'noopener', title: d.title || '' }, '✍️', el('span', { text: d.title || T('docContract') })));
   // Everything about the vendor behind a row or card: contract status, the contract itself, details window, files.
   function vendorBits(link, { phone, buttons = true } = {}) {
     const x = homeItem(link); if (!x) return [];
@@ -2836,16 +2841,16 @@ body.gated .wrap { visibility: hidden; }
         const fin = n(v.final) || n(v.quote), inExp = S.expenses.some((e) => e.vendorId === v.id);
         const pickB = el('button', { type: 'button', class: v.picked ? 'chipbtn' : 'chipbtn', 'aria-pressed': String(!!v.picked), text: v.picked ? T('pickedL') : T('pickL') });
         pickB.addEventListener('click', () => { v.picked = !v.picked; save(); renderVendors(); });
-        const cell = el('td', { class: 'l' }, el('div', { class: 'row-btns' }, pickB));
+        const cell = el('td', { class: 'l x-pick' }, el('div', { class: 'row-btns' }, pickB));
         if (v.picked) {
           if (inExp) cell.firstChild.append(el('span', { class: 'chip good', text: T('inExp') }));
           else { const add = el('button', { type: 'button', text: T('toExp') }); add.addEventListener('click', () => { S.expenses.push({ id: uid(), cat: v.cat, name: v.name, amount: fin, status: 'planned', paidBy: 'g', memo: v.memo || '', vendorId: v.id }); save(); renderVendors(); prepSums(); toast(T('addedExp')); }); cell.firstChild.append(add); }
         }
         const saved = n(v.quote) && n(v.final) ? n(v.quote) - n(v.final) : 0;
         tb.append(el('tr', { class: (low != null && fin === low ? 'best ' : '') + (v.picked ? 'picked' : '') },
-          el('td', { class: 'l vname' }, v.name, el('div', { class: 'vsub' }, vendorBits('v:' + v.id, { phone: true }))), el('td', { class: 'n', text: n(v.quote) ? won(n(v.quote)) : '–' }), el('td', { class: 'n fin', text: fin ? won(fin) : '–' }),
-          el('td', { class: 'n ' + (saved > 0 ? 'pos' : ''), text: saved ? won(saved) : '–' }), el('td', { class: 'l wrap-cell', text: v.memo || '' }), cell,
-          rowActs(() => forms.vendor.edit(v), null, archiveBtn(v, `vd-${v.id}-arch`, redraw))));
+          el('td', { class: 'l vname x-name' }, v.name, el('div', { class: 'vsub' }, vendorBits('v:' + v.id, { phone: true }))), el('td', { class: 'n', 'data-l': T('fQuote'), text: n(v.quote) ? won(n(v.quote)) : '–' }), el('td', { class: 'n fin', 'data-l': T('fFinal'), text: fin ? won(fin) : '–' }),
+          el('td', { class: 'n ' + (saved > 0 ? 'pos' : ''), 'data-l': T('savedL'), text: saved ? won(saved) : '–' }), el('td', { class: 'l wrap-cell x-memo', text: v.memo || '' }), cell,
+          rowActs(() => forms.vendor.edit(v), null, archiveBtn(v, `vd-${v.id}-arch`, redraw), 'x-act')));
       });
     });
     tbl.append(tb);
