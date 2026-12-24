@@ -203,6 +203,19 @@ ok((await call('/api/me', { sid: duyeon })).status === 401, 'reset signs out old
 ok((await call('/api/reset', { method: 'POST', body: { token, password: 'another1' } })).status === 400, 'reset link works only once');
 ok((await call('/api/login', { method: 'POST', body: { email: 'duyeon@example.com', password: 'newpassword' } })).sid, 'login with the new password');
 
+// ---- invite-only sign-up ----
+env.SIGNUP_OPEN = 'false'; env.CF_VERSION = { id: 'rel-1' };
+ok((await call('/api/env')).data.signupOpen === false, 'site says sign-up is closed');
+r = await call('/api/signup', { method: 'POST', body: { email: 'stranger@example.com', display: 'S', password: 'password1', agree: true } });
+ok(r.status === 403 && r.data.error === 'signup_closed', 'strangers cannot sign up');
+ok((await call('/api/signup', { method: 'POST', body: { email: 'stranger@example.com', display: 'S', password: 'password1', agree: true, invite: 'AAAAA-BBBBB' } })).status === 403, 'a made-up code does not help');
+const code2 = (await call('/api/plan/invites', { method: 'POST', sid: nathan, plan: P1, body: { role: 'viewer' } })).data.code;
+r = await call('/api/signup', { method: 'POST', body: { email: 'aunt@example.com', display: '이모', password: 'password1', agree: true, invite: code2 } });
+ok(r.status === 200 && (await call('/api/plans/join', { method: 'POST', sid: r.sid, body: { code: code2 } })).status === 200, 'an invited person signs up and the code still joins the plan');
+ok((await call('/api/signup', { method: 'POST', body: { email: 'cousin@example.com', display: 'C', password: 'password1', agree: true, invite: code2 } })).status === 403, 'a used code cannot open another account');
+ok((await call('/api/changes?since=0', { sid: nathan, plan: P1 })).data.app === 'rel-1', 'changes report the running release');
+delete env.SIGNUP_OPEN;
+
 // ---- account deletion ----
 const solo = (await signup('solo@example.com', 'Solo')).sid;
 const P3 = (await call('/api/plans', { method: 'POST', sid: solo, body: { partner_a: 'S' } })).data.id;

@@ -32,6 +32,9 @@ One Cloudflare Worker serves the page (`public/`) and the API (`src/worker.js`);
 - **스드메 in the budget:** the budget reads the 스드메 tab's picks live (`NaduSdm.comboParts` → `sdmBudget()`); nothing is copied.
   Each part counts once: the pick, or else the typed non-venue lines for that part (matched by name in `sdmPart`, or set
   on the line as `sdm`).
+- **Payments:** every payment is an expense with an optional `due` date. The dashboard's upcoming payments and each
+  contract's paid / left / next date are read from them (`payOf`). A budget line can take its amount from an expense (`exp`).
+- **Sign-up:** `SIGNUP_OPEN=false` (current setting) lets only people with a valid invite code make an account.
 - **Archive:** venues, cars, vendors, 스드메 listings and documents are archived (`archived: <time>` on the record), which
   takes them out of lists, comparisons and totals. Permanent delete exists only inside an archive.
 - Users can delete their account in Settings; a plan whose last member leaves is deleted with its data.

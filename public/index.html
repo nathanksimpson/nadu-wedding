@@ -284,6 +284,23 @@ section.collapsed .sec-head > :not(.ttl) { display: none; }
   #vendor-table tr.picked { box-shadow: inset 3px 0 0 var(--accent); } #vendor-table tr.picked td:first-child { box-shadow: none; }
   #vendor-table tr:not(.tot) { grid-template-columns: repeat(3, minmax(0, 1fr)); } #vendor-table td[data-l]::before { content: attr(data-l); display: block; font-family: var(--body, inherit); font-size: 11.5px; font-weight: 400; color: var(--muted); } #vendor-table .x-pick { grid-column: 1 / -1; }
 }
+/* wide tables: rows become cards on tablets and phones (labels come from the header, see stack()) */
+@media (max-width: 980px) {
+  .stack, .stack tbody { display: block; } .stack thead { display: none; }
+  .stack tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 8px 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .stack td { display: block; padding: 0; border: 0; text-align: left; white-space: normal; min-width: 0 !important; overflow-wrap: anywhere; } .stack td:empty { display: none; }
+  .stack td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font-family: var(--body); font-size: 11.5px; font-weight: 400; color: var(--muted); }
+  .stack tr.sel { background: var(--accent-soft); } .stack tr.sel td { background: none; } .stack td input:is([type=radio], [type=checkbox]) { margin: 2px 6px 2px 0; display: inline-block; vertical-align: middle; width: auto; } .stack td .check { display: inline-flex; }
+  .stack td.wide, .stack td[colspan] { grid-column: 1 / -1; } .stack td.wide::before { display: none !important; } .stack .rowacts { justify-content: flex-start; } .stack td input:not([type=checkbox]):not([type=radio]) { width: 100%; }
+}
+@media (max-width: 560px) { .tight th, .tight td { padding: 8px 7px; white-space: normal; font-size: 13px; } .tight td.n { white-space: nowrap; font-size: 12px; letter-spacing: -.02em; } .tight th { font-size: 11px; } .tight th, .tight td { padding: 8px 5px; } .tight .mini { min-width: 0; } }
+#cmp th, #cmp td { padding-left: 8px; padding-right: 8px; } #cmp th { white-space: normal; } #cmp .vname, #guest-table .vname, #gift-table .vname { white-space: normal; } #cmp td:nth-child(2) { white-space: normal; min-width: 8rem; } #cmp td .chip { white-space: normal; } #guest-table td:nth-child(3) { white-space: normal; }
+/* upcoming payments */
+.pay-list { list-style: none; margin: 0; padding: 0; } .pay-list li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); } .pay-list li:last-child { border: 0; }
+.pay-list .d { font-size: 13px; color: var(--muted); } .pay-list .late .d { color: var(--bad); font-weight: 600; } .pay-list .soon .d { color: var(--warn); font-weight: 600; } .pay-list .t { overflow-wrap: anywhere; } .pay-list .t small { display: block; color: var(--muted); } .pay-list .n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .pay-list li { grid-template-columns: minmax(0, 1fr) auto; } .pay-list .d { grid-column: 1 / -1; } .pay-list .stbtn { grid-column: 2; grid-row: 2 / span 2; } .pay-list .n { grid-column: 1; } }
+.new-ver { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 60; border-radius: 999px; padding: 10px 20px; background: var(--accent); color: var(--bg); border: 0; font-weight: 600; box-shadow: 0 4px 18px rgb(0 0 0 / .25); }
+@media print { .new-ver { display: none; } }
 /* 스드메 in the budget */
 .sb-row { display: grid; grid-template-columns: minmax(5rem, auto) minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .sb-row .n { font-family: var(--mono); font-variant-numeric: tabular-nums; } .sb-row .nm { overflow-wrap: anywhere; } .sb-row .old { grid-column: 2 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
@@ -534,9 +551,10 @@ body.gated .wrap { visibility: hidden; }
     <section id="dash" class="app">
       <div class="sec-head"><h2 data-t="tDash"></h2></div>
       <div class="summary" id="dash-tiles"></div>
+      <div class="panel" id="pay-panel"><h3 data-t="payUp"></h3><p class="small" id="pay-sum" style="margin:0 0 4px"></p><ul class="pay-list" id="pay-list"></ul></div>
       <div class="two">
         <div class="panel"><h3 data-t="dUp"></h3><ul class="upnext" id="upnext"></ul></div>
-        <div class="panel scroll"><h3 data-t="dStage"></h3><table id="stageprog"></table></div>
+        <div class="panel scroll"><h3 data-t="dStage"></h3><table id="stageprog" class="tight"></table></div>
       </div>
     </section>
   </div>
@@ -644,13 +662,13 @@ body.gated .wrap { visibility: hidden; }
       <div class="summary" id="spend-tiles"></div>
       <div id="exp-form-host"></div>
       <div class="panel scroll"><table id="exp-table"></table></div>
-      <div class="panel scroll"><h3 data-t="byCat"></h3><table id="cat-table"></table></div>
+      <div class="panel scroll"><h3 data-t="byCat"></h3><table id="cat-table" class="tight"></table></div>
     </section>
     <section id="settle" class="app">
       <div class="sec-head"><h2 data-t="sTitle"></h2></div>
       <p class="small" data-t="sHint" style="margin:0"></p>
       <div class="ratio" id="ratio"></div>
-      <div class="panel scroll"><table id="settle-table"></table></div>
+      <div class="panel scroll"><table id="settle-table" class="tight"></table></div>
       <h3 data-t="sTransfers"></h3>
       <ul class="transfers" id="transfers"></ul>
       <p class="small" data-t="sepNote" style="margin:0"></p>
@@ -745,6 +763,7 @@ body.gated .wrap { visibility: hidden; }
     <label class="f gv-signup" for="g-display"><span data-t="gName"></span><input id="g-display" name="display" maxlength="40" autocomplete="nickname"></label>
     <label class="f gv-login gv-signup" for="g-pass"><span data-t="gPass"></span><input id="g-pass" name="password" type="password" autocomplete="current-password" minlength="8"></label>
     <label class="f gv-reset" for="g-newpass"><span data-t="gNewPass"></span><input id="g-newpass" name="new-password" type="password" autocomplete="new-password" minlength="8"></label>
+    <div class="gv-signup" id="g-invite-box"><p class="small" data-t="gInviteOnly"></p><label class="f" for="g-invite"><span data-t="obCode"></span><input id="g-invite" class="mono" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHJK"></label></div>
     <div class="gv-signup">
       <label class="check" for="g-agree"><input id="g-agree" type="checkbox"> <span data-t="gAgree"></span></label>
       <button type="button" class="link" id="g-privacy-link" data-t="gPrivacy"></button>
@@ -982,7 +1001,10 @@ body.gated .wrap { visibility: hidden; }
     if (ln.per === 'ratio') return Math.ceil(billed / Math.max(1, n(ln.each)));
     return 1;
   }
-  const lineCost = (ln, billed) => n(ln.amount) * lineCount(ln, billed);
+  // A line can take its amount from an expense (ln.exp = its id), so the price is kept in one place.
+  const lineExp = (ln) => ln.exp ? (S.expenses || []).find((x) => x.id === ln.exp) : null;
+  const amtOf = (ln) => { const x = lineExp(ln); return n(x ? x.amount : ln.amount); };
+  const lineCost = (ln, billed) => amtOf(ln) * lineCount(ln, billed);
   const pkgOf = (v) => (v.packages || []).find((p) => p.id === v.pkg);
   const pkgHas = (p, ln) => (p.on || []).includes(ln.id);
   const pkgEdited = (v, p) => v.lines.some((ln) => ln.opt && lineOn(ln) !== pkgHas(p, ln));
@@ -995,7 +1017,7 @@ body.gated .wrap { visibility: hidden; }
   // [label, cost] rows of what is switched on, for the cash flow and the report
   function costRows(v) {
     const billed = billedOf(v), p = pkgOf(v);
-    const rows = (v.lines || []).filter(lineOn).map((l) => [nm(l) + (l.per ? ` (${comma(lineCount(l, billed))} × ${comma(n(l.amount))})` : ''), lineCost(l, billed)]);
+    const rows = (v.lines || []).filter(lineOn).map((l) => [nm(l) + (l.per ? ` (${comma(lineCount(l, billed))} × ${comma(amtOf(l))})` : ''), lineCost(l, billed)]);
     if (p && n(p.discount)) rows.push([`${nm(p)} · ${T('pkgDisc')}`, -n(p.discount)]);
     return rows;
   }
@@ -1323,6 +1345,11 @@ body.gated .wrap { visibility: hidden; }
     p.addEventListener('change', () => { if (p.value) ln.sdm = p.value; else delete ln.sdm; changed(); });
     return el('label', { class: 'check', for: p.id }, T('sbPart'), p);
   }
+  function expPicker(ln, base, changed) {
+    const p = el('select', { id: base + '-exp' }, el('option', { value: '', text: T('lnExpNone') }), S.expenses.map((x) => el('option', { value: x.id, text: `${x.name} · ${won(n(x.amount))}` }))); p.value = lineExp(ln) ? ln.exp : '';
+    p.addEventListener('change', () => { if (p.value) { ln.exp = p.value; ln.amount = amtOf(ln); } else { ln.amount = amtOf(ln); delete ln.exp; } changed(); });
+    return el('label', { class: 'check', for: p.id }, T('lnExp'), p);
+  }
   function costLines(v, px, redraw) {
     const changed = () => costChanged(redraw);
     // What counts (required and ticked) is listed first, the rest below; each part keeps the order you dragged it into.
@@ -1355,9 +1382,10 @@ body.gated .wrap { visibility: hidden; }
       const label = langInput(base + '-t', ln, { 'aria-label': T('itemPh') });
       if (v.show) { const was = sdmPart(ln); label.addEventListener('change', () => { if (sdmPart(ln) !== was) setTimeout(() => { if (!dragging) { const id = document.activeElement && document.activeElement.id; redraw(); compute(); if (id) document.getElementById(id)?.focus({ preventScroll: true }); } }, 0); }); }
       row.append(label,
-        moneyInput(base + '-a', () => ln.amount, (x) => ln.amount = x, { 'aria-label': 'Amount' }), gear,
+        moneyInput(base + '-a', () => amtOf(ln), (x) => { ln.amount = x; const e = lineExp(ln); if (e) e.amount = x; }, { 'aria-label': 'Amount' }), gear,
         delBtn('Remove', () => { v.lines.splice(v.lines.indexOf(ln), 1); (v.packages || []).forEach((p) => { p.on = (p.on || []).filter((x) => x !== ln.id); }); save(); redraw(); compute(); }));
       if (ln.per) row.append(el('div', { class: 'sub', id: base + '-calc' }));
+      if (lineExp(ln)) row.append(el('div', { class: 'sub', text: '🔗 ' + T('lnExpNote')(lineExp(ln).name) }));
       if (open) {
         const opt = el('input', { type: 'checkbox', class: 'ck', id: base + '-opt' }); opt.checked = !!ln.opt;
         opt.addEventListener('change', () => { if (opt.checked) { ln.opt = true; ln.on = true; (v.packages || []).forEach((p) => { p.on = [...(p.on || []), ln.id]; }); } else { delete ln.opt; delete ln.on; } changed(); });
@@ -1367,7 +1395,7 @@ body.gated .wrap { visibility: hidden; }
         row.append(el('div', { class: 'set' }, el('label', { class: 'check', for: opt.id }, opt, T('optional')), el('label', { class: 'check', for: per.id }, T('priceBy'), per),
           ln.per === 'qty' ? el('label', { class: 'check', for: base + '-qty' }, T('qty'), numInput(base + '-qty', () => ln.qty, (x) => ln.qty = x, { min: 0 })) : null,
           ln.per === 'ratio' ? el('label', { class: 'check', for: base + '-each' }, T('each'), numInput(base + '-each', () => ln.each, (x) => ln.each = x, { min: 1 })) : null,
-          v.show ? partPicker(ln, base, changed) : null));
+          v.show ? partPicker(ln, base, changed) : null, v.show ? expPicker(ln, base, changed) : null));
       }
       box.append(row);
     });
@@ -1408,7 +1436,7 @@ body.gated .wrap { visibility: hidden; }
       b.querySelector('[data-pt]').textContent = kr(pkgTotal(v, p));
     });
     const billed = billedOf(v);
-    v.lines.forEach((ln) => { const c = $(`${px}-${ln.id}-calc`); if (c) c.textContent = `${comma(lineCount(ln, billed))} × ${won(n(ln.amount))} = ${won(lineCost(ln, billed))}`; });
+    v.lines.forEach((ln) => { const c = $(`${px}-${ln.id}-calc`); if (c) c.textContent = `${comma(lineCount(ln, billed))} × ${won(amtOf(ln))} = ${won(lineCost(ln, billed))}`; });
   }
   // A copied card gets new ids everywhere, so its packages point at its own lines.
   function freshIds(c) {
@@ -1559,6 +1587,7 @@ body.gated .wrap { visibility: hidden; }
         el('td', { class: 'l', style: 'min-width:14rem' }, textInput(`l-${l.id}-note`, () => l.note, (x) => l.note = x, { 'aria-label': T('colNotes') })),
         el('td', {}, delBtn('Delete loan', () => { S.loans = S.loans.filter((y) => y !== l); if (S.selectedLoan === l.id) S.selectedLoan = S.loans[0]?.id; save(); renderLoans(); compute(); }))));
     });
+    stack($('loan-cmp'), [1, 7]);
   }
 
   // ---------- shared visual builders (app + report) ----------
@@ -1679,6 +1708,7 @@ body.gated .wrap { visibility: hidden; }
         el('td', { class: 'l' }, r), el('td', { class: 'l' }, el('span', { class: 'vname', text: nm(x.v) }), el('div', { class: 'vsub' }, vendorBits('h:' + x.v.id, { buttons: false }))), el('td', { class: 'l' }, chips),
         td(x.venueTotal), td(x.total), td(x.gift), td(x.net), td(x.surplus), td(x.honsu), td(x.final)));
     });
+    stack($('cmp'), [1]);
 
     S.venues.forEach((v) => updateCostParts(v, `v-${v.id}-l`)); S.cars.forEach((c) => updateCostParts(c, `car-${c.id}-l`)); (S.categories || []).forEach((c) => updateCostParts(c, `cat-${c.id}-l`));
     updateCostParts({ lines: S.nonVenue }, 'nv'); updateCostParts({ lines: S.nonVenue }, 'sdmb'); drawSdmBudget(M.sdmB); updateCostParts({ lines: S.afterCosts }, 'ac');
@@ -2030,6 +2060,17 @@ body.gated .wrap { visibility: hidden; }
     ctStatus: 'Contract status', ctStates: { '': 'No contract yet', review: 'Reviewing contract', signed: 'Signed', cancelled: 'Cancelled' }, ctSigned: 'Date signed', ctTotal: 'Contract total', ctDeposit: 'Deposit paid', ctBalance: 'Balance left', ctDue: 'Next payment due', ctTerms: 'Key terms (cancellation, refunds, what’s included, extra fees …)', ctDueOn: (d) => `Next payment ${d}`
   });
 
+  Object.assign(L.ko, {
+    fDue: '납부일', payUp: '다가오는 납부', payNone: '남은 납부가 없어요', payNoDate: '날짜 미정', payLate: (d) => `${d} 지남`, payToday: '오늘', payIn: (k) => `${k}일 남음`, paySum: (a, b) => `30일 안에 ${a} · 전체 남은 금액 ${b}`,
+    ctPays: '납부 내역 (지출과 연결)', ctPaid: '낸 금액', ctLeft: '남은 금액', ctAddPay: '+ 납부 추가', ctPayName: (x) => `${x} 잔금`, ctDiff: (a, b) => `지출에 적은 합계는 ${a}, 계약 총액은 ${b}이에요.`, ctSignHint: '낸 금액이 있어요. 계약을 마쳤다면:', ctMarkSigned: '계약 완료로 바꾸기',
+    lnExp: '금액 연결 (지출)', lnExpNone: '연결 안 함', lnExpNote: (x) => `지출 ‘${x}’ 금액과 연결됨`, verNew: '새 버전이 있어요 · 새로고침', gInviteOnly: '지금은 초대받은 분만 가입할 수 있어요. 받은 초대 코드를 넣어 주세요.'
+  });
+  Object.assign(L.en, {
+    fDue: 'Due date', payUp: 'Upcoming payments', payNone: 'Nothing left to pay', payNoDate: 'No date yet', payLate: (d) => `${d} · overdue`, payToday: 'Today', payIn: (k) => `in ${k} day${k === 1 ? '' : 's'}`, paySum: (a, b) => `${a} due within 30 days · ${b} left in total`,
+    ctPays: 'Payments (from Spending)', ctPaid: 'Paid so far', ctLeft: 'Left to pay', ctAddPay: '+ Add a payment', ctPayName: (x) => `${x} balance`, ctDiff: (a, b) => `Payments in Spending add up to ${a}; the contract total is ${b}.`, ctSignHint: 'A payment has been made. If the contract is done:', ctMarkSigned: 'Mark as signed',
+    lnExp: 'Take the amount from Spending', lnExpNone: 'Not linked', lnExpNote: (x) => `Same amount as “${x}” in Spending`, verNew: 'New version · tap to reload', gInviteOnly: 'Sign-up is by invitation only right now. Enter the code you were given.'
+  });
+
   function ensurePrep() {
     S.wedding = S.wedding || ''; S.checks = S.checks || {}; S.tasks = S.tasks || [];
     S.expenses = S.expenses || []; S.split = S.split || { g: 25, b: 25, gp: 25, bp: 25 };
@@ -2067,6 +2108,11 @@ body.gated .wrap { visibility: hidden; }
   const tile = (k, v, s, cls) => el('div', { class: 'stat' }, el('div', { class: 'k', text: k }), el('div', { class: 'v ' + (cls || ''), text: v }), el('div', { class: 's', text: s && s !== v ? s : '' }));
   const people = (k) => S.lang === 'ko' ? `${k}${T('unitP')}` : String(k);
   function thead(tbl, cols) { tbl.append(el('thead', {}, el('tr', {}, cols.map(([k, cls]) => el('th', { class: cls || '', text: k }))))); }
+  // Marks a wide table so its rows turn into cards on small screens; wide: cells that take a full line (names, notes).
+  function stack(tbl, wide = [0]) {
+    const heads = [...tbl.querySelectorAll('thead th')].map((th) => th.textContent.trim()); tbl.classList.add('stack');
+    tbl.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (td.colSpan > 1) return; td.dataset.l = heads[i] || ''; td.classList.toggle('wide', wide.includes(i)); }));
+  }
   function emptyRow(tb, span, msg) { tb.append(el('tr', {}, el('td', { class: 'empty-row', colspan: span, text: msg }))); }
   function rowActs(onEdit, onDel, last, cls = '') { return el('td', { class: cls }, el('div', { class: 'rowacts' }, onEdit ? Object.assign(el('button', { type: 'button', text: T('edit') }), { onclick: onEdit }) : null, last || delBtn('Delete', onDel))); }
 
@@ -2143,6 +2189,7 @@ body.gated .wrap { visibility: hidden; }
     tl.append(tile(T('kDday'), main, sub), tile(T('kProg'), pctOf(d, items.length) + '%', `${d} / ${items.length}`),
       tile(T('kPaid'), kr(et.paid), `${T('kPlanned')} ${kr(et.planned)}`), tile(T('kGuests'), people(gs.yes), `${T('kMeal')} ${gs.meal}${T('unitT')}`),
       tile(T('kGiftTotal'), kr(gt.total), M.sel ? `${T('vsPlan')} ${kr(M.sel.gift)}` : ''), plan);
+    renderPays();
     const up = $('upnext'); up.innerHTML = '';
     const open = items.filter((i) => !isDone(i.id));
     if (!open.length) up.append(el('li', {}, el('span', { class: 't', text: T('upEmpty') })));
@@ -2227,7 +2274,7 @@ body.gated .wrap { visibility: hidden; }
       if (fd.type === 'check') { inp = el('input', { type: 'checkbox', id: iid, name: fd.name }); f.append(el('label', { class: 'check' + (fd.wide ? ' wide' : ''), for: iid }, inp, fd.label)); return; }
       if (fd.type === 'select') { inp = el('select', { id: iid, name: fd.name }, fd.opts().map(([v, l]) => el('option', { value: v, text: l }))); if (fd.def != null) inp.value = fd.def; }
       else {
-        inp = el('input', { id: iid, name: fd.name, type: fd.type === 'number' ? 'number' : 'text', placeholder: fd.ph || '', class: fd.type === 'money' ? 'money' : '', inputmode: fd.type === 'money' ? 'numeric' : undefined, min: fd.type === 'number' ? 0 : undefined });
+        inp = el('input', { id: iid, name: fd.name, type: fd.type === 'number' || fd.type === 'date' ? fd.type : 'text', placeholder: fd.ph || '', class: fd.type === 'money' ? 'money' : '', inputmode: fd.type === 'money' ? 'numeric' : undefined, min: fd.type === 'number' ? 0 : undefined });
         if (fd.def != null) inp.value = fd.def;
         if (fd.type === 'money') inp.addEventListener('blur', () => { if (inp.value !== '') inp.value = comma(parse(inp.value)); });
       }
@@ -2285,7 +2332,7 @@ body.gated .wrap { visibility: hidden; }
     forms.exp = entryForm('exp-form', [
       { name: 'cat', type: 'select', label: T('fCat'), opts: opts.cats }, { name: 'name', type: 'text', label: T('fItem'), ph: T('phExp') },
       { name: 'amount', type: 'money', label: T('fAmt'), onInput: (f) => { if (f.elements.custom.checked) splitPreview(f); } }, { name: 'status', type: 'select', label: T('fStatus'), opts: opts.expStatus },
-      { name: 'paidBy', type: 'select', label: T('fPaidBy'), opts: opts.parties }, { name: 'link', type: 'select', fresh: true, label: T('fFor'), opts: opts.payees, get: (x) => x.vendorId ? 'v:' + x.vendorId : x.ref || '' }, { name: 'memo', type: 'text', label: T('fMemo'), wide: true },
+      { name: 'paidBy', type: 'select', label: T('fPaidBy'), opts: opts.parties }, { name: 'link', type: 'select', fresh: true, label: T('fFor'), opts: opts.payees, get: (x) => x.vendorId ? 'v:' + x.vendorId : x.ref || '' }, { name: 'due', type: 'date', label: T('fDue') }, { name: 'memo', type: 'text', label: T('fMemo'), wide: true },
       { name: 'custom', type: 'check', label: T('fOwnSplit'), wide: true },
       ...PARTIES.map((p) => ({ name: 's' + p[0], type: 'number', label: pname(p[0]), split: true, get: (x) => x.split ? x.split[p[0]] : '', onInput: splitPreview })),
       { name: 'splitnote', type: 'note', split: true }
@@ -2294,7 +2341,7 @@ body.gated .wrap { visibility: hidden; }
       if (!o.name || !o.amount) return false;
       const sp = { g: o.sg, b: o.sb, gp: o.sgp, bp: o.sbp }, any = Object.values(sp).some((v) => v > 0);
       if (o.custom && !any) { splitPreview(forms.exp); forms.exp.elements.sg?.focus(); return false; }
-      const d = { cat: o.cat, name: o.name, amount: o.amount, status: o.status, paidBy: o.paidBy, memo: o.memo, vendorId: o.link[0] === 'v' ? o.link.slice(2) : undefined, ref: /^[hc]:/.test(o.link) ? o.link : undefined, custom: o.custom && any, split: o.custom && any ? sp : null };
+      const d = { cat: o.cat, name: o.name, amount: o.amount, status: o.status, paidBy: o.paidBy, due: o.due || undefined, memo: o.memo, vendorId: o.link[0] === 'v' ? o.link.slice(2) : undefined, ref: /^[hc]:/.test(o.link) ? o.link : undefined, custom: o.custom && any, split: o.custom && any ? sp : null };
       upsert(S.expenses, id, d); save(); renderSpend(); prepSums();
     });
     forms.exp.elements.link.addEventListener('change', (e) => { const t = linkTarget(e.target.value); if (t) forms.exp.elements.cat.value = t.cat; });
@@ -2324,11 +2371,26 @@ body.gated .wrap { visibility: hidden; }
   }
 
   // ---------- spending & split ----------
+  // ---------- payments: every payment is an expense; vendors and the dashboard read them from there ----------
+  const dayText = (d) => { const k = dayNum(d) - todayNum(); return k < 0 ? T('payLate')(fmtShort(dayNum(d))) : `${fmtShort(dayNum(d))} · ${k ? T('payIn')(k) : T('payToday')}`; };
+  const byDue = (a, b) => String(a.due || '9').localeCompare(String(b.due || '9'));
+  const dueChip = (x) => x.due && x.status !== 'paid' ? el('span', { class: 'chip ' + (dayNum(x.due) < todayNum() ? 'bad' : dayNum(x.due) - todayNum() <= 30 ? 'warn' : ''), text: `${T('fDue')} ${dayText(x.due)}` }) : null;
+  function payOf(link) {
+    const h = homeOf(link), list = S.expenses.filter((x) => homeOf('e:' + x.id) === h && h[0] !== 'e'), sum = (p) => list.filter((x) => (x.status === 'paid') === p).reduce((a, x) => a + n(x.amount), 0);
+    const next = list.filter((x) => x.status !== 'paid' && x.due).sort(byDue)[0];
+    return { list: list.sort((a, b) => (b.status === 'paid') - (a.status === 'paid') || byDue(a, b)), paid: sum(true), left: sum(false), next: next ? next.due : '' };
+  }
+  function renderPays() {
+    const open = S.expenses.filter((x) => x.status !== 'paid').sort(byDue), all = (l) => l.reduce((a, x) => a + n(x.amount), 0), soon = open.filter((x) => x.due && dayNum(x.due) - todayNum() <= 30);
+    $('pay-sum').textContent = open.length ? T('paySum')(won(all(soon)), won(all(open))) : '';
+    $('pay-list').replaceChildren(...(open.length ? open.map((x) => { const k = x.due ? dayNum(x.due) - todayNum() : null, v = homeOf('e:' + x.id)[0] !== 'e' ? linkTarget(homeOf('e:' + x.id)).label : '';
+      return el('li', { class: k === null ? '' : k < 0 ? 'late' : k <= 30 ? 'soon' : '' }, el('span', { class: 'd', text: x.due ? dayText(x.due) : T('payNoDate') }), el('span', { class: 't' }, x.name, v && v !== x.name ? el('small', { text: v }) : null), el('span', { class: 'n', text: won(n(x.amount)) }), quickStatus(x, 'pay')); }) : [el('li', {}, el('span', { class: 't', text: T('payNone') }))]));
+  }
   // One field of one expense, changed in the list. Looks the expense up by id, since a sync can replace the objects.
   function quickSet(id, key, v) {
     const x = S.expenses.find((y) => y.id === id); if (!x || x[key] === v) return;
     x[key] = v; save(); spendTotals(); prepSums();
-    if (forms.exp && forms.exp._editId === id) forms.exp.elements[key].value = key === 'amount' ? comma(v) : v; // keep the open form in step
+    if (forms.exp && forms.exp._editId === id) forms.exp.elements[key].value = key === 'amount' ? comma(v) : v || ''; // keep the open form in step
   }
   function quickAmount(x) {
     const i = el('input', { type: 'text', class: 'money', inputmode: 'numeric', autocomplete: 'off', id: 'xq-amt-' + x.id, 'aria-label': `${x.name} · ${T('fAmt')}` });
@@ -2342,10 +2404,10 @@ body.gated .wrap { visibility: hidden; }
     i.addEventListener('blur', show); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') i.blur(); });
     return i;
   }
-  function quickStatus(x) {
-    const b = el('button', { type: 'button', class: 'stbtn', id: 'xq-st-' + x.id, title: T('stTap') });
+  function quickStatus(x, pre = 'xq', after) {
+    const b = el('button', { type: 'button', class: 'stbtn', id: pre + '-st-' + x.id, title: T('stTap') });
     const show = (paid) => { b.textContent = paid ? '✓ ' + T('expPaid') : T('expPlanned'); b.setAttribute('aria-pressed', String(paid)); b.setAttribute('aria-label', `${x.name} · ${paid ? T('expPaid') : T('expPlanned')}`); }; show(x.status === 'paid');
-    b.addEventListener('click', () => { const paid = b.getAttribute('aria-pressed') !== 'true'; quickSet(x.id, 'status', paid ? 'paid' : 'planned'); show(paid); });
+    b.addEventListener('click', () => { const paid = b.getAttribute('aria-pressed') !== 'true'; quickSet(x.id, 'status', paid ? 'paid' : 'planned'); show(paid); if (after) after(); });
     return b;
   }
   function quickPayer(x) {
@@ -2362,7 +2424,7 @@ body.gated .wrap { visibility: hidden; }
     const list = S.expenses.slice().sort((a, b) => (a.status === 'paid') - (b.status === 'paid') || order.indexOf(a.cat) - order.indexOf(b.cat));
     if (!list.length) emptyRow(tb, 6, T('expEmpty'));
     list.forEach((x) => tb.append(el('tr', {},
-      el('td', { class: 'l vname x-name' }, el('span', { class: 'x-cat', text: cname(x.cat) }), x.name, el('div', { class: 'vsub' }, homeOf('e:' + x.id)[0] !== 'e' && linkTarget(homeOf('e:' + x.id)).label !== x.name ? el('span', { class: 'small', text: '↳ ' + linkTarget(homeOf('e:' + x.id)).label }) : null, vendorBits('e:' + x.id))), el('td', { class: 'n x-amt' }, quickAmount(x)),
+      el('td', { class: 'l vname x-name' }, el('span', { class: 'x-cat', text: cname(x.cat) }), x.name, el('div', { class: 'vsub' }, homeOf('e:' + x.id)[0] !== 'e' && linkTarget(homeOf('e:' + x.id)).label !== x.name ? el('span', { class: 'small', text: '↳ ' + linkTarget(homeOf('e:' + x.id)).label }) : null, dueChip(x), vendorBits('e:' + x.id))), el('td', { class: 'n x-amt' }, quickAmount(x)),
       el('td', { class: 'l x-st' }, quickStatus(x)),
       el('td', { class: 'l x-by' }, quickPayer(x), x.custom && x.split ? el('span', { class: 'chip', style: 'margin-left:6px', title: splitText(x.split), text: T('ownSplitChip') }) : null, x.custom && x.split ? el('div', { class: 'small', text: splitText(x.split) }) : null), el('td', { class: 'l wrap-cell x-memo', text: x.memo || '' }),
       rowActs(() => forms.exp.edit(x), () => { S.expenses = S.expenses.filter((y) => y.id !== x.id); save(); renderSpend(); prepSums(); }, null, 'x-act'))));
@@ -2440,7 +2502,7 @@ body.gated .wrap { visibility: hidden; }
       el('td', { class: 'l' }, el('span', { class: 'chip ' + ({ yes: 'good', maybe: 'plan', no: '' }[x.status] || ''), text: T({ yes: 'aYes', maybe: 'aMaybe', no: 'aNo' }[x.status] || 'aMaybe') })),
       el('td', { class: 'l wrap-cell', text: x.memo || '' }),
       rowActs(() => forms.guest.edit(x), () => { S.guests = S.guests.filter((y) => y !== x); save(); renderGuests(); prepSums(); }))));
-    tbl.append(tb);
+    tbl.append(tb); stack(tbl, [0]);
   }
   $('use-count').addEventListener('click', () => { const m = guestStats().meal; if (!m) return; S.budget.guests = m; save(); renderBudget(); compute(); toast(T('usedCount')); });
 
@@ -2462,7 +2524,7 @@ body.gated .wrap { visibility: hidden; }
         el('td', { class: 'l wrap-cell', text: x.memo || '' }), el('td', { class: 'l' }, cb),
         rowActs(() => forms.gift.edit(x), () => { S.giftLog = S.giftLog.filter((y) => y !== x); save(); renderGifts(); prepSums(); })));
     });
-    tbl.append(tb);
+    tbl.append(tb); stack(tbl, [0]);
   }
 
   // ---------- vendors ----------
@@ -2763,7 +2825,9 @@ body.gated .wrap { visibility: hidden; }
     if (siteUrl(c.site)) add(siteUrl(c.site), '🔗 ' + T('cOpenSite'));
     return out;
   }
-  const dueText = (x) => { const c = x.contract || {}; return c.due && c.status !== 'cancelled' ? T('ctDueOn')(fmtShort(dayNum(c.due))) : ''; };
+  // Next payment: the earliest unpaid one in Spending; the contract's own date only counts when nothing there has a date.
+  const linkOfItem = (x) => { const t = Object.keys(LINKS).find((k) => k !== 'e' && LINKS[k].list().includes(x)); return t ? t + ':' + x.id : ''; };
+  const dueText = (x) => { const c = x.contract || {}, p = payOf(linkOfItem(x)), d = p.next || (p.list.length && !p.left ? '' : c.due); return d && c.status !== 'cancelled' ? T('ctDueOn')(fmtShort(dayNum(d))) : ''; };
   function contractChips(x) {
     const c = x.contract || {}, out = [];
     if (c.status) out.push(el('span', { class: 'chip ' + ({ signed: 'good', review: 'plan', cancelled: 'bad' }[c.status] || ''), text: T('ctStates')[c.status] }));
@@ -2798,10 +2862,22 @@ body.gated .wrap { visibility: hidden; }
     // contract
     const st = el('select', { id: 'dt-status' }, Object.entries(T('ctStates')).map(([k, v]) => el('option', { value: k, text: v }))); st.value = (x.contract || {}).status || '';
     st.addEventListener('change', () => put('contract', 'status', st.value));
-    const bal = el('output', { id: 'dt-balance', class: 'derived' }), showBal = () => { const c = (itemOf(link) || {}).contract || {}; bal.textContent = n(c.total) ? won(n(c.total) - n(c.deposit)) : '–'; }; showBal();
+    const pay = payOf(link), has = pay.list.length > 0; // with payments in Spending, paid and left are read from there
+    const bal = el('output', { id: 'dt-balance', class: 'derived' }), showBal = () => { const c = (itemOf(link) || {}).contract || {}; bal.textContent = has ? won(pay.left) : n(c.total) ? won(n(c.total) - n(c.deposit)) : '–'; }; showBal();
     const terms = el('textarea', { id: 'dt-terms', rows: 4, maxlength: 4000 }); terms.value = (x.contract || {}).terms || ''; terms.addEventListener('input', () => put('contract', 'terms', terms.value));
     const contract = el('section', {}, el('h4', { text: T('dtContract') }), el('div', { class: 'dt-grid' }, wrap('ctStatus', st), wrap('ctSigned', field('contract', 'signed', 'date')),
-      wrap('ctTotal', money('total', showBal)), wrap('ctDeposit', money('deposit', showBal)), wrap('ctBalance', bal), wrap('ctDue', field('contract', 'due', 'date')), wrap('ctTerms', terms, true)));
+      wrap('ctTotal', money('total', showBal)), has ? wrap('ctPaid', el('output', { id: 'dt-paid', class: 'derived', text: won(pay.paid) })) : wrap('ctDeposit', money('deposit', showBal)), wrap(has ? 'ctLeft' : 'ctBalance', bal), pay.next ? null : wrap('ctDue', field('contract', 'due', 'date')), wrap('ctTerms', terms, true)));
+    if (!ro && st.value === 'review' && pay.paid) { const sg = el('button', { type: 'button', id: 'dt-sign', text: T('ctMarkSigned') }); sg.addEventListener('click', () => { put('contract', 'status', 'signed'); drawDetail(); }); contract.append(el('div', { class: 'row-btns' }, el('span', { class: 'small', text: T('ctSignHint') }), sg)); }
+    const total = n((x.contract || {}).total), sumPay = pay.paid + pay.left;
+    const pays = el('section', {}, el('h4', { text: T('ctPays') }), el('ul', { class: 'pay-list' }, pay.list.map((e) => {
+      const d = el('input', { type: 'date', id: 'dt-due-' + e.id, 'aria-label': `${e.name} · ${T('fDue')}` }); d.value = e.due || ''; d.disabled = ro;
+      d.addEventListener('change', () => { quickSet(e.id, 'due', d.value || undefined); });
+      const b = quickStatus(e, 'dt', drawDetail); b.disabled = ro;
+      return el('li', {}, d, el('span', { class: 't', text: e.name }), el('span', { class: 'n', text: won(n(e.amount)) }), b); })),
+      has && total && total !== sumPay ? el('p', { class: 'small', text: T('ctDiff')(won(sumPay), won(total)) }) : null);
+    if (!ro) { const add = el('button', { type: 'button', id: 'dt-addpay', text: T('ctAddPay') }); add.addEventListener('click', () => {
+      S.expenses.push({ id: uid(), cat: t.cat, name: T('ctPayName')(t.label), amount: Math.max(0, total - sumPay), status: 'planned', paidBy: (pay.list[0] || {}).paidBy || 'g', memo: '', ...(link[0] === 'v' ? { vendorId: link.slice(2) } : { ref: link }) }); save(); drawDetail(); });
+      pays.append(el('div', { class: 'row-btns' }, add)); }
     // files: rename, change type, open and archive right here
     const docs = docsFor(link), files = el('section', {}, el('h4', { text: T('dtFiles') }));
     docs.forEach((d) => {
@@ -2819,7 +2895,7 @@ body.gated .wrap { visibility: hidden; }
       if (y.archived) delete y.archived; else if (link[0] === 's') { window.NaduSdm.unpick(S.sdm, y.id); y.archived = new Date().toISOString(); } else y.archived = new Date().toISOString();
       save(); box.close(); toast(T(y.archived ? 'archDone' : 'archBack'));
     });
-    box.replaceChildren(el('div', { class: 'dt-head' }, el('h3', { id: 'dt-title', text: `${t.label}${t.archived ? ` (${T('archived')})` : ''}` }), arch, done), el('div', { class: 'dt-body' }, contact, contract, files));
+    box.replaceChildren(el('div', { class: 'dt-head' }, el('h3', { id: 'dt-title', text: `${t.label}${t.archived ? ` (${T('archived')})` : ''}` }), arch, done), el('div', { class: 'dt-body' }, contact, contract, link[0] === 's' ? null : pays, files));
     if (toastEl) box.append(toastEl);
     box.scrollTop = top;
   }
@@ -3024,6 +3100,12 @@ body.gated .wrap { visibility: hidden; }
   document.addEventListener('visibilitychange', () => { if (document.hidden && Sync.me && !Sync.inflight) { clearTimeout(Sync.timer); flush(); } else if (!document.hidden) poll(); });
 
   // ---------- receiving ----------
+  // The server says which release it runs. When that changes, this page is out of date: offer a reload (saving first).
+  function newVersion() {
+    if ($('new-ver')) return;
+    const b = el('button', { type: 'button', id: 'new-ver', class: 'new-ver', text: T('verNew') });
+    b.addEventListener('click', async () => { b.disabled = true; clearTimeout(Sync.timer); await flush(); location.reload(); }); document.body.append(b);
+  }
   async function poll() {
     if (!Sync.me || !Sync.planId || Sync.inflight || document.hidden || dragging) return;
     const r = await api('/changes?since=' + Sync.seq);
@@ -3032,6 +3114,7 @@ body.gated .wrap { visibility: hidden; }
     if (Sync.status === 'offline') setStatus('saved');
     if (r.data.users) Sync.users = r.data.users;
     if (r.data.plan) updatePlanView(r.data.plan);
+    if (r.data.app) { if (!Sync.app) Sync.app = r.data.app; else if (Sync.app !== r.data.app) newVersion(); }
     let changed = false;
     (r.data.docs || []).forEach((d) => {
       noteEdit(d.updated_by, d.updated_at);
@@ -3074,7 +3157,7 @@ body.gated .wrap { visibility: hidden; }
     gAgree: '개인정보 안내를 읽었고 동의합니다', gPrivacy: '개인정보 안내', gSendLink: '재설정 링크 보내기', gSetPass: '비밀번호 저장',
     gSent: '계정이 있다면 재설정 링크를 이메일로 보냈어요. 메일이 오지 않으면 관리자에게 문의하세요.',
     gTagline: '둘이 함께 쓰는 결혼·신혼집 예산 플래너',
-    gErr: { bad_login: '이메일이나 비밀번호가 맞지 않아요.', bad_email: '이메일 주소를 확인해 주세요.', email_taken: '이미 가입된 이메일이에요. 로그인하거나 비밀번호를 찾아보세요.', weak_password: '비밀번호는 8자 이상이어야 해요.', no_name: '이름을 입력해 주세요.', must_agree: '개인정보 안내에 동의해야 가입할 수 있어요.', too_many_attempts: '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.', bot_check_failed: '자동 가입 방지 확인을 다시 해 주세요.', bad_reset_link: '링크가 만료됐거나 이미 사용됐어요. 다시 요청해 주세요.', bad_invite: '초대 코드가 맞지 않거나 만료됐어요.', plan_limit: '만들 수 있는 플랜 수를 넘었어요.', bad_password: '현재 비밀번호가 맞지 않아요.', last_owner: '소유자가 최소 한 명은 있어야 해요.', last_member: '마지막 멤버는 나갈 수 없어요. 계정 삭제를 이용하세요.', owner_only: '플랜 소유자만 할 수 있어요.', read_only: '읽기 전용이에요.', plan_expired: '이용 기간이 끝나 읽기 전용이에요.', network: '서버에 연결할 수 없어요.' },
+    gErr: { signup_closed: '지금은 초대받은 분만 가입할 수 있어요. 초대 코드를 확인해 주세요.', bad_login: '이메일이나 비밀번호가 맞지 않아요.', bad_email: '이메일 주소를 확인해 주세요.', email_taken: '이미 가입된 이메일이에요. 로그인하거나 비밀번호를 찾아보세요.', weak_password: '비밀번호는 8자 이상이어야 해요.', no_name: '이름을 입력해 주세요.', must_agree: '개인정보 안내에 동의해야 가입할 수 있어요.', too_many_attempts: '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.', bot_check_failed: '자동 가입 방지 확인을 다시 해 주세요.', bad_reset_link: '링크가 만료됐거나 이미 사용됐어요. 다시 요청해 주세요.', bad_invite: '초대 코드가 맞지 않거나 만료됐어요.', plan_limit: '만들 수 있는 플랜 수를 넘었어요.', bad_password: '현재 비밀번호가 맞지 않아요.', last_owner: '소유자가 최소 한 명은 있어야 해요.', last_member: '마지막 멤버는 나갈 수 없어요. 계정 삭제를 이용하세요.', owner_only: '플랜 소유자만 할 수 있어요.', read_only: '읽기 전용이에요.', plan_expired: '이용 기간이 끝나 읽기 전용이에요.', network: '서버에 연결할 수 없어요.' },
     obTitle: '플랜 시작하기', obHelp: '새 플랜을 만들거나, 상대가 보낸 초대 코드로 참여하세요.', obNew: '새 플랜 만들기', obJoin: '초대 코드로 참여',
     obA: '신랑 이름', obB: '신부 이름', obCreate: '플랜 만들기', obCode: '초대 코드', obJoinBtn: '참여하기', obTrial: (d) => `새 플랜은 ${d}일 동안 무료로 체험할 수 있어요.`,
     tSettings: '설정', tAdmin: '관리자',
@@ -3102,7 +3185,7 @@ body.gated .wrap { visibility: hidden; }
     gAgree: 'I have read and agree to the privacy note', gPrivacy: 'Privacy note', gSendLink: 'Send reset link', gSetPass: 'Save password',
     gSent: 'If that email has an account, a reset link is on its way. No email? Contact the site admin.',
     gTagline: 'A wedding & first-home budget planner for two',
-    gErr: { bad_login: 'That email and password don’t match.', bad_email: 'Check the email address.', email_taken: 'That email already has an account. Sign in or reset your password.', weak_password: 'Use at least 8 characters.', no_name: 'Enter your name.', must_agree: 'Please agree to the privacy note to sign up.', too_many_attempts: 'Too many attempts. Try again in a little while.', bot_check_failed: 'Please complete the bot check again.', bad_reset_link: 'This link has expired or was already used. Request a new one.', bad_invite: 'That invite code is wrong or expired.', plan_limit: 'You’ve reached the number of plans you can create.', bad_password: 'Your current password isn’t right.', last_owner: 'A plan needs at least one owner.', last_member: 'The last member can’t leave. Delete the account instead.', owner_only: 'Only the plan owner can do that.', read_only: 'This plan is read-only for you.', plan_expired: 'Your access has ended, so the plan is read-only.', network: 'Can’t reach the server.' },
+    gErr: { signup_closed: 'Sign-up is by invitation only right now. Check your invite code.', bad_login: 'That email and password don’t match.', bad_email: 'Check the email address.', email_taken: 'That email already has an account. Sign in or reset your password.', weak_password: 'Use at least 8 characters.', no_name: 'Enter your name.', must_agree: 'Please agree to the privacy note to sign up.', too_many_attempts: 'Too many attempts. Try again in a little while.', bot_check_failed: 'Please complete the bot check again.', bad_reset_link: 'This link has expired or was already used. Request a new one.', bad_invite: 'That invite code is wrong or expired.', plan_limit: 'You’ve reached the number of plans you can create.', bad_password: 'Your current password isn’t right.', last_owner: 'A plan needs at least one owner.', last_member: 'The last member can’t leave. Delete the account instead.', owner_only: 'Only the plan owner can do that.', read_only: 'This plan is read-only for you.', plan_expired: 'Your access has ended, so the plan is read-only.', network: 'Can’t reach the server.' },
     obTitle: 'Start planning', obHelp: 'Create a new plan, or join your partner’s with the invite code they sent.', obNew: 'Create a new plan', obJoin: 'Join with an invite code',
     obA: 'Groom’s name', obB: 'Bride’s name', obCreate: 'Create plan', obCode: 'Invite code', obJoinBtn: 'Join', obTrial: (d) => `New plans come with a ${d}-day free trial.`,
     tSettings: 'Settings', tAdmin: 'Admin',
@@ -3122,7 +3205,7 @@ body.gated .wrap { visibility: hidden; }
     ad30: '+30 days', ad365: '+1 year', adExpire: 'End', adReset: 'Reset link', adNoPlan: 'Accounts without a plan', adEmail: (on) => on ? 'Email sending: set up' : 'Email sending: not set up (pass reset links on yourself)',
     privacyText: 'Nadu Wedding Planner stores your wedding planning data (budget, guests, gift money, checklist and so on) and account details (email, name, encrypted password) on Cloudflare’s servers. It is used only to run the service and answer support requests — never for advertising or shared with third parties. Only members of a plan can see that plan’s data. You can export your data at any time, and deleting your account in Settings deletes the related data.'
   });
-  const ENV = { env: 'production', turnstileSiteKey: null, contact: null, trialDays: 14 };
+  const ENV = { env: 'production', turnstileSiteKey: null, contact: null, trialDays: 14, signupOpen: true };
   const fmtDate = (ms) => new Date(ms).toLocaleDateString(S.lang === 'ko' ? 'ko-KR' : 'en-CA', { year: 'numeric', month: 'short', day: 'numeric' });
   const daysLeft = (ms) => Math.max(0, Math.ceil((ms - Date.now()) / 864e5));
   function accessLabel(p) {
@@ -3157,7 +3240,10 @@ body.gated .wrap { visibility: hidden; }
     $('ob-trial').textContent = T('obTrial')(ENV.trialDays);
     document.querySelectorAll('#gate [data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
     $('ob-logout').hidden = gateMode !== 'onboard' || !!Sync.planId;
-    if (gateMode === 'signup') mountTurnstile();
+    if (gateMode === 'signup') {
+      mountTurnstile(); $('g-invite-box').hidden = ENV.signupOpen;
+      try { if (!$('g-invite').value) $('g-invite').value = sessionStorage.getItem('nadu-join') || ''; } catch (e) {}
+    }
     const first = { login: 'g-email', signup: 'g-email', forgot: 'g-email', reset: 'g-newpass', onboard: 'ob-a' }[gateMode];
     setTimeout(() => $(first) && $(first).focus(), 0);
   }
@@ -3180,8 +3266,9 @@ body.gated .wrap { visibility: hidden; }
       let r;
       if (gateMode === 'login') r = await api('/login', { method: 'POST', body: { email: $('g-email').value.trim(), password: $('g-pass').value } });
       else if (gateMode === 'signup') {
-        r = await api('/signup', { method: 'POST', body: { email: $('g-email').value.trim(), display: $('g-display').value.trim(), password: $('g-pass').value, agree: $('g-agree').checked,
+        r = await api('/signup', { method: 'POST', body: { email: $('g-email').value.trim(), display: $('g-display').value.trim(), password: $('g-pass').value, agree: $('g-agree').checked, invite: $('g-invite').value.trim() || undefined,
           turnstile: window.turnstile && typeof turnstileWidget === 'string' && turnstileWidget !== 'loading' ? window.turnstile.getResponse(turnstileWidget) : undefined } });
+        if (r.ok && $('g-invite').value.trim()) { try { sessionStorage.setItem('nadu-join', $('g-invite').value.trim()); } catch (e2) {} }
         if (!r.ok && window.turnstile && turnstileWidget && turnstileWidget !== 'loading') window.turnstile.reset(turnstileWidget);
       } else if (gateMode === 'forgot') {
         r = await api('/forgot', { method: 'POST', body: { email: $('g-email').value.trim() } });
@@ -3336,7 +3423,7 @@ body.gated .wrap { visibility: hidden; }
     });
     mt.append(tb);
     const memberPanel = el('div', { class: 'panel scroll' }, el('h3', { text: T('sMembers') }), mt);
-    box.append(memberPanel);
+    stack(mt, [0]); box.append(memberPanel);
 
     // invites
     if (owner) {
@@ -3501,7 +3588,7 @@ body.gated .wrap { visibility: hidden; }
         el('td', { class: 'n', text: 'v' + h.version }),
         el('td', {}, el('div', { class: 'rowacts' }, b))));
     });
-    tbl.append(tb);
+    tbl.append(tb); stack(tbl, [2]);
     $('hist-more').hidden = histDone;
   }
 
@@ -3517,14 +3604,14 @@ body.gated .wrap { visibility: hidden; }
   const EXPORTS = {
     backup: () => { location.href = '/api/admin/backup'; },
     json: () => { location.href = '/api/export?plan=' + Sync.planId; },
-    exp: () => download(`expenses-${stamp()}.csv`, csv([T('fCat'), T('fItem'), T('fAmt'), T('fStatus'), T('fPaidBy'), T('fMemo')],
-      S.expenses.map((x) => [cname(x.cat), x.name, n(x.amount), x.status === 'paid' ? T('expPaid') : T('expPlanned'), pname(x.paidBy), x.memo || ''])), 'text/csv'),
+    exp: () => download(`expenses-${stamp()}.csv`, csv([T('fCat'), T('fItem'), T('fAmt'), T('fStatus'), T('fPaidBy'), T('fMemo'), T('fDue')],
+      S.expenses.map((x) => [cname(x.cat), x.name, n(x.amount), x.status === 'paid' ? T('expPaid') : T('expPlanned'), pname(x.paidBy), x.memo || '', x.due || ''])), 'text/csv'),
     guests: () => download(`guests-${stamp()}.csv`, csv([T('fName'), T('fSide'), T('fGroup'), T('fCount'), T('fAttend'), T('fMemo')],
       S.guests.map((x) => [x.name, x.side === 'b' ? T('sideB') : T('sideG'), x.group || '', Math.max(1, n(x.count)), T({ yes: 'aYes', maybe: 'aMaybe', no: 'aNo' }[x.status] || 'aMaybe'), x.memo || ''])), 'text/csv'),
     gifts: () => download(`gift-money-${stamp()}.csv`, csv([T('fName'), T('fSide'), T('fAmt'), T('fMemo'), T('thanked')],
       S.giftLog.map((x) => [x.name, x.side === 'b' ? T('sideB') : T('sideG'), n(x.amount), x.memo || '', x.thanked ? 'Y' : ''])), 'text/csv'),
     vendors: () => download(`vendors-${stamp()}.csv`, csv([T('fCat'), T('fVendor'), T('fQuote'), T('fFinal'), T('fMemo'), T('pickedL'), T('archived'), T('cPerson'), T('cPhone'), T('cEmail'), T('ctStatus'), T('ctTotal'), T('ctDeposit'), T('ctDue')],
-      S.vendors.map((v) => [cname(v.cat), v.name, n(v.quote), n(v.final), v.memo || '', v.picked ? 'Y' : '', v.archived ? 'Y' : '', ...['person', 'phone', 'email'].map((k) => (v.contact || {})[k] || ''), T('ctStates')[(v.contract || {}).status || ''], n((v.contract || {}).total), n((v.contract || {}).deposit), (v.contract || {}).due || ''])), 'text/csv'),
+      S.vendors.map((v) => [cname(v.cat), v.name, n(v.quote), n(v.final), v.memo || '', v.picked ? 'Y' : '', v.archived ? 'Y' : '', ...['person', 'phone', 'email'].map((k) => (v.contact || {})[k] || ''), T('ctStates')[(v.contract || {}).status || ''], n((v.contract || {}).total), payOf('v:' + v.id).list.length ? payOf('v:' + v.id).paid : n((v.contract || {}).deposit), payOf('v:' + v.id).next || (v.contract || {}).due || ''])), 'text/csv'),
     hist: async () => {
       let rows = [], before = 0;
       for (let i = 0; i < 20; i++) { const r = await api('/history?limit=200' + (before ? '&before=' + before : '')); if (!r.ok || !r.data.rows.length) break; rows = rows.concat(r.data.rows); Sync.users = r.data.users || Sync.users; before = r.data.rows[r.data.rows.length - 1].id; if (r.data.rows.length < 200) break; }
