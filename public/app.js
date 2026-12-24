@@ -2686,9 +2686,18 @@
     ioLocked: '파일 가져오기는 유료 부가 서비스예요. 관리자에게 문의하세요. 내보내기(JSON·CSV)는 언제나 무료예요.',
     idNumber: '주민등록번호 같은 고유식별번호는 저장할 수 없어요. 해당 내용을 지우고 다시 저장해 주세요.', cardWarn: '카드 번호처럼 보이는 내용이 있어요. 꼭 필요하지 않다면 지워 주세요.',
     sExportFirst: '먼저 내 데이터 내려받기 (무료)',
-    tsTitle: '2단계 인증', tsHelp: '로그인할 때 비밀번호와 함께 인증 앱(Google Authenticator 등)의 6자리 코드를 입력해요. 관리자는 꼭 켜야 관리자 탭을 쓸 수 있어요.',
+    tsApple: 'Apple 암호 앱에서 열기',
+    tsQr: '2단계 인증 설정 QR 코드',
+    tsManual: '직접 입력하려면 이 설정 키를 쓰세요.',
+    tsBackup: '백업 코드',
+    tsBackupHelp: '휴대폰을 잃어버렸을 때 6자리 코드 대신 쓸 수 있는 코드예요. 하나씩 한 번만 쓸 수 있고, 다시 볼 수 없으니 휴대폰이 아닌 안전한 곳에 저장하세요.',
+    tsSaved: '저장했어요',
+    tsNewCodes: '새 백업 코드 만들기',
+    gCodeAlt: '휴대폰이 없으면 백업 코드(10자리)를 입력하세요.',
+    tsLeft: (k) => `남은 백업 코드 ${k}개`,
+    tsTitle: '2단계 인증', tsHelp: '로그인할 때 비밀번호와 함께 6자리 코드를 입력해요. Apple 암호 앱, Google Authenticator 등 어떤 인증 앱이든 쓸 수 있어요. 관리자는 꼭 켜야 관리자 탭을 쓸 수 있어요.',
     tsOn: '켜져 있어요', tsOff: '꺼져 있어요', tsStart: '2단계 인증 켜기', tsStop: '2단계 인증 끄기', tsPw: '현재 비밀번호', tsCode: '6자리 코드', tsConfirm: '코드 확인하고 켜기',
-    tsStep1: '1. 인증 앱에서 ‘설정 키 입력’을 고르고 아래 키를 넣으세요 (또는 휴대폰에서 링크를 여세요).', tsStep2: '2. 앱에 나온 6자리 코드를 입력하세요.', tsLink: '인증 앱에서 열기', tsDone: '2단계 인증을 켰어요. 다른 기기에서는 다시 로그인해야 해요.', tsOffDone: '2단계 인증을 껐어요.',
+    tsStep1: '1. 아래 버튼을 누르거나, 휴대폰 카메라로 QR 코드를 찍어 인증 앱에 추가하세요.', tsStep2: '2. 앱에 나온 6자리 코드를 입력하세요.', tsLink: '인증 앱에서 열기', tsDone: '2단계 인증을 켰어요. 다른 기기에서는 다시 로그인해야 해요.', tsOffDone: '2단계 인증을 껐어요.',
     adNeed2fa: '관리자 탭은 2단계 인증으로 로그인해야 쓸 수 있어요.', adNeed2faSetup: '설정 탭에서 2단계 인증을 먼저 켜세요.', adNeed2faLogin: '로그아웃한 뒤 인증 코드와 함께 다시 로그인하세요.', adGoSettings: '설정으로 가기',
     adIO: '가져오기', secTitle: '보안·개인정보', secEnc: '저장 암호화', secEncOn: (id) => `켜짐 (키 ${id})`, secEncOff: '꺼짐: DATA_KEY 비밀값이 필요해요', secPlain: (k) => `암호화 안 된 항목 ${k}개`, secEncNow: '지금 암호화하기',
     secEmail: '이메일 발송 (Resend)', secTurnstile: '봇 차단 (Turnstile)', secSignup: '새 가입', secLimit: '읽기 속도 제한', secOfficer: '개인정보 보호책임자', secLegacy: '예전 복사본 테이블', secOn: '켜짐', secOffS: '꺼짐', secOpen: '열림', secClosed: '닫힘', secNone: '없음', secUnset: '설정 필요',
@@ -2735,9 +2744,18 @@
     ioLocked: 'Importing files is a paid add-on. Ask the admin. Export (JSON and CSV) is always free.',
     idNumber: 'ID numbers such as resident registration numbers can’t be stored. Remove it and save again.', cardWarn: 'Something looks like a card number. Remove it unless you really need it.',
     sExportFirst: 'Download my data first (free)',
-    tsTitle: 'Two-step sign-in', tsHelp: 'When you sign in you also enter a 6-digit code from an authenticator app (Google Authenticator or similar). Admins need it to use the Admin tab.',
+    tsApple: 'Open in Apple Passwords',
+    tsQr: 'QR code for setting up two-step sign-in',
+    tsManual: 'Or type this setup key in by hand.',
+    tsBackup: 'Backup codes',
+    tsBackupHelp: 'Use one of these in place of the 6-digit code if you lose your phone. Each works once. They won’t be shown again, so keep them somewhere safe that isn’t your phone.',
+    tsSaved: 'I’ve saved them',
+    tsNewCodes: 'Make new backup codes',
+    gCodeAlt: 'No phone? Enter a 10-digit backup code instead.',
+    tsLeft: (k) => `Backup codes left: ${k}`,
+    tsTitle: 'Two-step sign-in', tsHelp: 'When you sign in you also enter a 6-digit code from Apple Passwords, Google Authenticator or any other authenticator app. Admins need it to use the Admin tab.',
     tsOn: 'On', tsOff: 'Off', tsStart: 'Turn on two-step sign-in', tsStop: 'Turn off two-step sign-in', tsPw: 'Current password', tsCode: '6-digit code', tsConfirm: 'Check code and turn on',
-    tsStep1: '1. In your authenticator app choose “Enter a setup key” and type the key below (or open the link on your phone).', tsStep2: '2. Enter the 6-digit code the app shows.', tsLink: 'Open in authenticator app', tsDone: 'Two-step sign-in is on. Other devices need to sign in again.', tsOffDone: 'Two-step sign-in is off.',
+    tsStep1: '1. Press the button, or point your phone’s camera at the QR code, to add this account to your passwords or authenticator app.', tsStep2: '2. Enter the 6-digit code the app shows.', tsLink: 'Open in authenticator app', tsDone: 'Two-step sign-in is on. Other devices need to sign in again.', tsOffDone: 'Two-step sign-in is off.',
     adNeed2fa: 'The Admin tab needs a two-step sign-in.', adNeed2faSetup: 'Turn on two-step sign-in in Settings first.', adNeed2faLogin: 'Sign out and sign in again with your code.', adGoSettings: 'Go to Settings',
     adIO: 'Import', secTitle: 'Security & privacy', secEnc: 'Encryption at rest', secEncOn: (id) => `On (key ${id})`, secEncOff: 'Off: needs the DATA_KEY secret', secPlain: (k) => `${k} items not encrypted yet`, secEncNow: 'Encrypt now',
     secEmail: 'Email (Resend)', secTurnstile: 'Bot check (Turnstile)', secSignup: 'New sign-ups', secLimit: 'Read rate limit', secOfficer: 'Privacy officer', secLegacy: 'Old copy tables', secOn: 'On', secOffS: 'Off', secOpen: 'Open', secClosed: 'Closed', secNone: 'None', secUnset: 'Not set',
@@ -2806,7 +2824,7 @@
     if ($('gate-lang')) $('gate-lang').value = S.lang;
     $('ob-logout').hidden = gateMode !== 'onboard' || !!Sync.planId;
     if (['signup', 'login', 'forgot'].includes(gateMode)) mountTurnstile();
-    if (gateMode !== 'login') { $('g-code-wrap').hidden = true; $('g-code').value = ''; }
+    $('g-code-wrap').hidden = true; $('g-code').value = ''; // shown when the server asks for it
     if (gateMode === 'signup') {
       $('g-invite-box').hidden = ENV.signupOpen;
       try { if (!$('g-invite').value) $('g-invite').value = sessionStorage.getItem('nadu-join') || ''; } catch (e) {}
@@ -2848,7 +2866,8 @@
         tsReset();
         if (r.ok) { $('gate-msg').textContent = T('gSent'); return; }
       } else if (gateMode === 'reset') {
-        r = await api('/reset', { method: 'POST', body: { token: resetToken, password: $('g-newpass').value } });
+        r = await api('/reset', { method: 'POST', body: { token: resetToken, password: $('g-newpass').value, code: $('g-code-wrap').hidden ? undefined : $('g-code').value.trim() } });
+        if (r.status === 401 && r.data && r.data.error === 'totp_required') { $('g-code-wrap').hidden = false; $('gate-msg').textContent = T('gNeedCode'); $('g-code').focus(); return; }
         if (r.ok) history.replaceState(null, '', location.pathname);
       } else return;
       if (!r.ok) { $('gate-err').textContent = errText(r); return; }
@@ -3230,29 +3249,56 @@
   $('hist-more').addEventListener('click', () => renderHistory(false));
 
   // ---------- two-step sign-in (Settings) ----------
+  // The page's own QR code maker (public/qr.js), loaded only when it is needed. The key never leaves the browser.
+  const loadQr = () => window.qrcode ? Promise.resolve(true) : new Promise((res) => {
+    const sc = document.createElement('script'); sc.src = '/qr.js'; sc.onload = () => res(!!window.qrcode); sc.onerror = () => res(false); document.head.append(sc);
+  });
+  const onApple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+  // Setup and backup codes live in a window of their own, so a sync that redraws the page can't close them half way.
+  function twoStepDialog() {
+    const d = el('dialog', { class: 'note-dialog ts-dialog', 'aria-label': T('tsTitle') }); document.body.append(d);
+    d.addEventListener('close', () => { d.remove(); refreshMe(); }); return d;
+  }
+  function showSetup(secret, uri, qr) {
+    const d = twoStepDialog(), msg = el('p', { class: 'gate-err', role: 'alert' });
+    const code = el('input', { id: 'ts-code', name: 'one-time-code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 7 });
+    const cancel = el('button', { type: 'button', text: T('cancel') }); cancel.addEventListener('click', () => d.close());
+    let pic = null;
+    if (qr) { const q = window.qrcode(0, 'M'); q.addData(uri); q.make(); pic = el('div', { class: 'ts-qr', role: 'img', 'aria-label': T('tsQr') }); pic.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+    // apple-otpauth: opens Apple's Passwords straight away; other devices use the standard link.
+    const open = el('a', { class: 'ts-open', href: (onApple() ? 'apple-' : '') + uri, text: T(onApple() ? 'tsApple' : 'tsLink') });
+    const f = el('form', { class: 'fields' }, el('label', { class: 'f', for: 'ts-code' }, T('tsCode'), code), el('div', { class: 'note-acts' }, cancel, el('button', { type: 'submit', class: 'primary', text: T('tsConfirm') })));
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); msg.textContent = '';
+      const y = await api('/account/2fa/enable', { method: 'POST', body: { code: code.value } });
+      if (!y.ok) { msg.textContent = errText(y); return; }
+      showCodes(d, y.data.codes, T('tsDone'));
+    });
+    d.append(el('h3', { text: T('tsTitle') }), el('p', { class: 'small', text: T('tsStep1') }), open, pic || el('span'), el('p', { class: 'small', text: T('tsManual') }),
+      el('div', { class: 'totp-key', text: secret.replace(/(.{4})/g, '$1 ').trim() }), el('p', { class: 'small', text: T('tsStep2') }), f, msg);
+    d.showModal();
+  }
+  function showCodes(d, codes, title) {
+    const copy = el('button', { type: 'button', text: T('copy') }), done = el('button', { type: 'button', class: 'primary', text: T('tsSaved') }), say = el('span', { class: 'small', role: 'status' });
+    copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText('Nadu Wedding Planner (' + location.host + ')\n' + codes.join('\n')); say.textContent = T('copied'); } catch (e) { say.textContent = ''; } });
+    done.addEventListener('click', () => d.close());
+    d.replaceChildren(el('h3', { text: title }), el('p', { class: 'small', text: T('tsBackupHelp') }), el('ul', { class: 'ts-codes' }, codes.map((c) => el('li', { text: c }))), el('div', { class: 'note-acts' }, el('span', {}, copy, ' ', say), done));
+    if (!d.open) d.showModal(); done.focus();
+  }
   function renderTwoStep() {
-    const panel = el('div', { class: 'panel' }, el('h3', { text: T('tsTitle') + ' · ' + (Sync.me.two_step ? T('tsOn') : T('tsOff')) }), el('p', { class: 'small', text: T('tsHelp') }));
-    const pw = el('input', { id: 'ts-pw', type: 'password', autocomplete: 'current-password' });
-    const code = el('input', { id: 'ts-code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6 });
-    if (!Sync.me.two_step) {
-      const start = el('button', { type: 'button', class: 'primary', text: T('tsStart') });
-      const area = el('div');
-      start.addEventListener('click', async () => {
-        const x = await api('/account/2fa/setup', { method: 'POST', body: { password: pw.value } });
+    const on = Sync.me.two_step, left = Sync.me.backup_left;
+    const pw = el('input', { id: 'ts-pw', name: 'password', type: 'password', autocomplete: 'current-password' });
+    const code = el('input', { id: 'ts-code-off', name: 'one-time-code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 12 });
+    // The hidden user name tells password managers which saved login this belongs to.
+    const user = el('input', { type: 'text', name: 'username', autocomplete: 'username', hidden: true, readonly: true }); user.value = Sync.me.email || Sync.me.username || '';
+    const form = el('form', {}, user, el('div', { class: 'fields' }, el('label', { class: 'f', for: 'ts-pw' }, T('tsPw'), pw), on ? el('label', { class: 'f', for: 'ts-code-off' }, T('tsCode'), code) : null));
+    if (!on) {
+      form.append(el('div', { class: 'row-btns' }, el('button', { type: 'submit', class: 'primary', text: T('tsStart') })));
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault(); const x = await api('/account/2fa/setup', { method: 'POST', body: { password: pw.value } });
         if (!x.ok) return toast(errText(x));
-        pw.value = '';
-        const confirm = el('button', { type: 'button', class: 'primary', text: T('tsConfirm') });
-        confirm.addEventListener('click', async () => {
-          const y = await api('/account/2fa/enable', { method: 'POST', body: { code: code.value } });
-          if (!y.ok) return toast(errText(y));
-          toast(T('tsDone')); await refreshMe();
-        });
-        area.innerHTML = '';
-        area.append(el('p', { class: 'small', text: T('tsStep1') }), el('div', { class: 'totp-key', text: x.data.secret.replace(/(.{4})/g, '$1 ').trim() }),
-          el('p', { class: 'small' }, el('a', { href: x.data.uri, text: T('tsLink') })), el('p', { class: 'small', text: T('tsStep2') }),
-          el('div', { class: 'fields' }, el('label', { class: 'f', for: 'ts-code' }, T('tsCode'), code)), el('div', { class: 'row-btns' }, confirm));
+        pw.value = ''; showSetup(x.data.secret, x.data.uri, await loadQr());
       });
-      panel.append(el('div', { class: 'fields' }, el('label', { class: 'f', for: 'ts-pw' }, T('tsPw'), pw)), el('div', { class: 'row-btns' }, start), area);
     } else {
       const stop = el('button', { type: 'button', text: T('tsStop') });
       stop.addEventListener('click', async () => {
@@ -3260,9 +3306,15 @@
         if (!x.ok) return toast(errText(x));
         toast(T('tsOffDone')); await refreshMe();
       });
-      panel.append(el('div', { class: 'fields' }, el('label', { class: 'f', for: 'ts-pw' }, T('tsPw'), pw), el('label', { class: 'f', for: 'ts-code' }, T('tsCode'), code)), el('div', { class: 'row-btns' }, stop));
+      form.append(el('div', { class: 'row-btns' }, el('button', { type: 'submit', text: T('tsNewCodes') }), stop));
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault(); const x = await api('/account/2fa/codes', { method: 'POST', body: { password: pw.value, code: code.value } });
+        if (!x.ok) return toast(errText(x));
+        pw.value = ''; code.value = ''; showCodes(twoStepDialog(), x.data.codes, T('tsBackup'));
+      });
     }
-    return panel;
+    return el('div', { class: 'panel' }, el('h3', { text: T('tsTitle') + ' · ' + (on ? T('tsOn') : T('tsOff')) }), el('p', { class: 'small', text: T('tsHelp') }),
+      on ? el('p', { class: 'small' + (left < 3 ? ' neg' : ''), text: T('tsLeft')(left) }) : null, form);
   }
 
   // ---------- admin: security & privacy ----------

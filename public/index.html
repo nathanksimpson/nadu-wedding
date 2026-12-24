@@ -528,6 +528,10 @@ body.gated .site-foot { display: none; }
 .sec-item b { font-size: 12px; color: var(--muted); font-weight: 600; }
 .sec-item.ok { border-color: var(--good); } .sec-item.warn { border-color: var(--warn); background: var(--warn-soft); } .sec-item.bad { border-color: var(--bad); background: var(--bad-soft); }
 .audit-table td { font-size: 12.5px; vertical-align: top; } .audit-table td.hl { color: var(--accent); font-weight: 600; }
+.ts-qr { align-self: center; background: #fff; padding: 12px; border-radius: 12px; line-height: 0; } .ts-qr svg { width: min(220px, 60vw); height: auto; }
+.ts-dialog .fields .note-acts { grid-column: 1 / -1; }
+.ts-codes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 0; padding: 12px 16px; list-style: none; background: var(--sunk); border-radius: var(--r-sm); font-family: var(--mono); font-size: 16px; text-align: center; user-select: all; }
+a.ts-open { align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 600; }
 .totp-key { font-family: var(--mono); font-size: 15px; letter-spacing: .08em; background: var(--sunk); border-radius: var(--r-sm); padding: 8px 10px; word-break: break-all; user-select: all; }
 .gate-lang { align-self: center; }
 body.readonly .tabpanel:not([data-panel="settings"]):not([data-panel="admin"]) :is(input, select, textarea):disabled { background: var(--sunk); color: var(--ink); opacity: 1; }
@@ -835,7 +839,7 @@ body.gated .wrap { visibility: hidden; }
     <label class="f gv-login gv-signup gv-forgot" for="g-email"><span data-t="gEmailOrId" class="gv-login"></span><span data-t="gEmail" class="gv-signup gv-forgot"></span><input id="g-email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label class="f gv-signup" for="g-display"><span data-t="gName"></span><input id="g-display" name="display" maxlength="40" autocomplete="nickname"></label>
     <label class="f gv-login gv-signup" for="g-pass"><span data-t="gPass"></span><input id="g-pass" name="password" type="password" autocomplete="current-password" minlength="8"></label>
-    <label class="f gv-login" for="g-code" id="g-code-wrap" hidden><span data-t="gCode"></span><input id="g-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></label>
+    <label class="f gv-login" for="g-code" id="g-code-wrap" hidden><span data-t="gCode"></span><input id="g-code" name="one-time-code" inputmode="numeric" autocomplete="one-time-code" maxlength="12"><span class="small" data-t="gCodeAlt"></span></label>
     <label class="f gv-reset" for="g-newpass"><span data-t="gNewPass"></span><input id="g-newpass" name="new-password" type="password" autocomplete="new-password" minlength="8"></label>
     <div class="gv-signup" id="g-invite-box"><p class="small" data-t="gInviteOnly"></p><label class="f" for="g-invite"><span data-t="obCode"></span><input id="g-invite" class="mono" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGHJK"></label></div>
     <div class="gv-signup">

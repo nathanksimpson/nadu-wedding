@@ -188,6 +188,7 @@ const setup = (await call('/api/account/2fa/setup', { method: 'POST', sid: natha
 ok(/^[A-Z2-7]{32}$/.test(setup.secret) && setup.uri.startsWith('otpauth://totp/'), '2FA setup returns a secret and authenticator link');
 ok((await call('/api/account/2fa/enable', { method: 'POST', sid: nathan, body: { code: '000000' } })).status === 400, 'wrong code does not enable 2FA');
 ok((await call('/api/account/2fa/enable', { method: 'POST', sid: nathan, body: { code: await totpNow(setup.secret) } })).status === 200, '2FA enabled with a correct code');
+ok(new URL(setup.uri).searchParams.get('issuer') === new URL(base).host, 'authenticator link names the site address (Apple Passwords matches the saved login by it)');
 ok(String(db.prepare('SELECT totp_secret FROM users WHERE id = 1').get().totp_secret).startsWith('enc1:k1:'), '2FA secret stored encrypted');
 r = await call('/api/login', { method: 'POST', body: { email: 'nathan@example.com', password: 'correct-horse-9' } });
 ok(r.status === 401 && r.data.error === 'totp_required' && !r.sid, 'login asks for the code after the right password');
@@ -266,6 +267,34 @@ ok((await call('/api/admin/backup', { method: 'POST', sid: nathan, body: { reaso
   ok(same, 'backup restores every account, plan, section and history row exactly');
   const again = new DatabaseSync(':memory:'); again.exec(fs.readFileSync(new URL('../schema.sql', import.meta.url), 'utf8')); again.exec(sql); again.exec(sql);
   ok(again.prepare('SELECT COUNT(*) AS n FROM plan_history').get().n === db.prepare('SELECT COUNT(*) AS n FROM plan_history').get().n, 'backup can be loaded onto an existing schema, even twice');
+}
+
+// ---- backup codes ----
+{
+  const sam = (await signup('sam@example.com', 'Sam')).sid, pw = 'correct-horse-9';
+  const s2 = (await call('/api/account/2fa/setup', { method: 'POST', sid: sam, body: { password: pw } })).data;
+  const en = (await call('/api/account/2fa/enable', { method: 'POST', sid: sam, body: { code: await totpNow(s2.secret) } })).data;
+  const row = () => db.prepare("SELECT id, totp_backup FROM users WHERE email = 'sam@example.com'").get();
+  ok(en.codes.length === 10 && new Set(en.codes).size === 10 && en.codes.every((c) => /^\d{5} \d{5}$/.test(c)), 'turning on 2FA gives ten backup codes');
+  ok(String(row().totp_backup).startsWith('enc1:') && !String(row().totp_backup).includes(en.codes[0]), 'backup codes are stored encrypted (and only as hashes)');
+  const inWith = (code) => call('/api/login', { method: 'POST', body: { email: 'sam@example.com', password: pw, code } });
+  let x = await inWith(en.codes[0]); ok(x.status === 200 && x.sid, 'a backup code signs in');
+  ok((await call('/api/me', { sid: x.sid })).data.user.backup_left === 9, 'nine codes left');
+  ok((await inWith(en.codes[0])).status === 401, 'a used backup code is refused');
+  const both = await Promise.all([inWith(en.codes[1]), inWith(en.codes[1])]); ok(both.filter((y) => y.status === 200).length === 1, 'the same code sent twice at once works only once');
+  // password reset keeps the second step
+  const mk = async () => (await call('/api/admin/reset-link', { method: 'POST', sid: nathan, body: { user_id: row().id } })).data.link.split('reset=')[1];
+  const tk = await mk(), np = 'fresh-strong-pass-3';
+  x = await call('/api/reset', { method: 'POST', body: { token: tk, password: np } }); ok(x.status === 401 && x.data.error === 'totp_required' && !x.sid, 'password reset asks for the code when 2FA is on');
+  x = await call('/api/reset', { method: 'POST', body: { token: tk, password: np, code: '000000' } }); ok(x.status === 401 && x.data.error === 'bad_code' && !x.sid, 'password reset refuses a wrong code');
+  ok((await inWith(await totpNow(s2.secret))).status === 200, 'the old password still works until the reset finishes');
+  x = await call('/api/reset', { method: 'POST', body: { token: tk, password: np, code: en.codes[2] } }); ok(x.status === 200 && x.sid, 'password reset works with a backup code');
+  ok((await call('/api/account/2fa/codes', { method: 'POST', sid: x.sid, body: { password: np, code: '123456' } })).status === 400, 'new backup codes need a valid code');
+  const fresh = (await call('/api/account/2fa/codes', { method: 'POST', sid: x.sid, body: { password: np, code: await totpNow(s2.secret) } })).data.codes;
+  ok(fresh.length === 10 && (await call('/api/account/2fa/disable', { method: 'POST', sid: x.sid, body: { password: np, code: en.codes[3] } })).status === 400, 'making new codes cancels the old ones');
+  const tk2 = await mk(); let last2; for (let i = 0; i < 6; i++) last2 = await call('/api/reset', { method: 'POST', body: { token: tk2, password: np, code: '111111' } });
+  ok(last2.status === 429, 'guessing codes on a reset link is locked after 5 tries');
+  ok((await call('/api/account/2fa/disable', { method: 'POST', sid: x.sid, body: { password: np, code: fresh[0] } })).status === 200 && row().totp_backup === null, 'a backup code can turn 2FA off, which removes the codes');
 }
 
 // ---- password reset ----

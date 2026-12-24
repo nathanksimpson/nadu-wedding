@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
   is_admin INTEGER NOT NULL DEFAULT 0,
   totp_secret TEXT,                -- two-step login secret, encrypted when DATA_KEY is set
   totp_pending TEXT,
-  totp_enabled INTEGER NOT NULL DEFAULT 0
+  totp_enabled INTEGER NOT NULL DEFAULT 0,
+  totp_backup TEXT                 -- hashes of the unused backup codes (JSON), encrypted when DATA_KEY is set
 );
 CREATE UNIQUE INDEX IF NOT EXISTS users_email ON users(email COLLATE NOCASE) WHERE email IS NOT NULL;
 

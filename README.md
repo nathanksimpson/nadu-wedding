@@ -23,7 +23,7 @@ One Cloudflare Worker serves the page (`public/`) and the API (`src/worker.js`);
   their own data (개인정보보호법 제35조). **Paid add-ons** per plan, switched on in the Admin tab: **AI features** and
   **Import** (loading a file into a plan). Admins always have both.
 - **Admin:** the first account on an empty site, or the original owner after migration. The Admin tab needs
-  **two-step sign-in** (Settings → 두 단계 인증, any authenticator app); admin sessions end after 30 minutes idle.
+  **two-step sign-in** (Settings → 두 단계 인증, Apple Passwords or any authenticator app, with one-time backup codes; a password reset asks for the code too); admin sessions end after 30 minutes idle.
 - **Password reset** by email via [Resend](https://resend.com): set secrets `RESEND_API_KEY` and
   `MAIL_FROM` (e.g. `Nadu Wedding Planner <noreply@yourdomain>`). Without them, the admin can create a
   reset link in the Admin tab and pass it on.
@@ -104,6 +104,8 @@ npm run migrate           # live database
 ```
 
 `0004_security.sql` adds the import add-on flag, two-step sign-in, the admin idle timer and the access log.
+`0006_backup_codes.sql` adds backup codes for two-step sign-in; `npm run migrate` runs this one. A database still on the
+first release needs 0004 before it.
 `0005_drop_legacy.sql` removes the pre-plans `docs`/`history` copies — run it only after a backup.
 
 `0002_plans.sql` is additive: it moves the original shared plan into plan #1 (its first account becomes

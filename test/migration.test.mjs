@@ -14,6 +14,7 @@ db.exec(read('../migrations/0003_files.sql'));
 db.prepare("UPDATE plans SET status = 'active'").run();
 db.prepare("INSERT INTO plans (name, status, created_at) VALUES ('hand-expired', 'expired', '2026-01-01')").run();
 db.exec(read('../migrations/0004_security.sql'));
+db.exec(read('../migrations/0006_backup_codes.sql'));
 
 const stmt = (sql) => ({ args: [], bind(...a) { this.args = a; return this; },
   first() { return Promise.resolve(db.prepare(sql).get(...this.args) ?? null); },

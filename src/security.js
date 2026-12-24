@@ -83,8 +83,10 @@ export async function totpOk(secret, code, now = Date.now()) {
   for (const d of [0, -1, 1]) if (await totpAt(secret, step + d) === code) return true;
   return false;
 }
-export const otpauthUri = (secret, account, issuer = 'Nadu Wedding Planner') =>
-  `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
+// issuer is the site's address: Apple's Passwords app uses it to suggest the saved login the code belongs to.
+// The readable name is in the label, which other authenticator apps show.
+export const otpauthUri = (secret, account, issuer, name = 'Nadu Wedding Planner') =>
+  `otpauth://totp/${encodeURIComponent(name)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 
 // ---------- passwords ----------
 const COMMON = new Set(('password password1 password12 password123 passw0rd 12345678 123456789 1234567890 11111111 00000000 88888888 qwertyui qwerty123 ' +

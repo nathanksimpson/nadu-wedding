@@ -109,7 +109,7 @@ async function currentUser(req, env) {
   const token = cookie(req, 'sid');
   if (!token) return null;
   const u = await env.DB.prepare(
-    'SELECT u.id, u.username, u.display, u.email, u.is_admin, u.totp_enabled, s.mfa, s.last_seen FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?'
+    'SELECT u.id, u.username, u.display, u.email, u.is_admin, u.totp_enabled, u.totp_backup, s.mfa, s.last_seen FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?'
   ).bind(token, Date.now()).first();
   if (!u) return null;
   const now = Date.now();
@@ -243,6 +243,28 @@ async function signup(req, env) {
   await audit(env, req, { userId: r.meta.last_row_id, action: 'signup', target: email, detail: admins ? '' : 'first account: admin' });
   return signedIn(await newSession(env, r.meta.last_row_id));
 }
+// ---------- second step: authenticator code or a one-time backup code ----------
+const BACKUP_CODES = 10;
+const backupHash = (userId, code) => sha256(`backup:${userId}:${code}`);
+// 10 digits, so they can be typed on the phone's number keypad in the same box as the 6-digit code.
+async function newBackupCodes(env, userId) {
+  const codes = Array.from({ length: BACKUP_CODES }, () => [...crypto.getRandomValues(new Uint32Array(10))].map((x) => x % 10).join(''));
+  const sealed = await sealText(env, JSON.stringify(await Promise.all(codes.map((c) => backupHash(userId, c)))));
+  return { codes: codes.map((c) => c.slice(0, 5) + ' ' + c.slice(5)), sealed };
+}
+const backupList = async (env, stored) => stored ? JSON.parse(await openText(env, stored)) : [];
+// Returns 'totp', 'backup' (and uses that code up) or null.
+async function secondStep(env, u, input) {
+  const code = String(input || '').replace(/\D/g, '');
+  if (await totpOk(await openText(env, u.totp_secret), code)) return 'totp';
+  if (code.length !== 10) return null;
+  const list = await backupList(env, u.totp_backup), h = await backupHash(u.id, code);
+  if (!list.includes(h)) return null;
+  // Only succeeds if the list is unchanged since it was read, so one code can never be used twice at once.
+  const r = await env.DB.prepare('UPDATE users SET totp_backup = ? WHERE id = ? AND totp_backup = ?')
+    .bind(await sealText(env, JSON.stringify(list.filter((x) => x !== h))), u.id, u.totp_backup).run();
+  return r.meta.changes === 1 ? 'backup' : null;
+}
 async function login(req, env) {
   const b = await readBody(req);
   if (!b) return err(400, 'bad_request');
@@ -252,7 +274,7 @@ async function login(req, env) {
   const { n, first } = await env.DB.prepare('SELECT COUNT(*) AS n, MIN(at) AS first FROM login_attempts WHERE username = ? AND at > ?').bind(id, since).first();
   if (n >= LOGIN_MAX_FAILS) return err(429, 'too_many_attempts', { retryMinutes: Math.max(1, Math.ceil((first + LOGIN_LOCK_MS - Date.now()) / 60_000)) });
   if (!(await turnstileOk(env, b.turnstile, clientIp(req)))) return err(403, 'bot_check_failed');
-  const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, totp_enabled, totp_secret FROM users WHERE email = ? OR username = ?').bind(id, id).first();
+  const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, totp_enabled, totp_secret, totp_backup FROM users WHERE email = ? OR username = ?').bind(id, id).first();
   const ok = u && safeEqual(await hashPassword(password, u.pw_salt), u.pw_hash);
   const fail = async (code, why) => {
     await env.DB.prepare('INSERT INTO login_attempts (username, at) VALUES (?, ?)').bind(id, Date.now()).run();
@@ -264,12 +286,13 @@ async function login(req, env) {
   let mfa = false;
   if (u.totp_enabled) {
     if (!b.code) return err(401, 'totp_required');  // password was right: ask for the 6-digit code
-    if (!(await totpOk(await openText(env, u.totp_secret), b.code))) return fail('bad_code', 'two-step code');
-    mfa = true;
+    const how = await secondStep(env, u, b.code);
+    if (!how) return fail('bad_code', 'two-step code');
+    mfa = how;
   }
   await env.DB.prepare('DELETE FROM login_attempts WHERE username = ? OR at < ?').bind(id, since).run();
-  await audit(env, req, { userId: u.id, action: 'login', detail: mfa ? 'two-step' : '' });
-  return signedIn(await newSession(env, u.id, mfa));
+  await audit(env, req, { userId: u.id, action: 'login', detail: mfa ? (mfa === 'backup' ? 'two-step: backup code' : 'two-step') : '' });
+  return signedIn(await newSession(env, u.id, !!mfa));
 }
 async function logout(req, env) {
   const token = cookie(req, 'sid');
@@ -296,9 +319,21 @@ async function reset(req, env) {
   const b = await readBody(req);
   const token = String(b && b.token || ''), password = String(b && b.password || '');
   const th = await sha256(token);
-  const r = await env.DB.prepare('SELECT p.user_id, u.email FROM password_resets p JOIN users u ON u.id = p.user_id WHERE p.token_hash = ? AND p.expires_at > ?').bind(th, Date.now()).first();
+  const r = await env.DB.prepare('SELECT p.user_id, u.id, u.email, u.username, u.totp_enabled, u.totp_secret, u.totp_backup FROM password_resets p JOIN users u ON u.id = p.user_id WHERE p.token_hash = ? AND p.expires_at > ?').bind(th, Date.now()).first();
   if (!r) return err(400, 'bad_reset_link');
   const weak = weakPassword(password, r.email); if (weak) return err(400, weak);
+  // The emailed link replaces the password, not the second step. Wrong codes count toward the same 5-try lock as sign-in.
+  if (r.totp_enabled) {
+    if (!b.code) return err(401, 'totp_required');
+    const who = String(r.email || r.username).toLowerCase(), since = Date.now() - LOGIN_LOCK_MS;
+    const { n, first } = await env.DB.prepare('SELECT COUNT(*) AS n, MIN(at) AS first FROM login_attempts WHERE username = ? AND at > ?').bind(who, since).first();
+    if (n >= LOGIN_MAX_FAILS) return err(429, 'too_many_attempts', { retryMinutes: Math.max(1, Math.ceil((first + LOGIN_LOCK_MS - Date.now()) / 60_000)) });
+    if (!(await secondStep(env, r, b.code))) {
+      await env.DB.prepare('INSERT INTO login_attempts (username, at) VALUES (?, ?)').bind(who, Date.now()).run();
+      await audit(env, req, { userId: r.user_id, action: 'login_fail', target: who, detail: 'two-step code (password reset)' });
+      return err(401, 'bad_code', { attemptsLeft: Math.max(0, LOGIN_MAX_FAILS - n - 1) });
+    }
+  }
   const salt = randHex(16), pw = await hashPassword(password, salt);
   await env.DB.batch([
     env.DB.prepare('UPDATE users SET pw_hash = ?, pw_salt = ? WHERE id = ?').bind(pw, salt, r.user_id),
@@ -306,7 +341,7 @@ async function reset(req, env) {
     env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(r.user_id) // sign out everywhere
   ]);
   await audit(env, req, { userId: r.user_id, action: 'password_reset' });
-  return signedIn(await newSession(env, r.user_id));
+  return signedIn(await newSession(env, r.user_id, !!r.totp_enabled));
 }
 
 // ---------- account ----------
@@ -334,34 +369,45 @@ async function updateAccount(req, env, user) {
   return json({ ok: true });
 }
 // ---------- two-step login (authenticator app) ----------
-async function twoStep(req, env, user, step) {
+async function twoStep(req, env, user, step, host) {
   const b = await readBody(req) || {};
-  const u = await env.DB.prepare('SELECT pw_hash, pw_salt, totp_secret, totp_pending, totp_enabled FROM users WHERE id = ?').bind(user.id).first();
+  const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, totp_secret, totp_pending, totp_enabled, totp_backup FROM users WHERE id = ?').bind(user.id).first();
   const pwOk = async () => safeEqual(await hashPassword(String(b.password || ''), u.pw_salt), u.pw_hash);
   if (step === 'setup') {
+    if (u.totp_enabled) return err(400, 'already_on');
     if (!(await pwOk())) return err(403, 'bad_password');
     const secret = newTotpSecret();
     await env.DB.prepare('UPDATE users SET totp_pending = ? WHERE id = ?').bind(await sealText(env, secret), user.id).run();
-    return json({ secret, uri: otpauthUri(secret, user.email || user.username) });
+    return json({ secret, uri: otpauthUri(secret, user.email || user.username, host) });
   }
   if (step === 'enable') {
     if (!u.totp_pending) return err(400, 'no_setup');
     const secret = await openText(env, u.totp_pending);
     if (!(await totpOk(secret, b.code))) return err(400, 'bad_code');
+    const bk = await newBackupCodes(env, user.id);
     await env.DB.batch([
-      env.DB.prepare('UPDATE users SET totp_secret = ?, totp_pending = NULL, totp_enabled = 1 WHERE id = ?').bind(await sealText(env, secret), user.id),
+      env.DB.prepare('UPDATE users SET totp_secret = ?, totp_pending = NULL, totp_enabled = 1, totp_backup = ? WHERE id = ?').bind(await sealText(env, secret), bk.sealed, user.id),
       env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').bind(user.id, user.token), // other devices sign in again
       env.DB.prepare('UPDATE sessions SET mfa = 1 WHERE token = ?').bind(user.token)
     ]);
     await audit(env, req, { userId: user.id, action: '2fa_on' });
-    return json({ ok: true });
+    return json({ ok: true, codes: bk.codes });
+  }
+  if (step === 'codes') { // a fresh set; the old ones stop working
+    if (!u.totp_enabled) return err(400, 'no_setup');
+    if (!(await pwOk())) return err(403, 'bad_password');
+    if (!(await secondStep(env, u, b.code))) return err(400, 'bad_code');
+    const bk = await newBackupCodes(env, user.id);
+    await env.DB.prepare('UPDATE users SET totp_backup = ? WHERE id = ?').bind(bk.sealed, user.id).run();
+    await audit(env, req, { userId: user.id, action: '2fa_codes' });
+    return json({ ok: true, codes: bk.codes });
   }
   if (step === 'disable') {
     if (!u.totp_enabled) return json({ ok: true });
     if (!(await pwOk())) return err(403, 'bad_password');
-    if (!(await totpOk(await openText(env, u.totp_secret), b.code))) return err(400, 'bad_code');
+    if (!(await secondStep(env, u, b.code))) return err(400, 'bad_code');
     await env.DB.batch([
-      env.DB.prepare('UPDATE users SET totp_secret = NULL, totp_pending = NULL, totp_enabled = 0 WHERE id = ?').bind(user.id),
+      env.DB.prepare('UPDATE users SET totp_secret = NULL, totp_pending = NULL, totp_enabled = 0, totp_backup = NULL WHERE id = ?').bind(user.id),
       env.DB.prepare('UPDATE sessions SET mfa = 0 WHERE user_id = ?').bind(user.id)
     ]);
     await audit(env, req, { userId: user.id, action: '2fa_off' });
@@ -746,7 +792,7 @@ async function adminBackup(req, env, adminId) {
 }
 const AUDIT_KINDS = {
   downloads: ['export', 'export_csv', 'import', 'admin_backup', 'admin_notify_list'],
-  security: ['login_fail', 'read_lockout', 'rate_limited', 'admin_idle_logout', '2fa_on', '2fa_off', 'password_reset', 'password_change'],
+  security: ['login_fail', 'read_lockout', 'rate_limited', 'admin_idle_logout', '2fa_on', '2fa_off', '2fa_codes', 'password_reset', 'password_change'],
   admin: ['admin_plan_update', 'admin_reset_link', 'admin_backup', 'admin_reencrypt', 'retention_warn', 'retention_delete', 'retention_purge'],
   members: ['signup', 'join', 'invite_create', 'member_role', 'member_remove', 'account_delete', 'plan_create']
 };
@@ -767,7 +813,7 @@ async function plaintextCounts(env) {
   const k = await currentKey(env);
   const id = k ? k.id : '';
   const q = async (table, col) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${col} IS NOT NULL AND ${col} NOT LIKE ?`).bind(`enc1:${id}:%`).first()).n;
-  return { plan_docs: await q('plan_docs', 'value'), plan_history: await q('plan_history', 'value'), plan_files: await q('plan_files', 'data'), totp: await q('users', 'totp_secret') };
+  return { plan_docs: await q('plan_docs', 'value'), plan_history: await q('plan_history', 'value'), plan_files: await q('plan_files', 'data'), totp: await q('users', 'totp_secret') + await q('users', 'totp_backup') };
 }
 async function adminSecurity(env) {
   const legacy = (await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('docs', 'history')").all()).results.map((r) => r.name);
@@ -789,7 +835,7 @@ async function adminReencrypt(req, env, adminId) {
   if (!k) return err(400, 'no_key');
   const like = `enc1:${k.id}:%`;
   let done = 0;
-  for (const [table, col, idCols] of [['plan_docs', 'value', ['plan_id', 'key']], ['plan_history', 'value', ['id']], ['plan_files', 'data', ['plan_id', 'name']], ['users', 'totp_secret', ['id']]]) {
+  for (const [table, col, idCols] of [['plan_docs', 'value', ['plan_id', 'key']], ['plan_history', 'value', ['id']], ['plan_files', 'data', ['plan_id', 'name']], ['users', 'totp_secret', ['id']], ['users', 'totp_backup', ['id']]]) {
     const { results } = await env.DB.prepare(`SELECT ${idCols.join(', ')}, ${col} AS v FROM ${table} WHERE ${col} IS NOT NULL AND ${col} NOT LIKE ? LIMIT ?`).bind(like, 100 - done).all();
     for (const r of results) {
       const sealed = await sealText(env, await openText(env, r.v));
@@ -839,13 +885,13 @@ async function api(req, env, url) {
   const isAdmin = !!user.is_admin;
 
   if (p === '/api/me' && m === 'GET') return json({
-    user: { id: user.id, display: user.display, email: user.email, username: user.username, is_admin: isAdmin, two_step: !!user.totp_enabled, mfa: !!user.mfa },
+    user: { id: user.id, display: user.display, email: user.email, username: user.username, is_admin: isAdmin, two_step: !!user.totp_enabled, mfa: !!user.mfa, backup_left: user.totp_enabled ? (await backupList(env, user.totp_backup)).length : undefined },
     plans: await myPlans(env, user), env: env.APP_ENV || 'production'
   });
   if (p === '/api/account' && m === 'PATCH') return updateAccount(req, env, user);
   if (p === '/api/account' && m === 'DELETE') return deleteAccount(req, env, user);
-  const tm = p.match(/^\/api\/account\/2fa\/(setup|enable|disable)$/);
-  if (tm && m === 'POST') return twoStep(req, env, user, tm[1]);
+  const tm = p.match(/^\/api\/account\/2fa\/(setup|enable|disable|codes)$/);
+  if (tm && m === 'POST') return twoStep(req, env, user, tm[1], url.host);
   // Trial of photo-reading models: staging only, site admin only (see src/quote-test.js).
   if (p === '/api/quote-test' && m === 'POST') {
     if (env.APP_ENV !== 'staging' || !isAdmin) return err(404, 'not_found');
