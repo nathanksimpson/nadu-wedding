@@ -265,6 +265,8 @@ ok((await call('/api/admin/backup', { method: 'POST', sid: nathan, body: { reaso
   const upTo = (t) => t === 'audit_log' ? ` WHERE id <= ${restored.prepare('SELECT MAX(id) AS m FROM audit_log').get().m}` : '';
   const same = tables.every((t) => JSON.stringify(db.prepare(`SELECT * FROM ${t}${upTo(t)} ORDER BY rowid`).all()) === JSON.stringify(restored.prepare(`SELECT * FROM ${t} ORDER BY rowid`).all()));
   ok(same, 'backup restores every account, plan, section and history row exactly');
+  const names = (d) => d.prepare("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY name").all().map((x) => x.name).join();
+  ok(names(restored) === names(db), 'a backup alone recreates every table and index, so sign-in works after a restore');
   const again = new DatabaseSync(':memory:'); again.exec(fs.readFileSync(new URL('../schema.sql', import.meta.url), 'utf8')); again.exec(sql); again.exec(sql);
   ok(again.prepare('SELECT COUNT(*) AS n FROM plan_history').get().n === db.prepare('SELECT COUNT(*) AS n FROM plan_history').get().n, 'backup can be loaded onto an existing schema, even twice');
 }

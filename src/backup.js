@@ -7,7 +7,8 @@
 // Tables are written in creation order so parent rows (users, plans) load before rows that reference them.
 
 const SKIP = new Set(['sessions', 'login_attempts', 'password_resets', 'rate_events', 'sqlite_sequence', 'd1_migrations']);
-const skipTable = (name) => SKIP.has(name) || name.startsWith('_cf_') || name.startsWith('sqlite_');
+const system = (name) => name === 'd1_migrations' || name.startsWith('_cf_') || name.startsWith('sqlite_'); // made by SQLite and D1 themselves
+const skipTable = (name) => SKIP.has(name) || system(name);
 const ident = (s) => '"' + String(s).replace(/"/g, '""') + '"';
 
 function literal(v) {
@@ -58,14 +59,16 @@ async function* sqlBackup(db, { appName = 'nadu-wedding', env = 'production' } =
     "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type IN ('table', 'index') ORDER BY CASE type WHEN 'table' THEN 0 ELSE 1 END, rowid"
   ).all();
   const tables = objects.filter((o) => o.type === 'table' && !skipTable(o.name));
-  const indexes = objects.filter((o) => o.type === 'index' && !skipTable(o.tbl_name) && !o.name.startsWith('sqlite_'));
+  // Every table is recreated, also the ones whose rows are left out (sessions …): sign-in needs them to exist.
+  const structure = objects.filter((o) => o.type === 'table' && !system(o.name));
+  const indexes = objects.filter((o) => o.type === 'index' && !system(o.tbl_name) && !o.name.startsWith('sqlite_'));
   yield [
     `-- ${appName} full backup (${env}) taken ${new Date().toISOString()}`,
     '-- Restore: npx wrangler d1 execute <database-name> --remote --file <this-file>.sql',
     '-- Excludes sign-in sessions and other short-lived security data; passwords are kept as hashes.',
     'PRAGMA defer_foreign_keys = true;', '', ''
   ].join('\n');
-  for (const t of tables) yield t.sql.replace(/^CREATE TABLE\s+(?!IF NOT EXISTS)/i, 'CREATE TABLE IF NOT EXISTS ') + ';\n';
+  for (const t of structure) yield t.sql.replace(/^CREATE TABLE\s+(?!IF NOT EXISTS)/i, 'CREATE TABLE IF NOT EXISTS ') + ';\n';
   for (const i of indexes) yield i.sql.replace(/^CREATE (UNIQUE )?INDEX\s+(?!IF NOT EXISTS)/i, 'CREATE $1INDEX IF NOT EXISTS ') + ';\n';
   yield '\n';
   const counts = {};
