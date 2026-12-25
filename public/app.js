@@ -135,7 +135,6 @@
     cars: [], carPlan: { selected: '', on: true },
     nonVenue: [line('스드메', 'Studio, dress, makeup', 0), line('본식 스냅·영상', 'Day-of photo & video', 0), line('예복·반지', 'Attire & rings', 0), line('혼주 한복·도우미·부케', 'Family hanbok, helpers, bouquet', 0), line('신혼여행', 'Honeymoon', 0)],
     honsu: DEFAULT_HONSU(),
-    cars: [], carPlan: { selected: '', on: true },
     afterCosts: [line('이사비', 'Moving', 0), line('대출 부대비용', 'Loan & guarantee fees', 0), line('비상금', 'Emergency buffer', 0)],
     loans: [
       { id: 'l1', ko: '전세대출', en: 'Jeonse loan', rate: 0, limit: 0, eligible: true, note: '' }
@@ -2704,12 +2703,12 @@
     secRetention: '삭제 예정 플랜 (만료 1년)', secRetNone: '없어요', secRetRow: (x) => `#${x.id} ${x.name}: 안내 ${x.warned ? '보냄' : '대기'} · 삭제 ${new Date(x.deleteAt).toISOString().slice(0, 10)}`,
     bkTitle: '전체 백업 (암호화)', bkHelp: '모든 계정과 플랜 데이터를 비밀번호로 잠근 파일로 받아요. 받는 이유가 접속기록에 남아요. 파일과 비밀번호는 따로 안전하게 보관하고, 오래된 백업은 지우세요.',
     bkReason: '이유 (예: 운영 배포 전)', bkPass: '파일 비밀번호 (12자 이상)', bkPass2: '비밀번호 확인', bkGo: '암호화 백업 받기', bkMismatch: '비밀번호가 서로 달라요', bkDone: '백업 파일을 받았어요',
-    auTitle: '접속기록 점검', auHelp: '월 1회 이상 확인하세요. 내려받기 기록은 이유를 확인해야 해요.', auAll: '전체', auDownloads: '내려받기', auSecurity: '보안', auAdmin: '관리자', auMembers: '계정·멤버', auVerify: '변조 확인', auOk: (n) => `정상: 기록 ${n}개 모두 확인됐어요`, auBad: (t, m) => `확인 필요: 바뀐 기록 ${t}개, 빠진 구간 ${m}개`,
+    auTitle: '접속기록 점검', auHelp: '월 1회 이상 확인하세요. 내려받기 기록은 이유를 확인해야 해요.', auAll: '전체', auDownloads: '내려받기', auSecurity: '보안', auAdmin: '관리자', auMembers: '계정·멤버', auVerify: '변조 확인', auOld: (n) => `${n}개는 지금 키로 확인할 수 없어요 (예전 키 또는 키 없이 기록됨)`, auOk: (n) => `정상: 기록 ${n}개 모두 확인됐어요`, auBad: (t, m) => `확인 필요: 바뀐 기록 ${t}개, 빠진 구간 ${m}개`,
     auWhen: '시각', auWho: '누가', auIp: 'IP', auAct: '작업', auDetail: '내용', auEmpty: '기록이 없어요',
     ntTitle: '유출 통지용 이메일 목록', ntHelp: '개인정보 유출(의심 포함) 시 72시간 안에 알려야 해요. 대응 순서는 docs/incident-response.md를 보세요.', ntGo: '전체 이메일 복사', ntDone: (n) => `${n}개 주소를 복사했어요`, gSendLink: '재설정 링크 보내기', gSetPass: '비밀번호 저장',
     gSent: '계정이 있다면 재설정 링크를 이메일로 보냈어요. 메일이 오지 않으면 관리자에게 문의하세요.',
     gTagline: '둘이 함께 쓰는 결혼·신혼집 예산 플래너',
-    gErr: { age_required: '만 14세 이상만 가입할 수 있어요.', common_password: '너무 흔한 비밀번호예요. 다른 비밀번호를 써 주세요.', password_has_email: '비밀번호에 이메일을 넣지 마세요.', signup_closed: '지금은 초대받은 분만 가입할 수 있어요. 초대 코드를 확인해 주세요.', totp_required: '인증 코드를 입력하세요.', bad_code: '인증 코드가 맞지 않아요.', addon_required: '유료 부가 서비스예요. 관리자에게 문의하세요.', id_number: '주민등록번호 같은 고유식별번호는 저장할 수 없어요.', admin_2fa_required: '2단계 인증으로 로그인해야 해요.', reason_required: '백업하는 이유를 적어 주세요.', weak_passphrase: '파일 비밀번호는 12자 이상이어야 해요.', slow_down: '요청이 너무 많아요. 잠시 후 다시 시도하세요.', bot_check_failed: '자동 가입 방지 확인을 다시 해 주세요.', no_setup: '먼저 2단계 인증 설정을 시작하세요.', no_key: '암호화 키(DATA_KEY)가 설정되지 않았어요.',
+    gErr: { data_locked: '저장된 데이터를 지금 열 수 없어요. 지워진 것은 아니에요. 관리자에게 알려 주세요.', age_required: '만 14세 이상만 가입할 수 있어요.', common_password: '너무 흔한 비밀번호예요. 다른 비밀번호를 써 주세요.', password_has_email: '비밀번호에 이메일을 넣지 마세요.', signup_closed: '지금은 초대받은 분만 가입할 수 있어요. 초대 코드를 확인해 주세요.', totp_required: '인증 코드를 입력하세요.', bad_code: '인증 코드가 맞지 않아요.', addon_required: '유료 부가 서비스예요. 관리자에게 문의하세요.', id_number: '주민등록번호 같은 고유식별번호는 저장할 수 없어요.', admin_2fa_required: '2단계 인증으로 로그인해야 해요.', reason_required: '백업하는 이유를 적어 주세요.', weak_passphrase: '파일 비밀번호는 12자 이상이어야 해요.', slow_down: '요청이 너무 많아요. 잠시 후 다시 시도하세요.', bot_check_failed: '자동 가입 방지 확인을 다시 해 주세요.', no_setup: '먼저 2단계 인증 설정을 시작하세요.', no_key: '암호화 키(DATA_KEY)가 설정되지 않았어요.',
       bad_login: '이메일이나 비밀번호가 맞지 않아요.', bad_email: '이메일 주소를 확인해 주세요.', email_taken: '이미 가입된 이메일이에요. 로그인하거나 비밀번호를 찾아보세요.', weak_password: '비밀번호는 8자 이상이어야 해요.', no_name: '이름을 입력해 주세요.', must_agree: '개인정보 안내에 동의해야 가입할 수 있어요.', too_many_attempts: '시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.', bot_check_failed: '자동 가입 방지 확인을 다시 해 주세요.', bad_reset_link: '링크가 만료됐거나 이미 사용됐어요. 다시 요청해 주세요.', bad_invite: '초대 코드가 맞지 않거나 만료됐어요.', plan_limit: '만들 수 있는 플랜 수를 넘었어요.', bad_password: '현재 비밀번호가 맞지 않아요.', last_owner: '소유자가 최소 한 명은 있어야 해요.', last_member: '마지막 멤버는 나갈 수 없어요. 계정 삭제를 이용하세요.', owner_only: '플랜 소유자만 할 수 있어요.', read_only: '읽기 전용이에요.', plan_expired: '이용 기간이 끝나 읽기 전용이에요.', network: '서버에 연결할 수 없어요.' },
     obTitle: '플랜 시작하기', obHelp: '새 플랜을 만들거나, 상대가 보낸 초대 코드로 참여하세요.', obNew: '새 플랜 만들기', obJoin: '초대 코드로 참여',
     obA: '신랑 이름', obB: '신부 이름', obCreate: '플랜 만들기', obCode: '초대 코드', obJoinBtn: '참여하기', obTrial: (d) => `새 플랜은 ${d}일 동안 무료로 체험할 수 있어요.`,
@@ -2762,12 +2761,12 @@
     secRetention: 'Plans due for deletion (expired 1 year)', secRetNone: 'None', secRetRow: (x) => `#${x.id} ${x.name}: notice ${x.warned ? 'sent' : 'pending'} · deletes ${new Date(x.deleteAt).toISOString().slice(0, 10)}`,
     bkTitle: 'Full backup (encrypted)', bkHelp: 'Downloads every account and plan in a file locked with a passphrase. The reason is recorded in the access log. Keep the file and passphrase apart, and delete old backups.',
     bkReason: 'Reason (e.g. before a release)', bkPass: 'File passphrase (12+ characters)', bkPass2: 'Repeat passphrase', bkGo: 'Download encrypted backup', bkMismatch: 'The passphrases don’t match', bkDone: 'Backup downloaded',
-    auTitle: 'Access log review', auHelp: 'Check at least once a month. Every download needs a known reason.', auAll: 'All', auDownloads: 'Downloads', auSecurity: 'Security', auAdmin: 'Admin', auMembers: 'Accounts & members', auVerify: 'Check for tampering', auOk: (n) => `OK: all ${n} entries verified`, auBad: (t, m) => `Needs a look: ${t} changed entries, ${m} missing ranges`,
+    auTitle: 'Access log review', auHelp: 'Check at least once a month. Every download needs a known reason.', auAll: 'All', auDownloads: 'Downloads', auSecurity: 'Security', auAdmin: 'Admin', auMembers: 'Accounts & members', auVerify: 'Check for tampering', auOld: (n) => `${n} can’t be checked with the current key (written with an old key, or before there was one)`, auOk: (n) => `OK: all ${n} entries verified`, auBad: (t, m) => `Needs a look: ${t} changed entries, ${m} missing ranges`,
     auWhen: 'When', auWho: 'Who', auIp: 'IP', auAct: 'Action', auDetail: 'Details', auEmpty: 'No entries',
     ntTitle: 'Emails for a breach notice', ntHelp: 'After a leak (even a suspected one) people must be told within 72 hours. Steps: docs/incident-response.md.', ntGo: 'Copy all emails', ntDone: (n) => `Copied ${n} addresses`, gSendLink: 'Send reset link', gSetPass: 'Save password',
     gSent: 'If that email has an account, a reset link is on its way. No email? Contact the site admin.',
     gTagline: 'A wedding & first-home budget planner for two',
-    gErr: { age_required: 'You must be 14 or older to sign up.', common_password: 'That password is too common. Pick another one.', password_has_email: 'Don’t put your email in your password.', signup_closed: 'Sign-up is by invitation only right now. Check your invite code.', totp_required: 'Enter your sign-in code.', bad_code: 'That code isn’t right.', addon_required: 'This is a paid add-on. Ask the admin.', id_number: 'ID numbers such as resident registration numbers can’t be stored.', admin_2fa_required: 'Sign in with two-step sign-in first.', reason_required: 'Add a reason for the backup.', weak_passphrase: 'The file passphrase needs 12 or more characters.', slow_down: 'Too many requests. Try again in a moment.', bot_check_failed: 'Please complete the bot check again.', no_setup: 'Start two-step setup first.', no_key: 'No encryption key (DATA_KEY) is set.',
+    gErr: { data_locked: 'Your saved data can’t be opened right now. Nothing has been deleted. Please tell the admin.', age_required: 'You must be 14 or older to sign up.', common_password: 'That password is too common. Pick another one.', password_has_email: 'Don’t put your email in your password.', signup_closed: 'Sign-up is by invitation only right now. Check your invite code.', totp_required: 'Enter your sign-in code.', bad_code: 'That code isn’t right.', addon_required: 'This is a paid add-on. Ask the admin.', id_number: 'ID numbers such as resident registration numbers can’t be stored.', admin_2fa_required: 'Sign in with two-step sign-in first.', reason_required: 'Add a reason for the backup.', weak_passphrase: 'The file passphrase needs 12 or more characters.', slow_down: 'Too many requests. Try again in a moment.', bot_check_failed: 'Please complete the bot check again.', no_setup: 'Start two-step setup first.', no_key: 'No encryption key (DATA_KEY) is set.',
       bad_login: 'That email and password don’t match.', bad_email: 'Check the email address.', email_taken: 'That email already has an account. Sign in or reset your password.', weak_password: 'Use at least 8 characters.', no_name: 'Enter your name.', must_agree: 'Please agree to the privacy note to sign up.', too_many_attempts: 'Too many attempts. Try again in a little while.', bot_check_failed: 'Please complete the bot check again.', bad_reset_link: 'This link has expired or was already used. Request a new one.', bad_invite: 'That invite code is wrong or expired.', plan_limit: 'You’ve reached the number of plans you can create.', bad_password: 'Your current password isn’t right.', last_owner: 'A plan needs at least one owner.', last_member: 'The last member can’t leave. Delete the account instead.', owner_only: 'Only the plan owner can do that.', read_only: 'This plan is read-only for you.', plan_expired: 'Your access has ended, so the plan is read-only.', network: 'Can’t reach the server.' },
     obTitle: 'Start planning', obHelp: 'Create a new plan, or join your partner’s with the invite code they sent.', obNew: 'Create a new plan', obJoin: 'Join with an invite code',
     obA: 'Groom’s name', obB: 'Bride’s name', obCreate: 'Create plan', obCode: 'Invite code', obJoinBtn: 'Join', obTrial: (d) => `New plans come with a ${d}-day free trial.`,
@@ -2832,6 +2831,8 @@
     const first = { login: 'g-email', signup: 'g-email', forgot: 'g-email', reset: 'g-newpass', onboard: 'ob-a' }[gateMode];
     setTimeout(() => $(first) && $(first).focus(), 0);
   }
+  // Couldn't load: back to the sign-in screen. If it isn't just "please sign in", say why, so it never looks like the plan is gone.
+  function gateProblem(r) { showGate('login'); if (r.status !== 401) $('gate-err').textContent = errText(r); }
   function hideGate() { $('gate').hidden = true; document.body.classList.remove('gated'); }
   function mountTurnstile() {
     if (!ENV.turnstileSiteKey || turnstileWidget !== null) return;
@@ -2889,7 +2890,7 @@
   }
   async function afterSignIn() {
     const me = await api('/me');
-    if (!me.ok) { showGate('login'); return; }
+    if (!me.ok) { gateProblem(me); return; }
     Sync.me = me.data.user; Sync.plans = me.data.plans;
     let pending = null; try { pending = sessionStorage.getItem('nadu-join'); } catch (e) {}
     if (pending) { if (await joinWith(pending)) return; }
@@ -2910,7 +2911,7 @@
     if (Sync.planId && Sync.planId !== id && SHARED.some((k) => !same(S[k], Sync.base[k]))) { clearTimeout(Sync.timer); await flush(); }
     resetSync(); Sync.planId = id;
     const st = await api('/state');
-    if (!st.ok) { Sync.planId = null; if (st.status === 401) { showGate('login'); return; } S.planId = null; savePrefs(); Sync.plans = Sync.plans.filter((p) => p.id !== id); if (Sync.plans.length) return openPlan(Sync.plans[0].id); showGate('onboard'); return; }
+    if (!st.ok) { Sync.planId = null; if (st.status !== 404) { gateProblem(st); return; } /* only 404 means the plan is gone or closed to you */ S.planId = null; savePrefs(); Sync.plans = Sync.plans.filter((p) => p.id !== id); if (Sync.plans.length) return openPlan(Sync.plans[0].id); showGate('onboard'); return; }
     S.planId = id; savePrefs();
     Sync.plan = st.data.plan;
     const docs = st.data.docs || {}, defs = DEFAULTS();
@@ -3038,7 +3039,9 @@
       box.append(el('div', { class: 'panel' }, el('h3', { text: T('sInvite') }), el('div', { class: 'row-btns' }, role, make), out, pend));
     }
 
-    // my account
+    // my account. With two-step sign-in on, changing the password and deleting the account also ask for a code.
+    const codeInput = (id) => Sync.me.two_step ? el('input', { id, name: 'one-time-code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 12 }) : null;
+    const codeField = (inp) => inp ? el('label', { class: 'f', for: inp.id }, T('tsCode'), inp) : null;
     const disp = el('input', { id: 'acc-name', maxlength: 40 }); disp.value = Sync.me.display || '';
     const mail = el('input', { id: 'acc-email', type: 'email', maxlength: 254 }); mail.value = Sync.me.email || '';
     const saveAcc = el('button', { type: 'button', class: 'primary', text: T('sSave') });
@@ -3047,16 +3050,17 @@
       if (!r.ok) return toast(errText(r)); await refreshMe(); toast(T('saved'));
     });
     const cur = el('input', { id: 'acc-cur', type: 'password', autocomplete: 'current-password' }), nw = el('input', { id: 'acc-new', type: 'password', autocomplete: 'new-password', minlength: 8 });
+    const pwCode = codeInput('acc-code');
     const savePw = el('button', { type: 'button', text: T('sChangePass') });
     savePw.addEventListener('click', async () => {
-      const r = await api('/account', { method: 'PATCH', body: { password: cur.value, newPassword: nw.value } });
-      if (!r.ok) return toast(errText(r)); cur.value = ''; nw.value = ''; toast(T('saved'));
+      const r = await api('/account', { method: 'PATCH', body: { password: cur.value, newPassword: nw.value, code: pwCode ? pwCode.value : undefined } });
+      if (!r.ok) return toast(errText(r)); cur.value = ''; nw.value = ''; if (pwCode) pwCode.value = ''; toast(T('saved'));
     });
     box.append(el('div', { class: 'panel' }, el('h3', { text: T('sAccount') }),
       !Sync.me.email ? el('p', { class: 'small warn-text', text: T('sEmailNeeded') }) : null,
       el('div', { class: 'fields' }, el('label', { class: 'f', for: 'acc-name' }, T('gName'), disp), el('label', { class: 'f', for: 'acc-email' }, T('gEmail'), mail)),
       el('div', { class: 'row-btns' }, saveAcc),
-      el('div', { class: 'fields' }, el('label', { class: 'f', for: 'acc-cur' }, T('sCurPass'), cur), el('label', { class: 'f', for: 'acc-new' }, T('sNewPass'), nw)),
+      el('div', { class: 'fields' }, el('label', { class: 'f', for: 'acc-cur' }, T('sCurPass'), cur), el('label', { class: 'f', for: 'acc-new' }, T('sNewPass'), nw), codeField(pwCode)),
       el('div', { class: 'row-btns' }, savePw)));
 
     box.append(renderTwoStep());
@@ -3068,10 +3072,11 @@
 
     // delete account
     const pw = el('input', { id: 'del-pw', type: 'password', autocomplete: 'current-password' });
+    const delCode = codeInput('del-code');
     const del = el('button', { type: 'button', class: 'danger', text: T('sDeleteBtn') });
     del.addEventListener('click', async () => {
       if (!del.dataset.arm) { del.dataset.arm = 1; del.textContent = T('del') + ' ' + T('sDeleteBtn'); return; }
-      const r = await api('/account', { method: 'DELETE', body: { password: pw.value } });
+      const r = await api('/account', { method: 'DELETE', body: { password: pw.value, code: delCode ? delCode.value : undefined } });
       if (!r.ok) { delete del.dataset.arm; del.textContent = T('sDeleteBtn'); return toast(errText(r)); }
       resetSync(); Sync.me = null; S = Object.assign(DEFAULTS(), {}); loadPrefs(); ensureShape(); renderAll(); showGate('login');
     });
@@ -3079,7 +3084,7 @@
     takeBtn.addEventListener('click', () => { location.href = '/api/export?plan=' + Sync.planId; });
     box.append(el('div', { class: 'panel danger-zone' }, el('h3', { text: T('sDanger') }), el('p', { class: 'small', text: T('sDeleteHelp') }),
       Sync.planId ? el('div', { class: 'row-btns' }, takeBtn) : null,
-      el('div', { class: 'fields' }, el('label', { class: 'f', for: 'del-pw' }, T('sDeletePw'), pw)), el('div', { class: 'row-btns' }, del)));
+      el('div', { class: 'fields' }, el('label', { class: 'f', for: 'del-pw' }, T('sDeletePw'), pw), codeField(delCode)), el('div', { class: 'row-btns' }, del)));
   }
   async function refreshMe() {
     const me = await api('/me'); if (!me.ok) return;
@@ -3162,7 +3167,7 @@
     showEnv(ENV.env); applyPlanNames();
     if (q.get('reset')) { resetToken = q.get('reset'); showGate('reset'); return; }
     const r = await api('/me');
-    if (r.ok) afterSignIn(); else showGate(q.get('join') ? 'signup' : 'login');
+    if (r.ok) afterSignIn(); else if (r.status !== 401) gateProblem(r); else showGate(q.get('join') ? 'signup' : 'login');
   }
 
   // ---------- history tab ----------
@@ -3367,7 +3372,7 @@
     }));
     const verifyOut = el('span', { class: 'small' });
     const vb = el('button', { type: 'button', text: T('auVerify') });
-    vb.addEventListener('click', async () => { const v = await api('/admin/audit/verify'); if (!v.ok) return toast(errText(v)); verifyOut.textContent = v.data.ok ? T('auOk')(v.data.rows) : T('auBad')(v.data.tampered.length, v.data.missing.length); verifyOut.className = 'small ' + (v.data.ok ? '' : 'warn-text'); });
+    vb.addEventListener('click', async () => { const v = await api('/admin/audit/verify'); if (!v.ok) return toast(errText(v)); verifyOut.textContent = v.data.ok ? T('auOk')(v.data.rows - v.data.unverified) : T('auBad')(v.data.tampered.length, v.data.missing.length); if (v.data.unverified) verifyOut.textContent += ' · ' + T('auOld')(v.data.unverified); verifyOut.className = 'small ' + (v.data.ok ? '' : 'warn-text'); });
     chips.append(vb, verifyOut);
     const hl = new Set(['export', 'export_csv', 'import', 'admin_backup', 'admin_notify_list', 'read_lockout', 'login_fail']);
     const tbl = el('table', { class: 'audit-table' }, el('thead', {}, el('tr', {}, [T('auWhen'), T('auWho'), T('auIp'), T('auAct'), T('auDetail')].map((t) => el('th', { class: 'l', text: t })))));

@@ -2,7 +2,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import worker, { housekeeping } from '../src/worker.js';
-import { totpAt, unb64 } from '../src/security.js';
+import { totpAt, unb64, audit } from '../src/security.js';
 import { decryptBackup } from '../scripts/decrypt-backup.mjs';
 
 const db = new DatabaseSync(':memory:');
@@ -326,6 +326,40 @@ ok((await call('/api/signup', { method: 'POST', body: { email: 'cousin@example.c
 ok((await call('/api/changes?since=0', { sid: nathan, plan: P1 })).data.app === 'rel-1', 'changes report the running release');
 delete env.SIGNUP_OPEN;
 
+// ---- password change and account deletion ask for the code when 2FA is on ----
+{
+  const pw = 'correct-horse-9', np = 'fresh-strong-pass-4', sid = (await signup('tess@example.com', 'Tess')).sid;
+  const secret = (await call('/api/account/2fa/setup', { method: 'POST', sid, body: { password: pw } })).data.secret;
+  const { codes } = (await call('/api/account/2fa/enable', { method: 'POST', sid, body: { code: await totpNow(secret) } })).data;
+  const left = async () => (await call('/api/me', { sid })).data.user.backup_left;
+  const change = (body) => call('/api/account', { method: 'PATCH', sid, body }), del = (body) => call('/api/account', { method: 'DELETE', sid, body });
+  let x = await change({ password: pw, newPassword: np }); ok(x.status === 403 && x.data.error === 'totp_required', 'password change asks for the code when 2FA is on');
+  x = await change({ password: pw, newPassword: np, code: '000000' }); ok(x.data.error === 'bad_code', 'password change refuses a wrong code');
+  x = await change({ password: pw, newPassword: 'short', code: codes[0] }); ok(x.data.error === 'weak_password' && await left() === 10, 'a refused password does not use up a backup code');
+  ok((await change({ display: 'Tess 2' })).status === 200, 'changing the name needs no code');
+  ok((await change({ password: pw, newPassword: np, code: await totpNow(secret) })).status === 200, 'password change works with the code');
+  x = await del({ password: np }); ok(x.status === 403 && x.data.error === 'totp_required', 'account deletion asks for the code when 2FA is on');
+  for (let i = 0; i < 5; i++) x = await del({ password: np, code: '111111' });
+  ok(x.status === 429 && !!db.prepare("SELECT 1 FROM users WHERE email = 'tess@example.com'").get(), 'guessing codes on account deletion is locked, and nothing is deleted');
+  db.prepare("DELETE FROM login_attempts WHERE username = 'tess@example.com'").run();
+  ok((await del({ password: np, code: codes[1] })).status === 200 && !db.prepare("SELECT 1 FROM users WHERE email = 'tess@example.com'").get(), 'account deletion works with a backup code');
+}
+
+// ---- encryption: abandoned 2FA setup, missing or wrong key, damaged values ----
+{
+  const good = env.DATA_KEY, state = () => call('/api/state', { sid: eve, plan: P2 }), locked = (x) => x.status === 503 && x.data.error === 'data_locked';
+  db.prepare("UPDATE users SET totp_pending = 'PLAINSECRET' WHERE email = 'eve@example.com'").run();
+  ok((await call('/api/admin/security', { sid: nathan })).data.plaintext.totp === 1, 'an abandoned 2FA setup counts as not yet encrypted');
+  let x; do { x = (await call('/api/admin/reencrypt', { method: 'POST', sid: nathan })).data; } while (x.done);
+  ok(String(db.prepare("SELECT totp_pending AS v FROM users WHERE email = 'eve@example.com'").get().v).startsWith('enc1:') && x.remaining.totp === 0, 'Encrypt now covers an abandoned 2FA setup');
+  delete env.DATA_KEY; ok(locked(await state()), 'missing key: a clear answer instead of a server error');
+  env.DATA_KEY = 'k2:' + Buffer.alloc(32, 1).toString('base64'); ok(locked(await state()), 'wrong key under the same id: same clear answer');
+  const photo = await getFile(nathan, P1, 'sdm-s1.jpg'); ok(photo.status === 503 && (await photo.json()).error === 'data_locked', 'file downloads give the same answer');
+  env.DATA_KEY = 'k2:not base64!'; const before = db.prepare('SELECT COUNT(*) AS n FROM plan_docs').get().n;
+  ok(locked(await call('/api/doc/tasks', { method: 'PUT', sid: eve, plan: P2, body: { value: [], baseVersion: 0 } })) && db.prepare('SELECT COUNT(*) AS n FROM plan_docs').get().n === before, 'a malformed key never saves data unencrypted');
+  env.DATA_KEY = good; ok((await state()).status === 200, 'data opens again once the key is back');
+}
+
 // ---- account deletion ----
 const solo = (await signup('solo@example.com', 'Solo')).sid;
 const P3 = (await call('/api/plans', { method: 'POST', sid: solo, body: { partner_a: 'S' } })).data.id;
@@ -343,6 +377,17 @@ for (const a of ['signup', 'login', 'login_fail', '2fa_on', 'export', 'import', 
 ok(true, 'audit log records sign-ins, exports, imports, membership, admin and account actions');
 let v = (await call('/api/admin/audit/verify', { sid: nathan })).data;
 ok(v.ok && v.rows > 10, 'audit log verifies');
+{ // each row is checked with the key that signed it
+  const good = env.DATA_KEY, verify = async () => (await call('/api/admin/audit/verify', { sid: nathan })).data;
+  const k1 = db.prepare("SELECT id, detail FROM audit_log WHERE mac LIKE 'k1:%' ORDER BY id LIMIT 1").get();
+  ok(v.unverified > 0, 'rows signed with a removed key are reported, not passed as verified');
+  env.DATA_KEY_PREV = K1; let y = await verify(); ok(y.ok && y.unverified < v.unverified, 'rows signed with the previous key verify while it is set');
+  db.prepare("UPDATE audit_log SET detail = 'edited' WHERE id = ?").run(k1.id);
+  y = await verify(); ok(y.tampered.includes(k1.id), 'an edited row under the previous key is detected');
+  db.prepare('UPDATE audit_log SET detail = ? WHERE id = ?').run(k1.detail, k1.id); delete env.DATA_KEY_PREV;
+  delete env.DATA_KEY; await audit(env, null, { action: 'export', detail: 'before any key' }); env.DATA_KEY = good;
+  y = await verify(); ok(y.ok && y.unverified === v.unverified + 1, 'rows logged before the key was set are not called tampered');
+}
 const auditList = (await call('/api/admin/audit?kind=downloads', { sid: nathan })).data;
 ok(auditList.rows.length && auditList.rows.every((x) => ['export', 'export_csv', 'import', 'admin_backup', 'admin_notify_list'].includes(x.action)), 'admin review screen filters downloads');
 const lastRow = db.prepare('SELECT id FROM audit_log ORDER BY id DESC LIMIT 1').get().id;

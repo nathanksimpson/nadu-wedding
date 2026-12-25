@@ -80,7 +80,7 @@ window.NaduI18n.zh = {
     repPrep: '准备情况', repSpend: '支出与分摊', repPeople: '宾客与礼金', tHistory: '修改记录', printNow: '打印 · 保存为 PDF',
     repNotes: '全部备注', noteOpen: '放大编辑', noteDone: '完成', noteChars: (k) => `${k.toLocaleString()} 字`, noteNone: '还没有备注',
     gPass: '密码', gLogin: '登录', gSignup: '创建账户', gToSignup: '第一次来？创建账户', gToLogin: '已有账户？登录', gTitleLogin: '登录', gTitleSignup: '开始免费试用',
-    gErr: {
+    gErr: { data_locked: '目前无法打开已保存的数据。数据没有被删除。请告知管理员。',
       age_required: '年满 14 岁才能注册。', common_password: '密码太常见，请换一个。', password_has_email: '密码中不要包含邮箱。',
       signup_closed: '目前仅限受邀注册。请检查邀请码。', totp_required: '请输入登录验证码。', bad_code: '验证码不正确。', addon_required: '这是付费增值服务，请联系管理员。',
       id_number: '不能保存居民登录号等身份识别号码。', slow_down: '请求过多，请稍后再试。', bot_check_failed: '请重新完成人机验证。',

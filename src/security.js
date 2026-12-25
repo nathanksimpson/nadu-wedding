@@ -13,11 +13,15 @@ const hexOf = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padSta
 // Stored values look like "enc1:<id>:<iv b64>:<ciphertext b64>". Anything else is treated as plaintext,
 // so existing rows keep working until they are re-encrypted (Admin → Security → encrypt now).
 const keyCache = new Map();
+// Thrown when stored data can't be opened (key missing or wrong, damaged value) or must not be saved unencrypted.
+// The router answers 503 data_locked, so the app can say so instead of failing with a bare 500.
+export class DataLockedError extends Error { constructor(why) { super('data_locked: ' + why); this.name = 'DataLockedError'; } }
 function parseKey(spec) {
   if (!spec) return null;
   const i = String(spec).indexOf(':');
   if (i < 1) return null;
-  const id = spec.slice(0, i), raw = unb64(spec.slice(i + 1).trim());
+  const id = spec.slice(0, i); let raw;
+  try { raw = unb64(spec.slice(i + 1).trim()); } catch { return null; } // not base64: reported as badSecret
   if (raw.length !== 32 || !/^[A-Za-z0-9_-]{1,16}$/.test(id)) return null;
   return { id, raw };
 }
@@ -38,6 +42,7 @@ export const isEncrypted = (s) => typeof s === 'string' && s.startsWith('enc1:')
 export const keyIdOf = (s) => isEncrypted(s) ? s.split(':')[1] : null;
 export async function sealText(env, text) {
   const k = await currentKey(env);
+  if (!k && env.DATA_KEY) throw new DataLockedError('DATA_KEY is malformed'); // never fall back to plaintext by accident
   if (!k) return text;
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.aes, enc.encode(text)));
@@ -48,9 +53,11 @@ export async function openText(env, stored) {
   const [, id, ivB, ctB] = stored.split(':');
   for (const spec of [env.DATA_KEY, env.DATA_KEY_PREV]) {
     const k = await cryptoKey(spec);
-    if (k && k.id === id) return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(ivB) }, k.aes, unb64(ctB)));
+    if (!k || k.id !== id) continue;
+    try { return dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(ivB) }, k.aes, unb64(ctB))); }
+    catch { throw new DataLockedError(`value does not open with key ${id}`); } // wrong key under the same id, or a damaged value
   }
-  throw new Error('no_key_for_' + id);
+  throw new DataLockedError('no key ' + id);
 }
 // Photos are stored as base64 text; sealing works on that text, so the same helpers apply.
 
@@ -131,8 +138,9 @@ export function findCard(text) {
 export const AUDIT_KEEP = { default: 365 * DAY, permission: 3 * 365 * DAY };
 const PERMISSION_ACTIONS = new Set(['member_role', 'member_remove', 'join', 'invite_create', 'admin_plan_update', 'admin_flag', '2fa_on', '2fa_off', 'signup', 'account_delete']);
 function auditFields(r) { return JSON.stringify([r.at, r.user_id ?? null, r.ip ?? '', r.plan_id ?? null, r.action, r.target ?? '', r.detail ?? '']); }
-async function macOf(env, r) {
-  const k = await currentKey(env);
+// Signs with the current key; pass k to check a row against another key (null = the unkeyed signature).
+async function macOf(env, r, k) {
+  if (k === undefined) k = await currentKey(env);
   const key = k ? k.mac : await crypto.subtle.importKey('raw', enc.encode('nadu-audit-unkeyed'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return (k ? k.id + ':' : 'none:') + hexOf(await crypto.subtle.sign('HMAC', key, enc.encode(auditFields(r))));
 }
@@ -149,20 +157,24 @@ export async function verifyAudit(env) {
   const { results } = await env.DB.prepare('SELECT * FROM audit_log ORDER BY id').all();
   const purged = results.filter((r) => r.action === 'retention_purge').reduce((m, r) => Math.max(m, Number(r.target) || 0), 0);
   const seqRow = await env.DB.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'audit_log'").first().catch(() => null);
+  // Each row is checked with the key it names. Rows whose key is gone, and unkeyed rows once a key exists
+  // (anyone could have signed those), are counted as unverified instead of silently passing.
+  const cur = await currentKey(env), old = await cryptoKey(env.DATA_KEY_PREV);
   const bad = [], gaps = [];
-  let prev = 0;
+  let prev = 0, unverified = 0;
   for (const r of results) {
     const keyId = String(r.mac).split(':')[0];
-    if (keyId === (await currentKey(env))?.id || keyId === 'none') {
-      if (await macOf(env, r) !== r.mac) bad.push(r.id);
-    }
+    const k = keyId === 'none' ? null : [cur, old].find((x) => x && x.id === keyId);
+    if (k === undefined) unverified++;
+    else if (await macOf(env, r, k) !== r.mac) bad.push(r.id);
+    else if (!k && cur) unverified++;
     const from = Math.max(prev + 1, purged + 1);
     if (from <= r.id - 1) gaps.push([from, r.id - 1]);
     prev = r.id;
   }
   const lastId = results.length ? results[results.length - 1].id : 0;
   if (seqRow && seqRow.seq > lastId && seqRow.seq > purged) gaps.push([lastId + 1, seqRow.seq]);
-  return { rows: results.length, tampered: bad, missing: gaps, ok: !bad.length && !gaps.length, purgedThrough: purged };
+  return { rows: results.length, tampered: bad, missing: gaps, unverified, ok: !bad.length && !gaps.length, purgedThrough: purged };
 }
 
 // ---------- bots and scrapers ----------

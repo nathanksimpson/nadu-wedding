@@ -82,7 +82,7 @@ window.NaduI18n.ja = {
     repPrep: '準備状況', repSpend: '支出と分担', repPeople: 'ゲストとご祝儀', tHistory: '変更履歴', printNow: '印刷 · PDFで保存',
     repNotes: 'メモ一覧', noteOpen: '大きな画面で書く', noteDone: '完了', noteChars: (k) => `${k.toLocaleString()}文字`, noteNone: 'まだメモがありません',
     gPass: 'パスワード', gLogin: 'ログイン', gSignup: 'アカウント作成', gToSignup: 'はじめての方はアカウント作成', gToLogin: 'アカウントをお持ちの方はログイン', gTitleLogin: 'ログイン', gTitleSignup: '無料トライアルを始める',
-    gErr: {
+    gErr: { data_locked: '保存されたデータを今は開けません。削除されたわけではありません。管理者にお知らせください。',
       age_required: '14歳以上でないと登録できません。', common_password: 'よく使われるパスワードです。別のものにしてください。', password_has_email: 'パスワードにメールアドレスを含めないでください。',
       signup_closed: '現在は招待された方のみ登録できます。招待コードをご確認ください。', totp_required: 'ログインコードを入力してください。', bad_code: 'コードが正しくありません。', addon_required: '有料の追加サービスです。管理者にお問い合わせください。',
       id_number: '住民登録番号などの識別番号は保存できません。', slow_down: 'リクエストが多すぎます。少し待ってから再試行してください。', bot_check_failed: 'ボット確認をもう一度行ってください。',

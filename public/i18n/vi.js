@@ -89,7 +89,7 @@ window.NaduI18n.vi = {
     repPrep: 'Chuẩn bị', repSpend: 'Chi tiêu & chia', repPeople: 'Khách mời & tiền mừng', tHistory: 'Lịch sử', printNow: 'In · Lưu PDF',
     repNotes: 'Tất cả ghi chú', noteOpen: 'Mở trình soạn thảo lớn', noteDone: 'Xong', noteChars: (k) => `${k.toLocaleString()} ký tự`, noteNone: 'Chưa có ghi chú',
     gPass: 'Mật khẩu', gLogin: 'Đăng nhập', gSignup: 'Tạo tài khoản', gToSignup: 'Lần đầu? Tạo tài khoản', gToLogin: 'Đã có tài khoản? Đăng nhập', gTitleLogin: 'Đăng nhập', gTitleSignup: 'Bắt đầu dùng thử miễn phí',
-    gErr: {
+    gErr: { data_locked: 'Hiện không thể mở dữ liệu đã lưu. Dữ liệu không bị xóa. Hãy báo cho quản trị viên.',
       age_required: 'Bạn phải từ 14 tuổi trở lên để đăng ký.', common_password: 'Mật khẩu quá phổ biến. Hãy chọn mật khẩu khác.', password_has_email: 'Đừng đặt email trong mật khẩu.',
       signup_closed: 'Hiện chỉ đăng ký bằng lời mời. Hãy kiểm tra mã mời.', totp_required: 'Nhập mã đăng nhập.', bad_code: 'Mã không đúng.', addon_required: 'Đây là dịch vụ trả phí. Hãy liên hệ quản trị viên.',
       id_number: 'Không thể lưu số định danh như số đăng ký cư trú.', slow_down: 'Quá nhiều yêu cầu. Thử lại sau giây lát.', bot_check_failed: 'Vui lòng xác minh chống bot lại.',

@@ -15,7 +15,7 @@ import { buildSqlBackup } from './backup.js';
 import { quoteTest } from './quote-test.js';
 import {
   sealText, openText, keyStatus, isEncrypted, keyIdOf, currentKey, sealBackup, newTotpSecret, totpOk, otpauthUri, weakPassword,
-  findRrn, findCard, audit, verifyAudit, botVerdict, ROBOTS_TXT, withSecurityHeaders
+  findRrn, findCard, audit, verifyAudit, DataLockedError, botVerdict, ROBOTS_TXT, withSecurityHeaders
 } from './security.js';
 
 const SHARED_KEYS = new Set([
@@ -265,6 +265,22 @@ async function secondStep(env, u, input) {
     .bind(await sealText(env, JSON.stringify(list.filter((x) => x !== h))), u.id, u.totp_backup).run();
   return r.meta.changes === 1 ? 'backup' : null;
 }
+// For anything that needs the code outside sign-in: returns an error response, or null when the code is right
+// (or two-step sign-in is off). Wrong codes count toward the same 5-try lock as sign-in.
+async function needSecondStep(req, env, u, code, why, status = 403) {
+  if (!u.totp_enabled) return null;
+  if (!code) return err(status, 'totp_required');
+  const who = String(u.email || u.username).toLowerCase(), since = Date.now() - LOGIN_LOCK_MS;
+  const { n, first } = await env.DB.prepare('SELECT COUNT(*) AS n, MIN(at) AS first FROM login_attempts WHERE username = ? AND at > ?').bind(who, since).first();
+  if (n >= LOGIN_MAX_FAILS) return err(429, 'too_many_attempts', { retryMinutes: Math.max(1, Math.ceil((first + LOGIN_LOCK_MS - Date.now()) / 60_000)) });
+  if (await secondStep(env, u, code)) return null;
+  await env.DB.prepare('INSERT INTO login_attempts (username, at) VALUES (?, ?)').bind(who, Date.now()).run();
+  await audit(env, req, { userId: u.id, action: 'login_fail', target: who, detail: `two-step code (${why})` });
+  return err(status, 'bad_code', { attemptsLeft: Math.max(0, LOGIN_MAX_FAILS - n - 1) });
+}
+// Password, then the code when two-step sign-in is on. An open session alone can't change the password or delete the account.
+const credentials = (env, id) => env.DB.prepare('SELECT id, email, username, pw_hash, pw_salt, totp_enabled, totp_secret, totp_backup FROM users WHERE id = ?').bind(id).first();
+const passwordMatches = async (password, u) => safeEqual(await hashPassword(String(password || ''), u.pw_salt), u.pw_hash);
 async function login(req, env) {
   const b = await readBody(req);
   if (!b) return err(400, 'bad_request');
@@ -323,17 +339,7 @@ async function reset(req, env) {
   if (!r) return err(400, 'bad_reset_link');
   const weak = weakPassword(password, r.email); if (weak) return err(400, weak);
   // The emailed link replaces the password, not the second step. Wrong codes count toward the same 5-try lock as sign-in.
-  if (r.totp_enabled) {
-    if (!b.code) return err(401, 'totp_required');
-    const who = String(r.email || r.username).toLowerCase(), since = Date.now() - LOGIN_LOCK_MS;
-    const { n, first } = await env.DB.prepare('SELECT COUNT(*) AS n, MIN(at) AS first FROM login_attempts WHERE username = ? AND at > ?').bind(who, since).first();
-    if (n >= LOGIN_MAX_FAILS) return err(429, 'too_many_attempts', { retryMinutes: Math.max(1, Math.ceil((first + LOGIN_LOCK_MS - Date.now()) / 60_000)) });
-    if (!(await secondStep(env, r, b.code))) {
-      await env.DB.prepare('INSERT INTO login_attempts (username, at) VALUES (?, ?)').bind(who, Date.now()).run();
-      await audit(env, req, { userId: r.user_id, action: 'login_fail', target: who, detail: 'two-step code (password reset)' });
-      return err(401, 'bad_code', { attemptsLeft: Math.max(0, LOGIN_MAX_FAILS - n - 1) });
-    }
-  }
+  const refused = await needSecondStep(req, env, r, b.code, 'password reset', 401); if (refused) return refused;
   const salt = randHex(16), pw = await hashPassword(password, salt);
   await env.DB.batch([
     env.DB.prepare('UPDATE users SET pw_hash = ?, pw_salt = ? WHERE id = ?').bind(pw, salt, r.user_id),
@@ -358,9 +364,10 @@ async function updateAccount(req, env, user) {
     sets.push('email = ?'); args.push(e);
   }
   if (b.newPassword !== undefined) {
-    const u = await env.DB.prepare('SELECT pw_hash, pw_salt FROM users WHERE id = ?').bind(user.id).first();
-    if (!safeEqual(await hashPassword(String(b.password || ''), u.pw_salt), u.pw_hash)) return err(403, 'bad_password');
+    const u = await credentials(env, user.id);
+    if (!(await passwordMatches(b.password, u))) return err(403, 'bad_password');
     const weak = weakPassword(String(b.newPassword), user.email); if (weak) return err(400, weak);
+    const refused = await needSecondStep(req, env, u, b.code, 'password change'); if (refused) return refused; // last, so a backup code isn't spent on a refused change
     const salt = randHex(16); sets.push('pw_hash = ?', 'pw_salt = ?'); args.push(await hashPassword(String(b.newPassword), salt), salt);
   }
   if (!sets.length) return json({ ok: true });
@@ -416,9 +423,10 @@ async function twoStep(req, env, user, step, host) {
   return err(404, 'not_found');
 }
 async function deleteAccount(req, env, user) {
-  const b = await readBody(req);
-  const u = await env.DB.prepare('SELECT pw_hash, pw_salt FROM users WHERE id = ?').bind(user.id).first();
-  if (!safeEqual(await hashPassword(String(b && b.password || ''), u.pw_salt), u.pw_hash)) return err(403, 'bad_password');
+  const b = await readBody(req) || {};
+  const u = await credentials(env, user.id);
+  if (!(await passwordMatches(b.password, u))) return err(403, 'bad_password');
+  const refused = await needSecondStep(req, env, u, b.code, 'account deletion'); if (refused) return refused;
   const { results } = await env.DB.prepare('SELECT plan_id, role FROM plan_members WHERE user_id = ?').bind(user.id).all();
   for (const m of results) {
     const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM plan_members WHERE plan_id = ? AND user_id != ?').bind(m.plan_id, user.id).first();
@@ -813,7 +821,7 @@ async function plaintextCounts(env) {
   const k = await currentKey(env);
   const id = k ? k.id : '';
   const q = async (table, col) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${col} IS NOT NULL AND ${col} NOT LIKE ?`).bind(`enc1:${id}:%`).first()).n;
-  return { plan_docs: await q('plan_docs', 'value'), plan_history: await q('plan_history', 'value'), plan_files: await q('plan_files', 'data'), totp: await q('users', 'totp_secret') + await q('users', 'totp_backup') };
+  return { plan_docs: await q('plan_docs', 'value'), plan_history: await q('plan_history', 'value'), plan_files: await q('plan_files', 'data'), totp: await q('users', 'totp_secret') + await q('users', 'totp_pending') + await q('users', 'totp_backup') };
 }
 async function adminSecurity(env) {
   const legacy = (await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('docs', 'history')").all()).results.map((r) => r.name);
@@ -835,7 +843,7 @@ async function adminReencrypt(req, env, adminId) {
   if (!k) return err(400, 'no_key');
   const like = `enc1:${k.id}:%`;
   let done = 0;
-  for (const [table, col, idCols] of [['plan_docs', 'value', ['plan_id', 'key']], ['plan_history', 'value', ['id']], ['plan_files', 'data', ['plan_id', 'name']], ['users', 'totp_secret', ['id']], ['users', 'totp_backup', ['id']]]) {
+  for (const [table, col, idCols] of [['plan_docs', 'value', ['plan_id', 'key']], ['plan_history', 'value', ['id']], ['plan_files', 'data', ['plan_id', 'name']], ['users', 'totp_secret', ['id']], ['users', 'totp_pending', ['id']], ['users', 'totp_backup', ['id']]]) {
     const { results } = await env.DB.prepare(`SELECT ${idCols.join(', ')}, ${col} AS v FROM ${table} WHERE ${col} IS NOT NULL AND ${col} NOT LIKE ? LIMIT ?`).bind(like, 100 - done).all();
     for (const r of results) {
       const sealed = await sealText(env, await openText(env, r.v));
@@ -1008,7 +1016,7 @@ export default {
     if (bot) return withSecurityHeaders(new Response('Automated access is not allowed. 자동화된 접근은 허용되지 않습니다.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } }));
     if (isApi) {
       try { return withSecurityHeaders(await api(req, env, url)); }
-      catch (e) { console.error(e); return withSecurityHeaders(err(500, 'server_error')); }
+      catch (e) { console.error(e); return withSecurityHeaders(e instanceof DataLockedError ? err(503, 'data_locked') : err(500, 'server_error')); }
     }
     if (/^\/quote-test/.test(url.pathname) && env.APP_ENV !== 'staging') return withSecurityHeaders(new Response('Not found', { status: 404 }));
     return withSecurityHeaders(await env.ASSETS.fetch(req));

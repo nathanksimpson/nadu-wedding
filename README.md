@@ -99,13 +99,15 @@ Staging pages show a yellow **STAGING** bar.
 files in `migrations/`, run once, **before** deploying code that needs them:
 
 ```bash
-npm run migrate:staging   # staging database
-npm run migrate           # live database
+npm run migrate:live:0004   # live database, first
+npm run migrate:live:0006   # live database, second
 ```
 
+Each command runs one file (swap `live` for `staging` for the test copy). As of 25 December 2026 staging has both;
+live has neither. A file that already ran stops with "duplicate column name".
+
 `0004_security.sql` adds the import add-on flag, two-step sign-in, the admin idle timer and the access log.
-`0006_backup_codes.sql` adds backup codes for two-step sign-in; `npm run migrate` runs this one. A database still on the
-first release needs 0004 before it.
+`0006_backup_codes.sql` adds backup codes for two-step sign-in; it goes after 0004.
 `0005_drop_legacy.sql` removes the pre-plans `docs`/`history` copies — run it only after a backup.
 
 `0002_plans.sql` is additive: it moves the original shared plan into plan #1 (its first account becomes
@@ -116,8 +118,9 @@ owner and admin) and leaves the old `docs`/`history` tables untouched for rollba
 1. Test on staging.
 2. Back up live: Admin → **Full backup (encrypted)**, with a reason and a passphrase. The command-line equivalent is
    `npx wrangler d1 export nadu-wedding-db --remote --output backup.sql`.
-3. Run pending migrations on live (`npm run migrate`).
-4. Merge `staging` into `main` and push; GitHub Actions deploys.
+3. Run pending migrations on live, in order (see Database changes).
+4. Set the live `DATA_KEY` secret (see Encryption at rest) **before** deploying, so nothing new is stored unencrypted.
+5. Merge `staging` into `main` and push; GitHub Actions deploys.
 
 ## Backups and restore
 

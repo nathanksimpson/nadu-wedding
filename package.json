@@ -9,9 +9,10 @@
     "deploy:staging": "wrangler deploy --env staging",
     "schema": "wrangler d1 execute nadu-wedding-db --remote --file=./schema.sql",
     "schema:staging": "wrangler d1 execute nadu-wedding-staging-db --env staging --remote --file=./schema.sql",
-    "secret:staging": "wrangler secret put INVITE_CODE --env staging",
-    "migrate": "wrangler d1 execute nadu-wedding-db --remote --file=./migrations/0006_backup_codes.sql",
-    "migrate:staging": "wrangler d1 execute nadu-wedding-staging-db --env staging --remote --file=./migrations/0006_backup_codes.sql",
+    "migrate:live:0004": "wrangler d1 execute nadu-wedding-db --remote --file=./migrations/0004_security.sql",
+    "migrate:live:0006": "wrangler d1 execute nadu-wedding-db --remote --file=./migrations/0006_backup_codes.sql",
+    "migrate:staging:0004": "wrangler d1 execute nadu-wedding-staging-db --env staging --remote --file=./migrations/0004_security.sql",
+    "migrate:staging:0006": "wrangler d1 execute nadu-wedding-staging-db --env staging --remote --file=./migrations/0006_backup_codes.sql",
     "decrypt-backup": "node scripts/decrypt-backup.mjs",
     "i18n": "node scripts/i18n-check.mjs"
   },
